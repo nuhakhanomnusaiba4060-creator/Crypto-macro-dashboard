@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -64,53 +66,37 @@ jobs:
 
           required = {
               "data/market_data.json": [
-                  "global_market",
-                  "major_assets",
-                  "technical",
-                  "fear_greed"
+                  "global_market", "major_assets",
+                  "technical", "fear_greed"
               ],
               "data/macro_data.json": [
-                  "metrics",
-                  "reports",
-                  "liquidity",
-                  "yield_curve",
-                  "overall_macro_decision"
+                  "metrics", "reports", "liquidity",
+                  "yield_curve", "overall_macro_decision"
               ],
               "data/advanced_data.json": [
-                  "spot_order_book",
-                  "spot_taker_activity",
-                  "spot_market_activity",
-                  "derivatives",
+                  "spot_order_book", "spot_taker_activity",
+                  "spot_market_activity", "derivatives",
                   "on_chain"
               ],
               "data/live_signals.json": [
-                  "price_structure",
-                  "etf_flows",
-                  "funding_rate",
-                  "open_interest",
-                  "futures_premium",
-                  "on_chain",
+                  "price_structure", "etf_flows",
+                  "funding_rate", "open_interest",
+                  "futures_premium", "on_chain",
                   "retail_mania"
               ],
               "data/decision_data.json": [
-                  "data_quality",
-                  "final_decision",
+                  "data_quality", "final_decision",
                   "macro_analysis"
               ],
               "data/market_zone_data.json": [
-                  "data_quality",
-                  "current_zone",
-                  "spot_action_code",
-                  "risk_level",
+                  "data_quality", "current_zone",
+                  "spot_action_code", "risk_level",
                   "verified_inputs"
               ],
               "data/cycle_data.json": [
-                  "current_market_cycle",
-                  "bull_run_tracker",
-                  "recession_risk",
-                  "altcoin_season",
-                  "eth_btc_ratio",
-                  "altcoin_market_caps",
+                  "current_market_cycle", "bull_run_tracker",
+                  "recession_risk", "altcoin_season",
+                  "eth_btc_ratio", "altcoin_market_caps",
                   "cycle_history"
               ]
           }
@@ -129,22 +115,16 @@ jobs:
                   with path.open(encoding="utf-8") as handle:
                       payload = json.load(handle)
               except Exception as exc:
-                  errors.append(
-                      f"{filename}: invalid JSON: {exc}"
-                  )
+                  errors.append(f"{filename}: invalid JSON: {exc}")
                   continue
 
               if not isinstance(payload, dict):
-                  errors.append(
-                      f"{filename}: root must be an object"
-                  )
+                  errors.append(f"{filename}: root must be an object")
                   continue
 
               for key in keys:
                   if key not in payload:
-                      errors.append(
-                          f"{filename}: missing key '{key}'"
-                      )
+                      errors.append(f"{filename}: missing key '{key}'")
 
               timestamp = (
                   payload.get("generated_at")
@@ -152,9 +132,7 @@ jobs:
               )
 
               if not isinstance(timestamp, str):
-                  errors.append(
-                      f"{filename}: missing timestamp"
-                  )
+                  errors.append(f"{filename}: missing timestamp")
                   continue
 
               try:
@@ -163,28 +141,22 @@ jobs:
                   )
 
                   if parsed.tzinfo is None:
-                      parsed = parsed.replace(
-                          tzinfo=timezone.utc
-                      )
+                      parsed = parsed.replace(tzinfo=timezone.utc)
 
                   age = (
                       now - parsed.astimezone(timezone.utc)
                   ).total_seconds() / 60
 
                   if age < -5:
-                      errors.append(
-                          f"{filename}: future timestamp"
-                      )
-
+                      errors.append(f"{filename}: future timestamp")
                   elif age > 45:
                       errors.append(
                           f"{filename}: stale output ({age:.1f} min)"
                       )
 
               except Exception:
-                  errors.append(
-                      f"{filename}: invalid timestamp"
-                  )
+                  errors.append(f"{filename}: invalid timestamp")
+                  continue
 
               print(f"VALID JSON: {filename}")
 
@@ -198,7 +170,10 @@ jobs:
           PY
 
       - name: Commit All Dashboard Data
+        shell: bash
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -213,7 +188,34 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "No dashboard data changes."
-          else
-            git commit -m "Update complete Crypto Dada dashboard data"
-            git push
+            exit 0
           fi
+
+          git commit -m "Update complete Crypto Dada dashboard data"
+
+          for attempt in 1 2 3; do
+            echo "Push synchronization attempt: $attempt"
+
+            git fetch origin main
+
+            if ! git rebase origin/main; then
+              echo "ERROR: Rebase conflict detected."
+              echo "Automatic push stopped to protect remote changes."
+              git rebase --abort || true
+              exit 1
+            fi
+
+            if git push origin HEAD:main; then
+              echo "SUCCESS: Dashboard data pushed to main."
+              exit 0
+            fi
+
+            echo "Push rejected. Will synchronize again."
+
+            if [ "$attempt" -lt 3 ]; then
+              sleep 3
+            fi
+          done
+
+          echo "ERROR: Push failed after 3 attempts."
+          exit 1
