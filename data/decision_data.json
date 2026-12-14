@@ -1,18 +1,18 @@
 {
   "engine": "CRYPTO FINAL DECISION ENGINE",
   "version": "2.2.0",
-  "generated_at": "2026-12-14T10:12:51.549061+00:00",
+  "generated_at": "2026-12-14T21:47:18.608700+00:00",
   "data_quality": {
     "status": "PARTIAL",
     "market_snapshot": {
       "status": "FRESH",
-      "age_hours": 0.01,
-      "timestamp": "2026-12-14T10:12:17Z"
+      "age_hours": 0.05,
+      "timestamp": "2026-12-14T21:44:27Z"
     },
     "macro_snapshot": {
       "status": "FRESH",
-      "age_hours": 5.52,
-      "timestamp": "2026-12-14T04:41:27Z"
+      "age_hours": 0.03,
+      "timestamp": "2026-12-14T21:45:16Z"
     },
     "btc_technical": "FRESH",
     "eth_technical": "FRESH",
@@ -37,18 +37,22 @@
   },
   "macro_analysis": {
     "quality": "POOR",
-    "decision": "WAIT — INSUFFICIENT DATA",
+    "decision": "WAIT",
     "risk_level": "UNKNOWN",
-    "risk_score": 0,
-    "support_score": null,
-    "risk_flags": [],
-    "supportive_flags": [],
-    "missing_calculations": [
-      "usd_broad_index"
+    "risk_score": 2,
+    "support_score": 2,
+    "risk_flags": [
+      "Broad USD 20D strengthening",
+      "Labor market deterioration"
     ],
-    "analysis": "Core Macro calculation incomplete বা stale.",
-    "action": "Core Macro data সম্পূর্ণ না হওয়া পর্যন্ত Risk-On/Risk-Off সিদ্ধান্ত স্থগিত রাখুন।",
-    "risk_note": "অসম্পূর্ণ data থেকে ভুল market assessment হতে পারে।",
+    "supportive_flags": [
+      "S&P 500 and Nasdaq both positive over 20D",
+      "US Net Liquidity 30D expansion >= $50B"
+    ],
+    "missing_calculations": [],
+    "analysis": "Macro environment-এ risk pressure রয়েছে, কিন্তু পূর্ণ Risk-Off confirmation নেই।",
+    "action": "নতুন বড় risk exposure নেওয়ার আগে BTC trend ও পরবর্তী Macro release পর্যবেক্ষণ করুন।",
+    "risk_note": "Supportive indicator থাকলেও risk pressure সম্পূর্ণ দূর হয়নি।",
     "vix": null,
     "yield_10y": null,
     "broad_usd": null,
@@ -61,47 +65,47 @@
   "crypto_market": {
     "global_market": {
       "total_market_cap_usd": {
-        "value": 1720746167052.5562,
+        "value": 1731000793833.427,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-14T10:03:33Z",
-        "fetched_at": "2026-12-14T10:12:18Z",
+        "source_updated_at": "2026-12-14T21:35:34Z",
+        "fetched_at": "2026-12-14T21:44:28Z",
         "status": "OK",
         "error": null
       },
       "total_volume_24h_usd": {
-        "value": 44466005984.23313,
+        "value": 54935040019.048195,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-14T10:03:33Z",
-        "fetched_at": "2026-12-14T10:12:18Z",
+        "source_updated_at": "2026-12-14T21:35:34Z",
+        "fetched_at": "2026-12-14T21:44:28Z",
         "status": "OK",
         "error": null
       },
       "btc_dominance_pct": {
-        "value": 54.84822527239258,
+        "value": 53.9845245269021,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-14T10:03:33Z",
-        "fetched_at": "2026-12-14T10:12:18Z",
+        "source_updated_at": "2026-12-14T21:35:34Z",
+        "fetched_at": "2026-12-14T21:44:28Z",
         "status": "OK",
         "error": null
       },
       "eth_dominance_pct": {
-        "value": 10.39678730468715,
+        "value": 10.072979425267947,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-14T10:03:33Z",
-        "fetched_at": "2026-12-14T10:12:18Z",
+        "source_updated_at": "2026-12-14T21:35:34Z",
+        "fetched_at": "2026-12-14T21:44:28Z",
         "status": "OK",
         "error": null
       },
       "active_cryptocurrencies": {
-        "value": 20825.0,
+        "value": 20828.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-14T10:03:33Z",
-        "fetched_at": "2026-12-14T10:12:18Z",
+        "source_updated_at": "2026-12-14T21:35:34Z",
+        "fetched_at": "2026-12-14T21:44:28Z",
         "status": "OK",
         "error": null
       },
@@ -109,8 +113,8 @@
         "value": 1528.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-14T10:03:33Z",
-        "fetched_at": "2026-12-14T10:12:18Z",
+        "source_updated_at": "2026-12-14T21:35:34Z",
+        "fetched_at": "2026-12-14T21:44:28Z",
         "status": "OK",
         "error": null
       }
@@ -121,7 +125,7 @@
       "unit": "/100",
       "source": "Alternative.me Fear & Greed API",
       "source_updated_at": "2026-12-14T00:00:00Z",
-      "fetched_at": "2026-12-14T10:12:18Z",
+      "fetched_at": "2026-12-14T21:44:28Z",
       "status": "OK",
       "error": null
     },
@@ -176,8 +180,7 @@
       "নতুন Spot BUY/DCA করবেন না। ডেটা ঠিক ও হালনাগাদ না হওয়া পর্যন্ত অপেক্ষা করুন।"
     ],
     "risk": [
-      "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।",
-      "Macro-এর অসম্পূর্ণ হিসাব: usd_broad_index"
+      "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।"
     ],
     "data_ready": false,
     "decision_scope": "BROAD_CRYPTO_MARKET_SPOT",
