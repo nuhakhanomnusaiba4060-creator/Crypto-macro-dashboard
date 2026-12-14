@@ -1,18 +1,18 @@
 {
   "engine": "CRYPTO FINAL DECISION ENGINE",
   "version": "2.2.0",
-  "generated_at": "2026-12-13T22:39:25.459803+00:00",
+  "generated_at": "2026-12-14T04:41:39.970019+00:00",
   "data_quality": {
     "status": "PARTIAL",
     "market_snapshot": {
       "status": "FRESH",
-      "age_hours": 0.01,
-      "timestamp": "2026-12-13T22:38:51Z"
+      "age_hours": 0.02,
+      "timestamp": "2026-12-14T04:40:41Z"
     },
     "macro_snapshot": {
       "status": "FRESH",
-      "age_hours": 8.86,
-      "timestamp": "2026-12-13T13:47:55Z"
+      "age_hours": 0.0,
+      "timestamp": "2026-12-14T04:41:27Z"
     },
     "btc_technical": "FRESH",
     "eth_technical": "FRESH",
@@ -37,23 +37,18 @@
   },
   "macro_analysis": {
     "quality": "POOR",
-    "decision": "REDUCE RISK",
+    "decision": "WAIT — INSUFFICIENT DATA",
     "risk_level": "UNKNOWN",
-    "risk_score": 3,
-    "support_score": 2,
-    "risk_flags": [
-      "Broad USD 20D strengthening",
-      "VIX >= 25",
-      "Labor market deterioration"
+    "risk_score": 0,
+    "support_score": null,
+    "risk_flags": [],
+    "supportive_flags": [],
+    "missing_calculations": [
+      "usd_broad_index"
     ],
-    "supportive_flags": [
-      "S&P 500 and Nasdaq both positive over 20D",
-      "US Net Liquidity 30D expansion >= $50B"
-    ],
-    "missing_calculations": [],
-    "analysis": "একাধিক স্বাধীন Macro category একই সময়ে risk pressure তৈরি করছে।",
-    "action": "ঝুঁকিপূর্ণ Altcoin exposure সীমিত রাখুন এবং নতুন BUY-তে সতর্ক থাকুন।",
-    "risk_note": "এটি চূড়ান্ত Crypto SELL signal নয়; BTC structure ও crypto-specific data প্রয়োজন।",
+    "analysis": "Core Macro calculation incomplete বা stale.",
+    "action": "Core Macro data সম্পূর্ণ না হওয়া পর্যন্ত Risk-On/Risk-Off সিদ্ধান্ত স্থগিত রাখুন।",
+    "risk_note": "অসম্পূর্ণ data থেকে ভুল market assessment হতে পারে।",
     "vix": null,
     "yield_10y": null,
     "broad_usd": null,
@@ -66,47 +61,47 @@
   "crypto_market": {
     "global_market": {
       "total_market_cap_usd": {
-        "value": 1736666763383.1294,
+        "value": 1725036183099.893,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-13T22:31:29Z",
-        "fetched_at": "2026-12-13T22:38:51Z",
+        "source_updated_at": "2026-12-14T04:32:44Z",
+        "fetched_at": "2026-12-14T04:40:41Z",
         "status": "OK",
         "error": null
       },
       "total_volume_24h_usd": {
-        "value": 39863443541.80648,
+        "value": 43485644866.7952,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-13T22:31:29Z",
-        "fetched_at": "2026-12-13T22:38:51Z",
+        "source_updated_at": "2026-12-14T04:32:44Z",
+        "fetched_at": "2026-12-14T04:40:41Z",
         "status": "OK",
         "error": null
       },
       "btc_dominance_pct": {
-        "value": 55.21483296320048,
+        "value": 54.96399564541563,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-13T22:31:29Z",
-        "fetched_at": "2026-12-13T22:38:51Z",
+        "source_updated_at": "2026-12-14T04:32:44Z",
+        "fetched_at": "2026-12-14T04:40:41Z",
         "status": "OK",
         "error": null
       },
       "eth_dominance_pct": {
-        "value": 10.329949905807968,
+        "value": 10.399098725311282,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-13T22:31:29Z",
-        "fetched_at": "2026-12-13T22:38:51Z",
+        "source_updated_at": "2026-12-14T04:32:44Z",
+        "fetched_at": "2026-12-14T04:40:41Z",
         "status": "OK",
         "error": null
       },
       "active_cryptocurrencies": {
-        "value": 20858.0,
+        "value": 20859.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-13T22:31:29Z",
-        "fetched_at": "2026-12-13T22:38:51Z",
+        "source_updated_at": "2026-12-14T04:32:44Z",
+        "fetched_at": "2026-12-14T04:40:41Z",
         "status": "OK",
         "error": null
       },
@@ -114,19 +109,19 @@
         "value": 1527.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-13T22:31:29Z",
-        "fetched_at": "2026-12-13T22:38:51Z",
+        "source_updated_at": "2026-12-14T04:32:44Z",
+        "fetched_at": "2026-12-14T04:40:41Z",
         "status": "OK",
         "error": null
       }
     },
     "fear_greed": {
-      "value": 7.0,
+      "value": 6.0,
       "classification": "Extreme Fear",
       "unit": "/100",
       "source": "Alternative.me Fear & Greed API",
-      "source_updated_at": "2026-12-13T00:00:00Z",
-      "fetched_at": "2026-12-13T22:38:51Z",
+      "source_updated_at": "2026-12-14T00:00:00Z",
+      "fetched_at": "2026-12-14T04:40:41Z",
       "status": "OK",
       "error": null
     },
@@ -134,40 +129,40 @@
       "symbol": "BTC",
       "quality": "FRESH",
       "trend": "STRONG_BEARISH",
-      "price": 47625.38,
-      "ma20": 53712.48999999999,
-      "ma50": 65083.9142,
-      "ma200": 69895.74204999999,
-      "rsi": 32.06440541053432,
-      "macd": -5347.766600678937,
-      "macd_signal": -5403.090163248005,
-      "adx": 50.472764381555926,
-      "volume_ratio": 0.39157173417650504,
+      "price": 47601.21,
+      "ma20": 53029.004,
+      "ma50": 64418.1752,
+      "ma200": 69761.50159999999,
+      "rsi": 32.02979310892938,
+      "macd": -5139.183033536283,
+      "macd_signal": -5350.308738660924,
+      "adx": 49.35237124280407,
+      "volume_ratio": 0.3853946374985996,
       "support": 40832.87,
       "resistance": 64603.12,
-      "bollinger_lower": 40678.08841157715,
+      "bollinger_lower": 40220.00099740624,
       "missing": [],
-      "last_closed_candle_at": "2026-12-12T23:59:59Z",
+      "last_closed_candle_at": "2026-12-13T23:59:59Z",
       "support_warning": false
     },
     "eth": {
       "symbol": "ETH",
       "quality": "FRESH",
       "trend": "STRONG_BEARISH",
-      "price": 1458.35,
-      "ma20": 1562.2904999999998,
-      "ma50": 1876.1573999999998,
-      "ma200": 2060.31215,
-      "rsi": 34.534671849282915,
-      "macd": -123.86325354111477,
-      "macd_signal": -135.65846548063894,
-      "adx": 44.450295734252485,
-      "volume_ratio": 0.2647881360627932,
+      "price": 1469.86,
+      "ma20": 1550.251,
+      "ma50": 1858.3782,
+      "ma200": 2057.53725,
+      "rsi": 35.8561384098587,
+      "macd": -116.94297363172632,
+      "macd_signal": -131.91536724055908,
+      "adx": 43.361466773504866,
+      "volume_ratio": 0.4977160004292168,
       "support": 1243.2,
       "resistance": 1845.07,
-      "bollinger_lower": 1321.4956773417873,
+      "bollinger_lower": 1316.3516207874848,
       "missing": [],
-      "last_closed_candle_at": "2026-12-12T23:59:59Z",
+      "last_closed_candle_at": "2026-12-13T23:59:59Z",
       "support_warning": false
     }
   },
@@ -181,7 +176,8 @@
       "নতুন Spot BUY/DCA করবেন না। ডেটা ঠিক ও হালনাগাদ না হওয়া পর্যন্ত অপেক্ষা করুন।"
     ],
     "risk": [
-      "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।"
+      "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।",
+      "Macro-এর অসম্পূর্ণ হিসাব: usd_broad_index"
     ],
     "data_ready": false,
     "decision_scope": "BROAD_CRYPTO_MARKET_SPOT",
