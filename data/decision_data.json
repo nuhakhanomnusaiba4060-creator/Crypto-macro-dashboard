@@ -1,18 +1,18 @@
 {
   "engine": "CRYPTO FINAL DECISION ENGINE",
   "version": "2.2.0",
-  "generated_at": "2026-12-19T07:03:50.909909+00:00",
+  "generated_at": "2026-12-19T12:57:25.650801+00:00",
   "data_quality": {
     "status": "PARTIAL",
     "market_snapshot": {
       "status": "FRESH",
       "age_hours": 0.01,
-      "timestamp": "2026-12-19T07:02:57Z"
+      "timestamp": "2026-12-19T12:56:42Z"
     },
     "macro_snapshot": {
       "status": "FRESH",
-      "age_hours": 0.01,
-      "timestamp": "2026-12-19T07:03:11Z"
+      "age_hours": 0.0,
+      "timestamp": "2026-12-19T12:57:25Z"
     },
     "btc_technical": "FRESH",
     "eth_technical": "FRESH",
@@ -45,19 +45,17 @@
     "supportive_flags": [],
     "missing_calculations": [
       "nasdaq",
-      "net_liquidity",
-      "net_liquidity_30d_history",
-      "unemployment",
-      "vix"
+      "sp500",
+      "usd_broad_index"
     ],
     "analysis": "Core Macro calculation incomplete বা stale.",
     "action": "Core Macro data সম্পূর্ণ না হওয়া পর্যন্ত Risk-On/Risk-Off সিদ্ধান্ত স্থগিত রাখুন।",
     "risk_note": "অসম্পূর্ণ data থেকে ভুল market assessment হতে পারে।",
-    "vix": null,
+    "vix": 20.38,
     "yield_10y": 4.99,
     "broad_usd": null,
     "critical_checks": {
-      "vix": false,
+      "vix": true,
       "10y": true,
       "broad_usd": false
     }
@@ -65,47 +63,47 @@
   "crypto_market": {
     "global_market": {
       "total_market_cap_usd": {
-        "value": 1771168525312.175,
+        "value": 1773108440222.932,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-19T06:54:51Z",
-        "fetched_at": "2026-12-19T07:02:57Z",
+        "source_updated_at": "2026-12-19T12:56:00Z",
+        "fetched_at": "2026-12-19T12:56:42Z",
         "status": "OK",
         "error": null
       },
       "total_volume_24h_usd": {
-        "value": 71346633662.40866,
+        "value": 68895610059.13728,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-19T06:54:51Z",
-        "fetched_at": "2026-12-19T07:02:57Z",
+        "source_updated_at": "2026-12-19T12:56:00Z",
+        "fetched_at": "2026-12-19T12:56:42Z",
         "status": "OK",
         "error": null
       },
       "btc_dominance_pct": {
-        "value": 53.39817055260004,
+        "value": 53.475356143241505,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-19T06:54:51Z",
-        "fetched_at": "2026-12-19T07:02:57Z",
+        "source_updated_at": "2026-12-19T12:56:00Z",
+        "fetched_at": "2026-12-19T12:56:42Z",
         "status": "OK",
         "error": null
       },
       "eth_dominance_pct": {
-        "value": 10.793718310589059,
+        "value": 10.762084356545843,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-19T06:54:51Z",
-        "fetched_at": "2026-12-19T07:02:57Z",
+        "source_updated_at": "2026-12-19T12:56:00Z",
+        "fetched_at": "2026-12-19T12:56:42Z",
         "status": "OK",
         "error": null
       },
       "active_cryptocurrencies": {
-        "value": 20737.0,
+        "value": 20694.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-19T06:54:51Z",
-        "fetched_at": "2026-12-19T07:02:57Z",
+        "source_updated_at": "2026-12-19T12:56:00Z",
+        "fetched_at": "2026-12-19T12:56:42Z",
         "status": "OK",
         "error": null
       },
@@ -113,8 +111,8 @@
         "value": 1523.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-19T06:54:51Z",
-        "fetched_at": "2026-12-19T07:02:57Z",
+        "source_updated_at": "2026-12-19T12:56:00Z",
+        "fetched_at": "2026-12-19T12:56:42Z",
         "status": "OK",
         "error": null
       }
@@ -125,7 +123,7 @@
       "unit": "/100",
       "source": "Alternative.me Fear & Greed API",
       "source_updated_at": "2026-12-19T00:00:00Z",
-      "fetched_at": "2026-12-19T07:02:57Z",
+      "fetched_at": "2026-12-19T12:56:42Z",
       "status": "OK",
       "error": null
     },
@@ -181,7 +179,7 @@
     ],
     "risk": [
       "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।",
-      "Macro-এর অসম্পূর্ণ হিসাব: nasdaq, net_liquidity, net_liquidity_30d_history, unemployment, vix"
+      "Macro-এর অসম্পূর্ণ হিসাব: nasdaq, sp500, usd_broad_index"
     ],
     "data_ready": false,
     "decision_scope": "BROAD_CRYPTO_MARKET_SPOT",
