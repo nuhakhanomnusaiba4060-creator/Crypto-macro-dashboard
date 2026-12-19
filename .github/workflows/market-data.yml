@@ -2,16 +2,13 @@
 name: Crypto Market Data Update
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
-
+  # Automatic collection is handled by crypto-dada-live.yml.
+  # Keep manual execution available for maintenance and recovery.
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# IMPORTANT:
-# Use the SAME concurrency group in both dashboard workflows.
 concurrency:
   group: crypto-dashboard-data-writers
   cancel-in-progress: false
