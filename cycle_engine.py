@@ -4,7 +4,7 @@
 
 """
 CRYPTO MARKET CYCLE & BULL RUN TRACKER
-Version: 1.0.0
+Version: 1.1.0
 
 Read-only inputs:
   data/market_data.json
@@ -44,7 +44,7 @@ BINANCE = "https://data-api.binance.vision"
 ALTSEASON = "https://api.blockchaincenter.net/api/coin/altcoinseason/"
 FRED_SAHM = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SAHMREALTIME"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 TIMEOUT = 18
 HISTORY_DAYS = 730
 
@@ -166,7 +166,7 @@ def request(url, accept="application/json"):
     req = Request(
         url,
         headers={
-            "User-Agent": "CryptoCycleTracker/1.0",
+            "User-Agent": "CryptoCycleTracker/1.1",
             "Accept": accept
         }
     )
@@ -231,9 +231,9 @@ def get_altcoin_season(previous):
 
     old = previous.get("altcoin_season", {})
 
-    # Provider requests are limited to one per 35 minutes.
     old_age = age_minutes(old.get("fetched_at"))
 
+    # Provider requests are limited to one per 35 minutes.
     if (
         isinstance(old, dict)
         and old.get("value") is not None
@@ -1037,6 +1037,10 @@ def build():
 
         mvrv_output = mvrv
 
+    # Strict data quality:
+    # Only verified OK statuses qualify as GOOD.
+    # TIME_UNKNOWN is not treated as verified data.
+
     data_quality = "GOOD"
 
     statuses = [
@@ -1045,10 +1049,7 @@ def build():
         recession.get("status")
     ]
 
-    if any(
-        x not in ("OK", "TIME_UNKNOWN")
-        for x in statuses
-    ):
+    if any(x != "OK" for x in statuses):
         data_quality = "PARTIAL"
 
     if cycle.get("zone_code") == "INSUFFICIENT_DATA":
