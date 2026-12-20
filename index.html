@@ -161,14 +161,15 @@ td{color:#d5e6db}
   <a class="nav" href="#onchain">05 · On-chain</a>
   <a class="nav" href="#macro">06 · Macro Economy</a>
   <a class="nav" href="#altcoins">07 · Altcoin Market</a>
-  <a class="nav" href="#sentiment">08 · Sentiment & Risk</a>
-  <a class="nav" href="#decision">09 · Final Decision</a>
+  <a class="nav" href="#cycle">08 · Crypto Cycle</a>
+  <a class="nav" href="#sentiment">09 · Sentiment & Risk</a>
+  <a class="nav" href="#decision">10 · Final Decision</a>
   <a class="nav" href="#system">Data & System Status</a>
  </nav>
  <div class="sidebar-note">
   MARKET INTELLIGENCE<br>
   SPOT MARKET CONTEXT<br>
-  BTC · ETF · MACRO · ON-CHAIN<br><br>
+  BTC · ETF · MACRO · ON-CHAIN · CYCLE<br><br>
   Futures তথ্য কেবল বাজারের ঝুঁকি বোঝাতে ব্যবহৃত হবে। এটি Futures ট্রেডিং নির্দেশ নয়।
  </div>
 </aside>
@@ -198,7 +199,7 @@ td{color:#d5e6db}
    src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_btc&symbol=BINANCE%3ABTCUSDT&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=080e0b&theme=dark&style=1&timezone=Asia%2FDhaka&withdateranges=1&hideideas=1&studies=MASimple%40tv-basicstudies%1FRSI%40tv-basicstudies">
   </iframe>
  </div>
- <div class="chart-note">চার্টটি TradingView থেকে সরাসরি লোড হয়। এটি তোমার GitHub JSON-এর অংশ নয়। চার্ট লোড না হলে TradingView বা নেটওয়ার্ক সীমাবদ্ধতা হতে পারে।</div>
+ <div class="chart-note">চার্টটি TradingView থেকে সরাসরি লোড হয়। এটি GitHub JSON-এর অংশ নয়। চার্ট লোড না হলে TradingView বা নেটওয়ার্ক সীমাবদ্ধতা হতে পারে।</div>
 </section>
 <div class="grid two" id="technicalGrid"></div>
 
@@ -228,6 +229,37 @@ td{color:#d5e6db}
 
 <div class="section-heading" id="altcoins"><h2>ALTCOIN MARKET & MARKET BREADTH</h2><span>ALTCOIN SEASON CONTEXT</span></div>
 <div class="grid" id="altcoinGrid"></div>
+
+<!-- CRYPTO CYCLE -->
+<div class="section-heading" id="cycle">
+ <h2>CRYPTO MARKET CYCLE & BULL RUN TRACKER</h2>
+ <span>BEAR · ACCUMULATION · BULL · ALTCOIN SEASON</span>
+</div>
+<div class="grid three" id="cycleGrid"></div>
+
+<section class="panel">
+ <div class="panel-heading"><h2>BTC CYCLE STRUCTURE</h2><span class="label">CLOSED DAILY CANDLE</span></div>
+ <div class="grid two" id="cycleBtcGrid"></div>
+</section>
+
+<section class="panel">
+ <div class="panel-heading"><h2>ALTCOIN MARKET CYCLE</h2><span class="label">TOTAL2 · TOTAL3 · ETH/BTC</span></div>
+ <div class="grid three" id="cycleAltcoinGrid"></div>
+</section>
+
+<section class="panel">
+ <div class="panel-heading"><h2>ON-CHAIN CYCLE INDICATORS</h2><span class="label">VERIFIED DATA ONLY</span></div>
+ <div class="grid three" id="cycleOnchainGrid"></div>
+</section>
+
+<section class="panel">
+ <div class="panel-heading"><h2>RECESSION & CYCLE HISTORY</h2><span class="label">HISTORICAL SNAPSHOTS</span></div>
+ <div class="grid two" id="cycleRiskGrid"></div>
+ <div class="panel-heading" style="margin-top:18px">
+  <h2>RECENT CYCLE HISTORY</h2><span class="label">LAST 10 SNAPSHOTS</span>
+ </div>
+ <div class="table-wrap" id="cycleHistory"></div>
+</section>
 
 <div class="section-heading" id="sentiment"><h2>SENTIMENT & MARKET RISK</h2><span>RISK MONITOR</span></div>
 <div class="grid three" id="sentimentGrid"></div>
@@ -265,15 +297,17 @@ td{color:#d5e6db}
 <script>
 "use strict";
 
-/* Data files: existing repository outputs */
+/* DATA FILES */
 const FILES={
  market:"./data/market_data.json",
  macro:"./data/macro_data.json",
  advanced:"./data/advanced_data.json",
  decision:"./data/decision_data.json",
  zone:"./data/market_zone_data.json",
- live:"./data/live_signals.json"
+ live:"./data/live_signals.json",
+ cycle:"./data/cycle_data.json"
 };
+
 const $=id=>document.getElementById(id);
 const cache={};
 
@@ -345,9 +379,9 @@ function metricCard(title,value,unit="",status="UNAVAILABLE",details=[],note="",
  ${meta.error?`<div class="metric-source bad">Error: ${esc(meta.error)}</div>`:""}
  </article>`;
 }
-function rawMetric(m,d=2,unitOverride=null){
+function rawMetric(m){
  m=obj(m);
- return {value:val(m),status:statusOf(m),unit:unitOverride||m.unit||"",meta:m};
+ return {value:val(m),status:statusOf(m),unit:m.unit||"",meta:m};
 }
 function render(id,html,empty="তথ্য পাওয়া যায়নি"){
  $(id).innerHTML=html||`<div class="empty">${esc(empty)}</div>`;
@@ -544,7 +578,6 @@ function buildMacro(m){
 function buildAltcoins(m,a,z){
  const g=obj(m?.global_market),breadth=obj(a?.spot_market_activity?.breadth);
  const zc=obj(z);
- const adv=obj(zc.advanced_context);
  const cards=[
   cardFrom("TOTAL ALTCOIN MARKET CAP",g.total_altcoin_market_cap_usd,{format:compact,unit:"USD"}),
   cardFrom("BTC DOMINANCE",g.btc_dominance_pct,{format:pct,unit:"Market Share"}),
@@ -560,6 +593,224 @@ function buildAltcoins(m,a,z){
   metricCard("TOTAL3 / TOTAL2","তথ্য পাওয়া যায়নি","Market cap series required","UNAVAILABLE")
  ];
  render("altcoinGrid",cards.join(""));
+}
+
+/* CRYPTO CYCLE */
+function buildCycle(c){
+ if(!c){
+  render("cycleGrid","");
+  render("cycleBtcGrid","");
+  render("cycleAltcoinGrid","");
+  render("cycleOnchainGrid","");
+  render("cycleRiskGrid","");
+  render("cycleHistory","");
+  return;
+ }
+
+ const current=obj(c.current_market_cycle);
+ const tracker=obj(c.bull_run_tracker);
+ const alt=obj(c.altcoin_season);
+ const btc=obj(c.btc_context);
+ const caps=obj(c.altcoin_market_caps);
+ const chain=obj(c.on_chain_context);
+ const recession=obj(c.recession_risk);
+
+ const cycleCards=[
+  metricCard(
+   "CURRENT MARKET CYCLE",
+   current.zone||"UNKNOWN",
+   current.zone_code||"Cycle Classification",
+   current.zone_code?"OK":"UNAVAILABLE",
+   [
+    ["Bull Run Status",tracker.label||current.bull_run_label||"N/A"],
+    ["Confidence Coverage",current.confidence_score===undefined?"N/A":fmt(current.confidence_score,0)+"%"],
+    ["Data Quality",c.data_quality||"UNKNOWN"]
+   ],
+   current.confidence_note||"Coverage Score লাভের সম্ভাবনা নয়।"
+  ),
+  metricCard(
+   "BULL RUN TRACKER",
+   tracker.label||"তথ্য পাওয়া যায়নি",
+   tracker.status||"Status",
+   tracker.status==="STARTED"||tracker.status==="CONFIRMED"?"OK":"PARTIAL",
+   [
+    ["Phase Start",tracker.start_date||"N/A"],
+    ["Days in Phase",tracker.days_in_current_phase===undefined?"N/A":fmt(tracker.days_in_current_phase,0)],
+    ["Coverage",tracker.confidence_score===undefined?"N/A":fmt(tracker.confidence_score,0)+"%"]
+   ],
+   tracker.confidence_note||"Rule-based classification; prediction নয়।"
+  ),
+  metricCard(
+   "ALTCOIN SEASON INDEX",
+   alt.value===null||alt.value===undefined?"তথ্য নেই":fmt(alt.value,0)+"/100",
+   alt.label||alt.classification||"Index",
+   statusOf(alt),
+   [
+    ["Classification",alt.classification||"N/A"],
+    ["Measurement Window",alt.window_days?fmt(alt.window_days,0)+" Days":"N/A"],
+    ["Source Updated",date(alt.source_updated_at)]
+   ],
+   alt.definition||"75 বা তার বেশি হলে Altcoin Season হিসেবে বিবেচিত।",
+   "শুধু Index দেখে Altcoin কেনার সিদ্ধান্ত নেবেন না।",
+   alt
+  )
+ ];
+ render("cycleGrid",cycleCards.join(""));
+
+ const btcCards=[
+  metricCard(
+   "BTC PRICE",
+   money(btc.price),
+   "USD",
+   btc.price!==null&&btc.price!==undefined?"OK":"UNAVAILABLE",
+   [
+    ["MA20",money(btc.ma20)],
+    ["MA50",money(btc.ma50)],
+    ["MA200",money(btc.ma200)],
+    ["RSI 14",fmt(btc.rsi14,2)]
+   ],
+   "Daily closed candle-এর ভিত্তিতে Cycle Structure।",
+   "MA20, MA50 ও MA200-এর অবস্থান পর্যবেক্ষণ করুন।",
+   {source:"Cycle Engine / BTC Daily Data",source_updated_at:btc.source_updated_at}
+  ),
+  metricCard(
+   "BTC MOMENTUM",
+   fmt(btc.macd,2),
+   "MACD",
+   btc.macd!==null&&btc.macd!==undefined?"OK":"UNAVAILABLE",
+   [
+    ["MACD Signal",fmt(btc.macd_signal,2)],
+    ["RSI",fmt(btc.rsi14,2)],
+    ["Fear & Greed",btc.fear_greed?.value===undefined?"N/A":fmt(btc.fear_greed.value,0)+"/100"],
+    ["Fear & Greed Status",btc.fear_greed?.value===undefined?"N/A":"Available"]
+   ],
+   "Momentum ও Sentiment একসঙ্গে মূল্যায়ন করতে হবে।",
+   "একটি Indicator দিয়ে Bull Run নিশ্চিত করা যাবে না।",
+   {source:"BTC Daily Technical / Alternative.me",source_updated_at:btc.source_updated_at}
+  )
+ ];
+ render("cycleBtcGrid",btcCards.join(""));
+
+ const altCards=[
+  cardFrom("TOTAL2 · ALTCOIN MARKET CAP",caps.total2,{format:compact,unit:"USD"}),
+  cardFrom("TOTAL3 · EXCLUDING BTC & ETH",caps.total3,{format:compact,unit:"USD"}),
+  cardFrom("BTC MARKET CAP",caps.btc_market_cap,{format:compact,unit:"USD"}),
+  cardFrom("ETH MARKET CAP",caps.eth_market_cap,{format:compact,unit:"USD"}),
+  metricCard(
+   "ETH / BTC RATIO",
+   fmt(c.eth_btc_ratio?.value,5),
+   c.eth_btc_ratio?.unit||"BTC per ETH",
+   statusOf(c.eth_btc_ratio),
+   [
+    ["Source",c.eth_btc_ratio?.source||"N/A"],
+    ["Source Updated",date(c.eth_btc_ratio?.source_updated_at)]
+   ],
+   c.eth_btc_ratio?.reason||"ETH/BTC relative strength context.",
+   "Timestamp যাচাই না হওয়া পর্যন্ত সতর্কতার সঙ্গে ব্যবহার করুন।",
+   c.eth_btc_ratio||{}
+  ),
+  metricCard(
+   "ALTCOIN SEASON",
+   alt.classification||"UNKNOWN",
+   alt.label||"90-Day Index",
+   statusOf(alt),
+   [
+    ["Index",alt.value===undefined?"N/A":fmt(alt.value,0)],
+    ["Threshold","75+"]
+   ],
+   alt.definition||"Altcoin Season Index-এর classification।",
+   "Altcoin Season নিশ্চিত না হলে অতিরিক্ত ঝুঁকি নেবেন না।",
+   alt
+  )
+ ];
+ render("cycleAltcoinGrid",altCards.join(""));
+
+ const chainSpecs=[
+  ["MVRV RATIO",chain.mvrv,"ratio"],
+  ["NUPL",chain.nupl,"Net Unrealized P/L"],
+  ["SOPR",chain.sopr,"Spent Output Profit Ratio"],
+  ["EXCHANGE NETFLOW",chain.exchange_netflow,"Provider unit"],
+  ["EXCHANGE RESERVES",chain.exchange_reserves,"BTC"],
+  ["WHALE ACTIVITY",chain.whale_activity,"Provider metric"]
+ ];
+
+ const chainCards=chainSpecs.map(([title,m,unit])=>
+  cardFrom(title,m,{
+   format:v=>fmt(v,4),
+   unit:m?.unit||unit,
+   note:m?.reason||"Verified provider data only."
+  })
+ );
+ render("cycleOnchainGrid",chainCards.join(""));
+
+ const recessionCard=metricCard(
+  "SAHM RULE RECESSION INDICATOR",
+  recession.value===null||recession.value===undefined?"তথ্য পাওয়া যায়নি":fmt(recession.value,2),
+  recession.unit||"Percentage Points",
+  statusOf(recession),
+  [
+   ["Classification",recession.classification||"N/A"],
+   ["Risk Level",recession.risk_level||"N/A"],
+   ["Frequency",recession.frequency||"N/A"],
+   ["Source Updated",date(recession.source_updated_at)]
+  ],
+  recession.definition||"Sahm Rule 0.50 threshold একটি recession indicator; probability forecast নয়।",
+  recession.reason||"Monthly macro data পর্যবেক্ষণ করুন।",
+  recession
+ );
+
+ const qualityCard=metricCard(
+  "CYCLE DATA QUALITY",
+  c.data_quality||"UNKNOWN",
+  "Cycle Engine",
+  c.data_quality==="OK"?"OK":"PARTIAL",
+  [
+   ["Engine Version",c.engine_version||"N/A"],
+   ["Generated At",date(c.generated_at)],
+   ["Update Mode",c.update_mode||"N/A"]
+  ],
+  "Partial data-কে Complete বা Live হিসেবে দেখানো হবে না।",
+  "Missing data থাকলে সিদ্ধান্তে সতর্ক থাকুন।",
+  {source:c.engine||"Cycle Engine",fetched_at:c.generated_at}
+ );
+
+ render("cycleRiskGrid",recessionCard+qualityCard);
+
+ const history=Array.isArray(c.cycle_history)?c.cycle_history:[];
+ const recent=history.slice(-10).reverse();
+
+ if(!recent.length){
+  render("cycleHistory","");
+ }else{
+  const rows=recent.map(x=>`
+   <tr>
+    <td>${esc(x.date||"N/A")}</td>
+    <td>${esc(x.zone_code||"N/A")}</td>
+    <td>${money(x.btc_price)}</td>
+    <td>${fmt(x.eth_btc,5)}</td>
+    <td>${compact(x.total2)}</td>
+    <td>${compact(x.total3)}</td>
+    <td>${esc(x.bull_run_status||"N/A")}</td>
+   </tr>
+  `).join("");
+
+  $("cycleHistory").innerHTML=`
+   <table>
+    <thead>
+     <tr>
+      <th>DATE</th>
+      <th>CYCLE ZONE</th>
+      <th>BTC PRICE</th>
+      <th>ETH/BTC</th>
+      <th>TOTAL2</th>
+      <th>TOTAL3</th>
+      <th>BULL RUN</th>
+     </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+   </table>
+  `;
+ }
 }
 
 /* SENTIMENT */
@@ -618,7 +869,10 @@ function buildSystem(results,all){
   [["Status",r.status],["Snapshot",date(r.data?.generated_at||r.data?.fetched_at)]],
   r.error||"File read status."
  ));
- const issues=all?.decision?.data_quality?.issues||[];
+ const issues=[
+  ...(all?.decision?.data_quality?.issues||[]),
+  ...(all?.cycle?.limitations||[])
+ ];
  render("systemGrid",cards.join(""));
  const limitations=[
   "Dashboard নির্দিষ্ট বিরতিতে তৈরি JSON Snapshot ব্যবহার করে; এটি Tick-by-tick real-time feed নয়।",
@@ -630,6 +884,8 @@ function buildSystem(results,all){
   "Spot Market Breadth কেবল উপলব্ধ Binance Spot Pair-এর ওপর নির্ভর করে।",
   "Open Interest, Funding ও Basis Futures Context; Spot BUY/SELL signal নয়।",
   "এই Dashboard নির্দিষ্ট Coin-এর Tokenomics, FDV, Unlock বা Fundamentals যাচাই করে না।",
+  "Cycle Confidence Score তথ্যের coverage বোঝায়; ভবিষ্যৎ লাভের probability নয়।",
+  "Cycle History কেবল JSON-এ সংরক্ষিত প্রকৃত snapshot থেকে দেখানো হয়।",
   ...issues
  ];
  $("limitations").innerHTML=arrayList([...new Set(limitations)]);
@@ -650,7 +906,9 @@ function setupNav(){
  sections.forEach(s=>io.observe(s));
 }
 
+/* DASHBOARD DATA LOADER */
 let loading=false;
+
 async function loadDashboard(){
  if(loading)return;
  loading=true;
@@ -659,37 +917,62 @@ async function loadDashboard(){
  $("connection").style.color="var(--yellow)";
  $("errorPanel").style.display="none";
 
- const results={};
- await Promise.all(Object.entries(FILES).map(async([k,u])=>{results[k]=await loadFile(k,u)}));
- const failures=Object.entries(results).filter(([,r])=>r.status!=="OK");
- const market=cache.market,macro=cache.macro,advanced=cache.advanced;
- const decision=cache.decision,zone=cache.zone,live=cache.live;
+ try{
+  const results={};
 
- buildGlobal(market);
- buildTechnical(market);
- buildETF(live);
- buildDerivatives(advanced,live);
- buildSpot(advanced);
- buildOnchain(live,advanced);
- buildMacro(macro);
- buildAltcoins(market,advanced,zone);
- buildSentiment(market,live,decision,zone);
- buildDecision(decision,zone);
- buildSystem(results,{decision});
+  await Promise.all(
+   Object.entries(FILES).map(async([k,u])=>{
+    results[k]=await loadFile(k,u);
+   })
+  );
 
- if(failures.length){
-  $("connection").textContent="● PARTIAL DATA";
-  $("connection").style.color="var(--yellow)";
+  const failures=Object.entries(results).filter(([,r])=>r.status!=="OK");
+
+  const market=cache.market;
+  const macro=cache.macro;
+  const advanced=cache.advanced;
+  const decision=cache.decision;
+  const zone=cache.zone;
+  const live=cache.live;
+  const cycle=cache.cycle;
+
+  buildGlobal(market);
+  buildTechnical(market);
+  buildETF(live);
+  buildDerivatives(advanced,live);
+  buildSpot(advanced);
+  buildOnchain(live,advanced);
+  buildMacro(macro);
+  buildAltcoins(market,advanced,zone);
+  buildCycle(cycle);
+  buildSentiment(market,live,decision,zone);
+  buildDecision(decision,zone);
+  buildSystem(results,{decision,cycle});
+
+  if(failures.length){
+   $("connection").textContent="● PARTIAL DATA";
+   $("connection").style.color="var(--yellow)";
+   $("errorPanel").style.display="block";
+   $("errorPanel").textContent=
+    "কিছু Data File লোড হয়নি: "+
+    failures.map(x=>x[0]+" ("+x[1].error+")").join(" · ");
+  }else{
+   $("connection").textContent="● DATA CONNECTED";
+   $("connection").style.color="var(--green)";
+  }
+
+  $("marketUpdated").title="Last dashboard fetch: "+new Date().toISOString();
+
+ }catch(e){
+  $("connection").textContent="● DASHBOARD ERROR";
+  $("connection").style.color="var(--red)";
   $("errorPanel").style.display="block";
-  $("errorPanel").textContent="কিছু Data File লোড হয়নি: "+failures.map(x=>x[0]+" ("+x[1].error+")").join(" · ");
- }else{
-  $("connection").textContent="● DATA CONNECTED";
-  $("connection").style.color="var(--green)";
+  $("errorPanel").textContent="Dashboard rendering error: "+e.message;
+  console.error("Dashboard error:",e);
+ }finally{
+  $("refreshButton").disabled=false;
+  loading=false;
  }
- $("lastRefresh")?.remove();
- $("marketUpdated").title="Last dashboard fetch: "+new Date().toISOString();
- $("refreshButton").disabled=false;
- loading=false;
 }
 
 setupNav();
