@@ -9,7 +9,8 @@ Public Market Data Engine
 Sources:
 1. CoinGecko - Global market statistics and BTC/ETH reference prices
 2. Alternative.me - Fear & Greed Index
-3. Binance Spot API - Closed daily BTC/ETH candles
+3. Binance Spot API - Live BTC/ETH ticker
+4. Binance Spot API - Closed daily BTC/ETH candles
 
 No API key required.
 No fabricated values.
@@ -35,7 +36,7 @@ from urllib.request import Request, urlopen
 # CONFIGURATION
 # =========================================================
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 OUTPUT_FILE = Path(
     os.getenv(
@@ -45,13 +46,10 @@ OUTPUT_FILE = Path(
 )
 
 TIMEOUT_SECONDS = 15
-
-USER_AGENT = "CryptoMacroDashboard/2.0"
+USER_AGENT = "CryptoMacroDashboard/3.0"
 
 BINANCE_BASE = "https://data-api.binance.vision"
-
 COINGECKO_BASE = "https://api.coingecko.com/api/v3"
-
 ALTERNATIVE_BASE = "https://api.alternative.me"
 
 
@@ -68,7 +66,7 @@ def utc_now() -> str:
     )
 
 
-def parse_timestamp(value: str):
+def parse_timestamp(value: str | None):
 
     if not isinstance(value, str) or not value.strip():
         return None
@@ -192,7 +190,6 @@ def http_json(
 ):
 
     if params:
-
         url = f"{url}?{urlencode(params)}"
 
     request = Request(
@@ -275,11 +272,9 @@ def metric(
     if value is not None and number is None:
 
         status = "INVALID_DATA"
-
         error = "Invalid numeric value"
 
     if number is None and status == "OK":
-
         status = "UNAVAILABLE"
 
     if status == "OK":
@@ -556,7 +551,6 @@ def calculate_rsi(
     ]
 
     average_gain = sum(gains[:period]) / period
-
     average_loss = sum(losses[:period]) / period
 
     for i in range(period, len(gains)):
@@ -572,7 +566,6 @@ def calculate_rsi(
         ) / period
 
     if average_loss == 0:
-
         return 100.0 if average_gain > 0 else 50.0
 
     rs = average_gain / average_loss
@@ -587,7 +580,6 @@ def calculate_rsi(
 def calculate_macd(values: list[float]):
 
     fast = ema_series(values, 12)
-
     slow = ema_series(values, 26)
 
     macd_values = []
@@ -595,11 +587,9 @@ def calculate_macd(values: list[float]):
     for f, s in zip(fast, slow):
 
         if f is not None and s is not None:
-
             macd_values.append(f - s)
 
     if len(macd_values) < 9:
-
         return None, None, None
 
     signal_values = ema_series(
@@ -608,11 +598,9 @@ def calculate_macd(values: list[float]):
     )
 
     macd_value = macd_values[-1]
-
     signal_value = signal_values[-1]
 
     if signal_value is None:
-
         return macd_value, None, None
 
     return (
@@ -637,15 +625,12 @@ def calculate_adx(
         return None
 
     true_ranges = []
-
     positive_dm = []
-
     negative_dm = []
 
     for i in range(1, len(closes)):
 
         up_move = highs[i] - highs[i - 1]
-
         down_move = lows[i - 1] - lows[i]
 
         positive_dm.append(
@@ -669,9 +654,7 @@ def calculate_adx(
         )
 
     smoothed_tr = sum(true_ranges[:period])
-
     smoothed_plus = sum(positive_dm[:period])
-
     smoothed_minus = sum(negative_dm[:period])
 
     dx_values = []
@@ -701,13 +684,8 @@ def calculate_adx(
         if smoothed_tr <= 0:
             continue
 
-        plus_di = (
-            100 * smoothed_plus / smoothed_tr
-        )
-
-        minus_di = (
-            100 * smoothed_minus / smoothed_tr
-        )
+        plus_di = 100 * smoothed_plus / smoothed_tr
+        minus_di = 100 * smoothed_minus / smoothed_tr
 
         denominator = plus_di + minus_di
 
@@ -740,11 +718,8 @@ def calculate_adx(
 def calculate_indicators(candles):
 
     closes = [c["close"] for c in candles]
-
     highs = [c["high"] for c in candles]
-
     lows = [c["low"] for c in candles]
-
     volumes = [c["volume"] for c in candles]
 
     source = "Binance Spot closed 1D candles"
@@ -771,9 +746,7 @@ def calculate_indicators(candles):
             fetched_at=fetched_at
         )
 
-    # Bollinger Bands
     bb_mid = sma(closes, 20)
-
     bb_std = None
 
     if bb_mid is not None:
@@ -787,37 +760,20 @@ def calculate_indicators(candles):
             ) / 20
         )
 
-    # MACD
     macd_value, macd_signal, macd_histogram = (
         calculate_macd(closes)
     )
 
-    # Volume
     average_volume = sma(volumes, 20)
 
-    # Support/Resistance:
-    # Latest closed candle is intentionally excluded.
-    # These levels use the previous 20 completed candles.
     prior_lows = lows[-21:-1] if len(lows) >= 21 else []
-
     prior_highs = highs[-21:-1] if len(highs) >= 21 else []
 
     return {
 
-        "ma20": m(
-            sma(closes, 20),
-            "USDT"
-        ),
-
-        "ma50": m(
-            sma(closes, 50),
-            "USDT"
-        ),
-
-        "ma200": m(
-            sma(closes, 200),
-            "USDT"
-        ),
+        "ma20": m(sma(closes, 20), "USDT"),
+        "ma50": m(sma(closes, 50), "USDT"),
+        "ma200": m(sma(closes, 200), "USDT"),
 
         "ema20": m(
             ema_series(closes, 20)[-1],
@@ -834,27 +790,12 @@ def calculate_indicators(candles):
             "index"
         ),
 
-        "macd": m(
-            macd_value,
-            "USDT"
-        ),
-
-        "macd_signal": m(
-            macd_signal,
-            "USDT"
-        ),
-
-        "macd_histogram": m(
-            macd_histogram,
-            "USDT"
-        ),
+        "macd": m(macd_value, "USDT"),
+        "macd_signal": m(macd_signal, "USDT"),
+        "macd_histogram": m(macd_histogram, "USDT"),
 
         "adx14": m(
-            calculate_adx(
-                highs,
-                lows,
-                closes
-            ),
+            calculate_adx(highs, lows, closes),
             "index"
         ),
 
@@ -865,10 +806,7 @@ def calculate_indicators(candles):
             "USDT"
         ),
 
-        "bollinger_middle": m(
-            bb_mid,
-            "USDT"
-        ),
+        "bollinger_middle": m(bb_mid, "USDT"),
 
         "bollinger_lower": m(
             bb_mid - 2 * bb_std
@@ -911,7 +849,143 @@ def calculate_indicators(candles):
 
 
 # =========================================================
-# BINANCE BTC / ETH DATA
+# BINANCE LIVE SPOT MARKET DATA
+# =========================================================
+
+def fetch_binance_live_market(symbol: str):
+
+    source = "Binance Spot Public API - 24hr Ticker"
+
+    try:
+
+        data, fetched_at = http_json(
+            f"{BINANCE_BASE}/api/v3/ticker/24hr",
+            {
+                "symbol": f"{symbol}USDT"
+            }
+        )
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid Binance ticker response")
+
+        updated_at = timestamp_from_milliseconds(
+            data.get("closeTime")
+        )
+
+        if updated_at is None:
+            raise ValueError("Invalid Binance ticker timestamp")
+
+        status = age_status(
+            updated_at,
+            300
+        )
+
+        fields = {
+
+            "price_usdt": (
+                data.get("lastPrice"),
+                "USDT"
+            ),
+
+            "change_24h_pct": (
+                data.get("priceChangePercent"),
+                "%"
+            ),
+
+            "volume_24h_base": (
+                data.get("volume"),
+                "base asset"
+            ),
+
+            "volume_24h_quote_usdt": (
+                data.get("quoteVolume"),
+                "USDT"
+            ),
+
+            "high_24h_usdt": (
+                data.get("highPrice"),
+                "USDT"
+            ),
+
+            "low_24h_usdt": (
+                data.get("lowPrice"),
+                "USDT"
+            ),
+
+            "weighted_avg_price_24h_usdt": (
+                data.get("weightedAvgPrice"),
+                "USDT"
+            ),
+
+            "trade_count_24h": (
+                data.get("count"),
+                "trades"
+            )
+        }
+
+        result = {}
+
+        for name, (value, unit) in fields.items():
+
+            number = finite_number(value)
+
+            if number is None:
+                raise ValueError(
+                    f"Invalid ticker field: {name}"
+                )
+
+            if name != "change_24h_pct" and number < 0:
+                raise ValueError(
+                    f"Negative ticker field: {name}"
+                )
+
+            result[name] = metric(
+                number,
+                unit,
+                source,
+                updated_at,
+                status,
+                fetched_at=fetched_at
+            )
+
+        if result["price_usdt"]["value"] <= 0:
+            raise ValueError("Invalid live market price")
+
+        return {
+            "symbol": f"{symbol}USDT",
+            "source": source,
+            "source_updated_at": updated_at,
+            "fetched_at": fetched_at,
+            "status": status,
+            "error": None,
+            **result
+        }
+
+    except Exception as exc:
+
+        error = str(exc)[:240]
+
+        return {
+            "symbol": f"{symbol}USDT",
+            "source": source,
+            "source_updated_at": None,
+            "fetched_at": utc_now(),
+            "status": "UNAVAILABLE",
+            "error": error,
+
+            "price_usdt": unavailable(source, error),
+            "change_24h_pct": unavailable(source, error),
+            "volume_24h_base": unavailable(source, error),
+            "volume_24h_quote_usdt": unavailable(source, error),
+            "high_24h_usdt": unavailable(source, error),
+            "low_24h_usdt": unavailable(source, error),
+            "weighted_avg_price_24h_usdt": unavailable(source, error),
+            "trade_count_24h": unavailable(source, error)
+        }
+
+
+# =========================================================
+# BINANCE BTC / ETH HISTORICAL DATA
 # =========================================================
 
 def fetch_asset(
@@ -923,7 +997,10 @@ def fetch_asset(
 
     result = {
         "symbol": symbol,
-        "coin_id": coin_id
+        "coin_id": coin_id,
+
+        # Independent live ticker.
+        "live_market": fetch_binance_live_market(symbol)
     }
 
     indicator_names = (
@@ -959,15 +1036,11 @@ def fetch_asset(
         )
 
         if not isinstance(raw, list):
-
-            raise ValueError(
-                "Invalid Binance candle payload"
-            )
+            raise ValueError("Invalid Binance candle payload")
 
         now_ms = int(time.time() * 1000)
 
         candles = []
-
         seen_open_times = set()
 
         for row in raw:
@@ -978,7 +1051,6 @@ def fetch_asset(
             try:
 
                 open_time = int(row[0])
-
                 close_time = int(row[6])
 
             except (
@@ -989,11 +1061,9 @@ def fetch_asset(
 
                 continue
 
-            # Exclude the currently forming candle.
             if close_time >= now_ms:
                 continue
 
-            # Reject duplicate candles.
             if open_time in seen_open_times:
                 continue
 
@@ -1037,17 +1107,11 @@ def fetch_asset(
             candles.append({
 
                 "open_time": open_time,
-
                 "close_time": close_time,
-
                 "open": open_price,
-
                 "high": high,
-
                 "low": low,
-
                 "close": close,
-
                 "volume": volume
             })
 
@@ -1062,7 +1126,6 @@ def fetch_asset(
                 "200 required"
             )
 
-        # Ensure candle timestamps are strictly increasing.
         for i in range(1, len(candles)):
 
             if (
@@ -1215,7 +1278,6 @@ def fetch_coingecko_prices():
                 ),
 
                 "source_updated_at": updated_at,
-
                 "fetched_at": fetched_at
             }
 
@@ -1240,7 +1302,6 @@ def fetch_coingecko_prices():
                 ),
 
                 "source_updated_at": None,
-
                 "fetched_at": utc_now()
             }
 
@@ -1316,11 +1377,15 @@ def build_payload():
 
         "generated_at": utc_now(),
 
-        "update_mode": "scheduled_snapshot_not_realtime",
+        "update_mode": (
+            "scheduled_snapshot_with_live_ticker"
+        ),
 
         "data_policy": (
             "Unavailable, stale, or timestamp-unknown values "
-            "must not be treated as zero, neutral, or confirmed."
+            "must not be treated as zero, neutral, or confirmed. "
+            "Live ticker and historical daily candle data "
+            "must remain separate."
         ),
 
         "global_market": fetch_global_market(),
@@ -1345,21 +1410,13 @@ def build_payload():
         "not_integrated_yet": [
 
             "Fed policy and FOMC",
-
             "CPI/PCE/NFP",
-
             "DXY and Treasury yields",
-
             "VIX and equities",
-
             "ETF flows",
-
             "On-chain metrics",
-
             "Whale flows",
-
             "Token unlocks",
-
             "Project fundamentals"
         ]
     }
@@ -1403,8 +1460,26 @@ def main():
 
     for symbol, asset in payload["technical"].items():
 
+        live = asset["live_market"]
+
         print(
-            f"{symbol} price:",
+            f"{symbol} LIVE price:",
+            live["status"],
+            live["price_usdt"]["value"]
+        )
+
+        print(
+            f"{symbol} LIVE 24H change:",
+            live["change_24h_pct"]["value"]
+        )
+
+        print(
+            f"{symbol} LIVE timestamp:",
+            live["source_updated_at"]
+        )
+
+        print(
+            f"{symbol} historical candle price:",
             asset["price_usdt"]["status"]
         )
 
