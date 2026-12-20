@@ -1,4 +1,3 @@
-
 name: Crypto Dada Advanced Dashboard
 
 on:
@@ -18,9 +17,6 @@ jobs:
   build-dashboard-data:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
-    env:
-      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
 
     steps:
       - name: Checkout Repository
@@ -169,7 +165,7 @@ jobs:
           print("\nAll seven dashboard JSON files passed validation.")
           PY
 
-      - name: Commit All Dashboard Data
+      - name: Commit All Dashboard Data and BLS Cache
         shell: bash
         run: |
           set -euo pipefail
@@ -185,6 +181,11 @@ jobs:
             data/decision_data.json \
             data/market_zone_data.json \
             data/cycle_data.json
+
+          # BLS history cache is committed when created.
+          if [ -f data/bls_cache.json ]; then
+            git add data/bls_cache.json
+          fi
 
           if git diff --cached --quiet; then
             echo "No dashboard data changes."
@@ -206,7 +207,7 @@ jobs:
             fi
 
             if git push origin HEAD:main; then
-              echo "SUCCESS: Dashboard data pushed to main."
+              echo "SUCCESS: Dashboard data and BLS cache pushed to main."
               exit 0
             fi
 
