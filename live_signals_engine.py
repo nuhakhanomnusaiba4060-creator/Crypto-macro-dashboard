@@ -65,7 +65,7 @@ SUPPORT_RESISTANCE_LOOKBACK = 20
 
 DEFAULT_MAX_AGE_HOURS = 48
 MVRV_MAX_AGE_HOURS = 48
-ETF_MAX_AGE_HOURS = 48
+ETF_MAX_AGE_HOURS = 96
 FEAR_GREED_MAX_AGE_HOURS = 48
 
 
@@ -708,7 +708,7 @@ def fetch_price_structure():
 
 
 # ============================================================
-# COINBOSS ETF FLOWS
+# COINBOSS ETF FLOWS + HISTORICAL SERIES
 # ============================================================
 
 def fetch_etf_flows():
@@ -725,7 +725,55 @@ def fetch_etf_flows():
         }
     )
 
+    if not isinstance(data, dict):
+        raise RuntimeError(
+            "ETF API returned an invalid response."
+        )
+
+    if data.get("success") is False:
+        raise RuntimeError(
+            "ETF API failed: "
+            + str(data.get("error", "Unknown provider error"))
+        )
+
     latest = data.get("latest") or {}
+    raw_history = data.get("data") or []
+
+    history = []
+
+    if isinstance(raw_history, list):
+        for row in raw_history:
+            if not isinstance(row, dict):
+                continue
+
+            date_value = row.get("date")
+            flow_value = finite_number(
+                row.get("flow")
+            )
+
+            if not date_value or flow_value is None:
+                continue
+
+            history.append({
+                "date": str(date_value),
+                "flow": flow_value,
+                "cumulative_flow": finite_number(
+                    row.get("cum")
+                ),
+                "aum": finite_number(
+                    row.get("aum")
+                ),
+                "unit": "million USD"
+            })
+
+    history.sort(
+        key=lambda item: item["date"]
+    )
+
+    # Fallback to the final verified history row
+    # if the provider's latest object is absent.
+    if not latest and history:
+        latest = history[-1]
 
     daily_flow = finite_number(
         latest.get("flow")
@@ -775,11 +823,14 @@ def fetch_etf_flows():
         "source": "CoinBoss Public ETF API",
         "source_updated_at": source_timestamp,
         "fetched_at": iso_now(),
-        "data_age_hours": age_hours(source_timestamp),
+        "data_age_hours": age_hours(
+            source_timestamp
+        ),
+
         "note": (
             "Latest reported daily net ETF flow. "
-            "Zero is preserved only when the provider "
-            "actually reports zero."
+            "ETF data follows US trading sessions; "
+            "weekend and market-closure gaps are expected."
         ),
 
         "daily_net_flow": daily_flow,
@@ -793,21 +844,28 @@ def fetch_etf_flows():
             "Provider-reported cumulative 7-day net ETF flow."
         ),
 
-        # Compatibility with previous dashboard.
         "sum_7d": weekly_flow,
 
         "aum": aum,
         "aum_unit": "million USD",
 
         "classification": classification,
-        "update_frequency": "Daily"
+        "update_frequency": "US trading days",
+
+        "history": history,
+        "history_count": len(history),
+        "history_status": (
+            "OK" if history else "UNAVAILABLE"
+        ),
+        "history_source": (
+            "CoinBoss Public ETF Flow History API"
+        )
     }
 
     return apply_freshness(
         metric,
         ETF_MAX_AGE_HOURS
     )
-
 
 # ============================================================
 # COINBOSS FUNDING RATE
