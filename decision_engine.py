@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Crypto Spot Final Decision Engine v2.3.0"""
@@ -20,7 +19,8 @@ OUT = DATA / "decision_data.json"
 VERSION = "2.3.0"
 
 MAX_MARKET_H = 36
-MAX_MACRO_H = 168
+MAX_MACRO_H = 72
+MAX_MACRO_METRIC_H = 168
 MAX_TECH_H = 60
 FUTURE_TOLERANCE_MIN = 5
 
@@ -265,9 +265,10 @@ def analyze_macro(macro):
                 or item.get("observed_at")
             )
 
-        age = age_hours(timestamp)
-        if age is None or age > MAX_MACRO_METRIC_H:
-            continue
+            age = age_hours(timestamp)
+            if age is None or age > MAX_MACRO_METRIC_H:
+                continue
+
             return value
 
         return None
@@ -318,9 +319,7 @@ def analyze_macro(macro):
         )
     )
 
-    # Macro Engine explicitly reports insufficient data if its
-    # multi-factor calculations cannot be completed. Preserve that
-    # restriction; do not infer a safe macro regime from missing data.
+    # Preserve Macro Engine's insufficient-data restriction.
     insufficient = (
         "INSUFFICIENT DATA" in label
         or label == "UNKNOWN"
@@ -337,8 +336,6 @@ def analyze_macro(macro):
     else:
         quality = "POOR"
 
-    # The Macro Engine uses a rule-based score with eight categories.
-    # Reject impossible values instead of silently accepting them.
     valid_risk_score = (
         raw_risk_score is not None
         and 0 <= raw_risk_score <= 8
@@ -371,7 +368,9 @@ def analyze_macro(macro):
         )
 
     if not valid_support_score and raw_support_score is not None:
-        optional_warnings.append("Macro support score is outside the valid range.")
+        optional_warnings.append(
+            "Macro support score is outside the valid range."
+        )
 
     return {
         "quality": quality,
