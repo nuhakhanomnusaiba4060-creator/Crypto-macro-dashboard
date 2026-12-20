@@ -2,7 +2,7 @@
   "schema_version": 4,
   "engine": "Free Advanced Crypto Intelligence",
   "engine_version": "3.1.0",
-  "generated_at": "2026-12-20T17:00:26Z",
+  "generated_at": "2026-12-20T18:42:08Z",
   "update_mode": "scheduled_snapshot_not_realtime",
   "data_policy": "Free public APIs only. Unavailable data remains null. Stale observations are explicitly marked. No synthetic values. NUPL is derived only from valid fresh MVRV. Futures data is context only, never a Spot signal.",
   "data_sources": [
@@ -16,7 +16,7 @@
     "status": "UNAVAILABLE",
     "reason": "ETF flow integration not configured",
     "source_updated_at": null,
-    "fetched_at": "2026-12-20T17:00:39Z"
+    "fetched_at": "2026-12-20T18:42:16Z"
   },
   "on_chain": {
     "mvrv_ratio": {
@@ -26,7 +26,7 @@
       "source": "Coin Metrics Community API - CapMVRVCur",
       "source_updated_at": "2026-12-19T00:00:00.000000000Z",
       "observed_at": "2026-12-19T00:00:00.000000000Z",
-      "fetched_at": "2026-12-20T17:00:29Z",
+      "fetched_at": "2026-12-20T18:42:11Z",
       "error": null,
       "observation_date": "2026-12-19T00:00:00.000000000Z"
     },
@@ -35,7 +35,7 @@
       "status": "UNAVAILABLE",
       "reason": "CapMVRVCur is MVRV Ratio, not MVRV Z-Score",
       "source_updated_at": null,
-      "fetched_at": "2026-12-20T17:00:29Z"
+      "fetched_at": "2026-12-20T18:42:11Z"
     },
     "nupl": {
       "value": -0.0572920601735043,
@@ -44,7 +44,7 @@
       "source": "Derived from Coin Metrics CapMVRVCur",
       "source_updated_at": "2026-12-19T00:00:00.000000000Z",
       "observed_at": "2026-12-19T00:00:00.000000000Z",
-      "fetched_at": "2026-12-20T17:00:29Z",
+      "fetched_at": "2026-12-20T18:42:11Z",
       "error": null,
       "observation_date": "2026-12-19T00:00:00.000000000Z",
       "calculation": "NUPL = 1 - (1 / MVRV)",
@@ -59,37 +59,37 @@
       "status": "UNAVAILABLE",
       "reason": "No verified free STH SOPR source configured",
       "source_updated_at": null,
-      "fetched_at": "2026-12-20T17:00:39Z"
+      "fetched_at": "2026-12-20T18:42:16Z"
     },
     "exchange_netflow": {
       "value": null,
       "status": "UNAVAILABLE",
       "reason": "No verified free exchange flow source configured",
       "source_updated_at": null,
-      "fetched_at": "2026-12-20T17:00:39Z"
+      "fetched_at": "2026-12-20T18:42:16Z"
     },
     "stablecoin_supply": {
       "value": null,
       "status": "UNAVAILABLE",
       "reason": "No verified free stablecoin supply source configured",
       "source_updated_at": null,
-      "fetched_at": "2026-12-20T17:00:39Z"
+      "fetched_at": "2026-12-20T18:42:16Z"
     },
     "whale_activity": {
       "value": null,
       "status": "UNAVAILABLE",
       "reason": "Entity-labelled whale data unavailable",
       "source_updated_at": null,
-      "fetched_at": "2026-12-20T17:00:39Z"
+      "fetched_at": "2026-12-20T18:42:16Z"
     },
     "hashrate": {
-      "value": 9.152194115948097e+20,
+      "value": 9.157872164012518e+20,
       "unit": "H/s",
       "status": "OK",
       "source": "Mempool.space",
-      "source_updated_at": "2026-12-20T17:00:29Z",
-      "observed_at": "2026-12-20T17:00:29Z",
-      "fetched_at": "2026-12-20T17:00:29Z",
+      "source_updated_at": "2026-12-20T18:42:11Z",
+      "observed_at": "2026-12-20T18:42:11Z",
+      "fetched_at": "2026-12-20T18:42:11Z",
       "error": null
     },
     "mining_difficulty": {
@@ -97,9 +97,9 @@
       "unit": "difficulty",
       "status": "OK",
       "source": "Mempool.space",
-      "source_updated_at": "2026-12-20T17:00:29Z",
-      "observed_at": "2026-12-20T17:00:29Z",
-      "fetched_at": "2026-12-20T17:00:29Z",
+      "source_updated_at": "2026-12-20T18:42:11Z",
+      "observed_at": "2026-12-20T18:42:11Z",
+      "fetched_at": "2026-12-20T18:42:11Z",
       "error": null
     },
     "estimated_hashrate": {
@@ -107,22 +107,22 @@
       "unit": "H/s",
       "status": "UNAVAILABLE",
       "source": "Mempool.space",
-      "source_updated_at": "2026-12-20T17:00:29Z",
-      "fetched_at": "2026-12-20T17:00:29Z",
+      "source_updated_at": "2026-12-20T18:42:11Z",
+      "fetched_at": "2026-12-20T18:42:11Z",
       "reason": "Valid numeric observation unavailable"
     },
-    "mining_fetched_at": "2026-12-20T17:00:29Z"
+    "mining_fetched_at": "2026-12-20T18:42:11Z"
   },
   "halving": {
-    "current_block_height": 980955,
+    "current_block_height": 980966,
     "next_halving_block": 1050000,
-    "blocks_remaining": 69045,
-    "estimated_days_remaining": 479.48,
+    "blocks_remaining": 69034,
+    "estimated_days_remaining": 479.4,
     "estimated_years_remaining": 1.31,
     "status": "OK",
     "source": "Mempool.space",
-    "source_updated_at": "2026-12-20T17:00:29Z",
-    "fetched_at": "2026-12-20T17:00:29Z",
+    "source_updated_at": "2026-12-20T18:42:11Z",
+    "fetched_at": "2026-12-20T18:42:11Z",
     "note": "Estimated time only. Actual halving is determined by Bitcoin block height, not calendar date."
   },
   "spot_market_activity": {
@@ -131,96 +131,96 @@
       {
         "symbol": "BTCUSDT",
         "base_asset": "BTC",
-        "quote_volume_24h": 695516312.6868151,
-        "change_24h_pct": -0.809,
-        "trades": 3030979
+        "quote_volume_24h": 658149135.5141358,
+        "change_24h_pct": -0.123,
+        "trades": 2917848
       },
       {
         "symbol": "ETHUSDT",
         "base_asset": "ETH",
-        "quote_volume_24h": 366531063.989408,
-        "change_24h_pct": -1.096,
-        "trades": 1679470
+        "quote_volume_24h": 336218219.428723,
+        "change_24h_pct": 0.334,
+        "trades": 1621523
       },
       {
         "symbol": "SOLUSDT",
         "base_asset": "SOL",
-        "quote_volume_24h": 133999292.76011,
-        "change_24h_pct": -0.033,
-        "trades": 347404
+        "quote_volume_24h": 124124436.34705,
+        "change_24h_pct": 0.637,
+        "trades": 334145
       },
       {
         "symbol": "ZECUSDT",
         "base_asset": "ZEC",
-        "quote_volume_24h": 58882755.68066,
-        "change_24h_pct": 0.27,
-        "trades": 122684
+        "quote_volume_24h": 59055716.01206,
+        "change_24h_pct": -1.604,
+        "trades": 122283
       },
       {
         "symbol": "ENAUSDT",
         "base_asset": "ENA",
-        "quote_volume_24h": 52582722.37174,
-        "change_24h_pct": -0.316,
-        "trades": 138678
+        "quote_volume_24h": 50875523.314512,
+        "change_24h_pct": 0.396,
+        "trades": 133985
       },
       {
         "symbol": "XRPUSDT",
         "base_asset": "XRP",
-        "quote_volume_24h": 45379048.35852,
-        "change_24h_pct": -1.568,
-        "trades": 213171
+        "quote_volume_24h": 39635089.74737,
+        "change_24h_pct": -0.152,
+        "trades": 198817
       },
       {
         "symbol": "NEARUSDT",
         "base_asset": "NEAR",
-        "quote_volume_24h": 30110624.1769,
-        "change_24h_pct": -2.235,
-        "trades": 137308
-      },
-      {
-        "symbol": "BNBUSDT",
-        "base_asset": "BNB",
-        "quote_volume_24h": 29003693.8491,
-        "change_24h_pct": -0.724,
-        "trades": 177158
-      },
-      {
-        "symbol": "INITUSDT",
-        "base_asset": "INIT",
-        "quote_volume_24h": 26832586.437162,
-        "change_24h_pct": -9.455,
-        "trades": 500629
-      },
-      {
-        "symbol": "HYPEUSDT",
-        "base_asset": "HYPE",
-        "quote_volume_24h": 26088963.52534,
-        "change_24h_pct": 0.151,
-        "trades": 56182
+        "quote_volume_24h": 29453518.8819,
+        "change_24h_pct": -1.185,
+        "trades": 135910
       },
       {
         "symbol": "STRKUSDT",
         "base_asset": "STRK",
-        "quote_volume_24h": 24768298.8743917,
-        "change_24h_pct": 12.68,
-        "trades": 277449
+        "quote_volume_24h": 27421735.8295071,
+        "change_24h_pct": 17.176,
+        "trades": 296745
       },
       {
-        "symbol": "MMTUSDT",
-        "base_asset": "MMT",
-        "quote_volume_24h": 24748093.52057,
-        "change_24h_pct": -27.944,
-        "trades": 191530
+        "symbol": "HYPEUSDT",
+        "base_asset": "HYPE",
+        "quote_volume_24h": 27244051.16161,
+        "change_24h_pct": 0.654,
+        "trades": 58315
+      },
+      {
+        "symbol": "BNBUSDT",
+        "base_asset": "BNB",
+        "quote_volume_24h": 27044661.1829,
+        "change_24h_pct": 0.466,
+        "trades": 174685
+      },
+      {
+        "symbol": "DOGEUSDT",
+        "base_asset": "DOGE",
+        "quote_volume_24h": 23291199.94111,
+        "change_24h_pct": -0.04,
+        "trades": 261045
+      },
+      {
+        "symbol": "INITUSDT",
+        "base_asset": "INIT",
+        "quote_volume_24h": 21867277.353382,
+        "change_24h_pct": 16.207,
+        "trades": 417527
       }
     ],
     "breadth": {
-      "advancing_pairs": 61,
-      "declining_pairs": 460,
-      "unchanged_pairs": 6,
+      "advancing_pairs": 85,
+      "declining_pairs": 429,
+      "unchanged_pairs": 13,
       "measured_pairs": 527,
       "eligible_metadata_pairs": 542,
       "coverage_pct": 97.23,
-      "advance_decline_ratio": 0.133,
+      "advance_decline_ratio": 0.198,
       "excluded_stablecoin_pairs": 10,
       "excluded_tokenized_equity_pairs": 3,
       "excluded_leveraged_token_pairs": 2,
@@ -228,12 +228,12 @@
       "classification": "Binance Spot USDT trading pairs only. Stablecoins, known tokenized equity/ETF assets, leveraged tokens and unmatched metadata excluded.",
       "status": "OK",
       "source": "Binance Spot 24h ticker + exchangeInfo",
-      "source_updated_at": "2026-12-20T17:00:31Z",
-      "fetched_at": "2026-12-20T17:00:31Z"
+      "source_updated_at": "2026-12-20T18:42:12Z",
+      "fetched_at": "2026-12-20T18:42:12Z"
     },
     "coverage_note": "Coverage is measured against eligible exchangeInfo USDT Spot pairs; excluded asset categories are not counted as advancing or declining.",
     "note": "২৪ ঘণ্টার Binance Crypto Spot Breadth. এটি Binance-এর USDT Spot market coverage, সমগ্র global crypto market নয়।",
-    "fetched_at": "2026-12-20T17:00:31Z"
+    "fetched_at": "2026-12-20T18:42:12Z"
   },
   "spot_order_book": {
     "BTCUSDT": {
@@ -243,37 +243,37 @@
       "bid_levels_received": 100,
       "ask_levels_received": 100,
       "imbalance_percent": {
-        "value": 33.14981171540699,
+        "value": 27.85592279570062,
         "unit": "%",
         "status": "OK",
         "source": "Binance Spot Order Book Top 100 Levels",
-        "source_updated_at": "2026-12-20T17:00:27Z",
-        "observed_at": "2026-12-20T17:00:27Z",
-        "fetched_at": "2026-12-20T17:00:27Z",
+        "source_updated_at": "2026-12-20T18:42:09Z",
+        "observed_at": "2026-12-20T18:42:09Z",
+        "fetched_at": "2026-12-20T18:42:09Z",
         "error": null
       },
       "bid_value_usdt": {
-        "value": 1620403.184039799,
+        "value": 967680.0079308999,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot Order Book Top 100 Levels",
-        "source_updated_at": "2026-12-20T17:00:27Z",
-        "observed_at": "2026-12-20T17:00:27Z",
-        "fetched_at": "2026-12-20T17:00:27Z",
+        "source_updated_at": "2026-12-20T18:42:09Z",
+        "observed_at": "2026-12-20T18:42:09Z",
+        "fetched_at": "2026-12-20T18:42:09Z",
         "error": null
       },
       "ask_value_usdt": {
-        "value": 813551.7170804996,
+        "value": 546023.8342870999,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot Order Book Top 100 Levels",
-        "source_updated_at": "2026-12-20T17:00:27Z",
-        "observed_at": "2026-12-20T17:00:27Z",
-        "fetched_at": "2026-12-20T17:00:27Z",
+        "source_updated_at": "2026-12-20T18:42:09Z",
+        "observed_at": "2026-12-20T18:42:09Z",
+        "fetched_at": "2026-12-20T18:42:09Z",
         "error": null
       },
-      "last_update_id": 105744907434,
-      "snapshot_retrieved_at": "2026-12-20T17:00:27Z",
+      "last_update_id": 105747989230,
+      "snapshot_retrieved_at": "2026-12-20T18:42:09Z",
       "status": "OK",
       "limitation": "Top 100 bid/ask levels only. This is not the full exchange order book."
     },
@@ -284,37 +284,37 @@
       "bid_levels_received": 100,
       "ask_levels_received": 100,
       "imbalance_percent": {
-        "value": 3.719257136560148,
+        "value": 5.534027195701196,
         "unit": "%",
         "status": "OK",
         "source": "Binance Spot Order Book Top 100 Levels",
-        "source_updated_at": "2026-12-20T17:00:27Z",
-        "observed_at": "2026-12-20T17:00:27Z",
-        "fetched_at": "2026-12-20T17:00:27Z",
+        "source_updated_at": "2026-12-20T18:42:09Z",
+        "observed_at": "2026-12-20T18:42:09Z",
+        "fetched_at": "2026-12-20T18:42:09Z",
         "error": null
       },
       "bid_value_usdt": {
-        "value": 1262409.8560500003,
+        "value": 1217380.053106,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot Order Book Top 100 Levels",
-        "source_updated_at": "2026-12-20T17:00:27Z",
-        "observed_at": "2026-12-20T17:00:27Z",
-        "fetched_at": "2026-12-20T17:00:27Z",
+        "source_updated_at": "2026-12-20T18:42:09Z",
+        "observed_at": "2026-12-20T18:42:09Z",
+        "fetched_at": "2026-12-20T18:42:09Z",
         "error": null
       },
       "ask_value_usdt": {
-        "value": 1171872.630929,
+        "value": 1089705.321071,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot Order Book Top 100 Levels",
-        "source_updated_at": "2026-12-20T17:00:27Z",
-        "observed_at": "2026-12-20T17:00:27Z",
-        "fetched_at": "2026-12-20T17:00:27Z",
+        "source_updated_at": "2026-12-20T18:42:09Z",
+        "observed_at": "2026-12-20T18:42:09Z",
+        "fetched_at": "2026-12-20T18:42:09Z",
         "error": null
       },
-      "last_update_id": 85638154609,
-      "snapshot_retrieved_at": "2026-12-20T17:00:27Z",
+      "last_update_id": 85640771961,
+      "snapshot_retrieved_at": "2026-12-20T18:42:09Z",
       "status": "OK",
       "limitation": "Top 100 bid/ask levels only. This is not the full exchange order book."
     }
@@ -324,35 +324,35 @@
       "symbol": "BTCUSDT",
       "interval": "15m",
       "candle_policy": "LAST_CLOSED_CANDLE_ONLY",
-      "candle_close_time": "2026-12-20T16:59:59Z",
+      "candle_close_time": "2026-12-20T18:29:59Z",
       "taker_buy_sell_ratio": {
-        "value": 1.129582302619059,
+        "value": 0.8628949746247737,
         "unit": "ratio",
         "status": "OK",
         "source": "Binance Spot 15m Closed Kline",
-        "source_updated_at": "2026-12-20T16:59:59Z",
-        "observed_at": "2026-12-20T16:59:59Z",
-        "fetched_at": "2026-12-20T17:00:28Z",
+        "source_updated_at": "2026-12-20T18:29:59Z",
+        "observed_at": "2026-12-20T18:29:59Z",
+        "fetched_at": "2026-12-20T18:42:10Z",
         "error": null
       },
       "taker_buy_quote_volume": {
-        "value": 4983376.6975814,
+        "value": 683271.3816322,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot 15m Closed Kline",
-        "source_updated_at": "2026-12-20T16:59:59Z",
-        "observed_at": "2026-12-20T16:59:59Z",
-        "fetched_at": "2026-12-20T17:00:28Z",
+        "source_updated_at": "2026-12-20T18:29:59Z",
+        "observed_at": "2026-12-20T18:29:59Z",
+        "fetched_at": "2026-12-20T18:42:10Z",
         "error": null
       },
       "taker_sell_quote_volume": {
-        "value": 4411698.630570699,
+        "value": 791836.0886611,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot 15m Closed Kline",
-        "source_updated_at": "2026-12-20T16:59:59Z",
-        "observed_at": "2026-12-20T16:59:59Z",
-        "fetched_at": "2026-12-20T17:00:28Z",
+        "source_updated_at": "2026-12-20T18:29:59Z",
+        "observed_at": "2026-12-20T18:29:59Z",
+        "fetched_at": "2026-12-20T18:42:10Z",
         "error": null
       },
       "status": "OK"
@@ -361,35 +361,35 @@
       "symbol": "ETHUSDT",
       "interval": "15m",
       "candle_policy": "LAST_CLOSED_CANDLE_ONLY",
-      "candle_close_time": "2026-12-20T16:59:59Z",
+      "candle_close_time": "2026-12-20T18:29:59Z",
       "taker_buy_sell_ratio": {
-        "value": 1.1254522998089087,
+        "value": 0.6422631176520287,
         "unit": "ratio",
         "status": "OK",
         "source": "Binance Spot 15m Closed Kline",
-        "source_updated_at": "2026-12-20T16:59:59Z",
-        "observed_at": "2026-12-20T16:59:59Z",
-        "fetched_at": "2026-12-20T17:00:28Z",
+        "source_updated_at": "2026-12-20T18:29:59Z",
+        "observed_at": "2026-12-20T18:29:59Z",
+        "fetched_at": "2026-12-20T18:42:10Z",
         "error": null
       },
       "taker_buy_quote_volume": {
-        "value": 2541390.103094,
+        "value": 506997.781842,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot 15m Closed Kline",
-        "source_updated_at": "2026-12-20T16:59:59Z",
-        "observed_at": "2026-12-20T16:59:59Z",
-        "fetched_at": "2026-12-20T17:00:28Z",
+        "source_updated_at": "2026-12-20T18:29:59Z",
+        "observed_at": "2026-12-20T18:29:59Z",
+        "fetched_at": "2026-12-20T18:42:10Z",
         "error": null
       },
       "taker_sell_quote_volume": {
-        "value": 2258105.566558,
+        "value": 789392.6459539998,
         "unit": "USDT",
         "status": "OK",
         "source": "Binance Spot 15m Closed Kline",
-        "source_updated_at": "2026-12-20T16:59:59Z",
-        "observed_at": "2026-12-20T16:59:59Z",
-        "fetched_at": "2026-12-20T17:00:28Z",
+        "source_updated_at": "2026-12-20T18:29:59Z",
+        "observed_at": "2026-12-20T18:29:59Z",
+        "fetched_at": "2026-12-20T18:42:10Z",
         "error": null
       },
       "status": "OK"
@@ -401,13 +401,13 @@
       "provider": "CoinBoss",
       "data_type": "Cross-exchange Futures sentiment only; not Spot market data",
       "open_interest_usd": {
-        "value": 34732165529.9,
+        "value": 34807650252.34,
         "unit": "USD",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Open Interest",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "observed_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:34Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "observed_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:14Z",
         "error": null
       },
       "open_interest_change_24h_pct": {
@@ -415,8 +415,8 @@
         "unit": "%",
         "status": "UNAVAILABLE",
         "source": "CoinBoss Cross-exchange Open Interest",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:34Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:14Z",
         "reason": "Valid numeric observation unavailable"
       },
       "open_interest_instrument_count": {
@@ -424,9 +424,9 @@
         "unit": "instruments",
         "status": "OK",
         "source": "CoinBoss",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "observed_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:34Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "observed_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:14Z",
         "error": null
       },
       "open_interest_exchange_count": {
@@ -434,60 +434,60 @@
         "unit": "exchanges",
         "status": "OK",
         "source": "CoinBoss",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "observed_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:34Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "observed_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:14Z",
         "error": null
       },
       "last_funding_rate": {
-        "value": 1.0797571886187944e-05,
+        "value": 3.0273499434054998e-05,
         "unit": "fraction per 8h",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Funding",
-        "source_updated_at": "2026-12-20T17:00:11Z",
-        "observed_at": "2026-12-20T17:00:11Z",
-        "fetched_at": "2026-12-20T17:00:35Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "funding_avg_8h": {
-        "value": 3.3164347826086966e-05,
+        "value": 4.962391304347827e-05,
         "unit": "fraction per 8h",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Funding",
-        "source_updated_at": "2026-12-20T17:00:11Z",
-        "observed_at": "2026-12-20T17:00:11Z",
-        "fetched_at": "2026-12-20T17:00:35Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "funding_apr_pct": {
-        "value": 3.6314960869565227,
+        "value": 5.4338184782608705,
         "unit": "% per year",
         "status": "OK",
         "source": "Calculated from average 8h funding",
-        "source_updated_at": "2026-12-20T17:00:11Z",
-        "observed_at": "2026-12-20T17:00:11Z",
-        "fetched_at": "2026-12-20T17:00:35Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "funding_provider_apr_pct": {
-        "value": 1.1823,
+        "value": 3.3149,
         "unit": "% per year",
         "status": "OK",
         "source": "CoinBoss provider-reported APR",
-        "source_updated_at": "2026-12-20T17:00:11Z",
-        "observed_at": "2026-12-20T17:00:11Z",
-        "fetched_at": "2026-12-20T17:00:35Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "funding_apr_consistency": "MISMATCH",
       "funding_apr_difference_percentage_points": {
-        "value": 2.4491960869565226,
+        "value": 2.1189184782608703,
         "unit": "percentage points",
         "status": "OK",
         "source": "Calculated APR versus provider APR",
-        "source_updated_at": "2026-12-20T17:00:11Z",
-        "observed_at": "2026-12-20T17:00:11Z",
-        "fetched_at": "2026-12-20T17:00:35Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "funding_exchange_count": {
@@ -495,121 +495,121 @@
         "unit": "exchanges",
         "status": "OK",
         "source": "CoinBoss",
-        "source_updated_at": "2026-12-20T17:00:11Z",
-        "observed_at": "2026-12-20T17:00:11Z",
-        "fetched_at": "2026-12-20T17:00:35Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "global_long_short_ratio": {
-        "value": 2.2706,
+        "value": 2.2203,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Account",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "global_long_percent": {
-        "value": 69.43,
+        "value": 68.95,
         "unit": "%",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Account",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "global_short_percent": {
-        "value": 30.58,
+        "value": 31.05,
         "unit": "%",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Account",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "top_account_long_short_ratio": {
-        "value": 2.9147,
+        "value": 2.8767,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Top Trader Account",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "top_position_long_short_ratio": {
-        "value": 1.0971,
+        "value": 1.0949,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Top Trader Position",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "position_long_short_ratio": {
-        "value": 1.0971,
+        "value": 1.0949,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Top Trader Position",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "all_position_long_short_ratio": {
-        "value": 0.9908,
+        "value": 0.9885,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange All Trader Position",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "taker_long_short_ratio": {
-        "value": 0.8699,
+        "value": 0.7177,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-        "source_updated_at": "2026-12-20T16:59:48Z",
-        "observed_at": "2026-12-20T16:59:48Z",
-        "fetched_at": "2026-12-20T17:00:36Z",
+        "source_updated_at": "2026-12-20T18:41:57Z",
+        "observed_at": "2026-12-20T18:41:57Z",
+        "fetched_at": "2026-12-20T18:42:15Z",
         "error": null
       },
       "long_short_detail": {
         "account": {
           "ratio": {
-            "value": 2.2706,
+            "value": 2.2203,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "long_pct": {
-            "value": 69.43,
+            "value": 68.95,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "short_pct": {
-            "value": 30.58,
+            "value": 31.05,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "exchange_count": {
@@ -617,85 +617,85 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 70.0,
-              "short_pct": 30.0,
-              "ratio": 2.3333,
+              "long_pct": 69.18,
+              "short_pct": 30.82,
+              "ratio": 2.2446,
               "timestamp": null
             },
             {
               "exchange": "bitget",
-              "long_pct": 75.81,
-              "short_pct": 24.19,
-              "ratio": 3.1339,
+              "long_pct": 75.83,
+              "short_pct": 24.17,
+              "ratio": 3.1374,
               "timestamp": null
             },
             {
               "exchange": "bybit",
-              "long_pct": 69.53,
-              "short_pct": 30.47,
-              "ratio": 2.2819,
+              "long_pct": 69.03,
+              "short_pct": 30.97,
+              "ratio": 2.2289,
               "timestamp": null
             },
             {
               "exchange": "gate",
-              "long_pct": 59.87,
-              "short_pct": 40.13,
-              "ratio": 1.4919,
+              "long_pct": 59.54,
+              "short_pct": 40.46,
+              "ratio": 1.4714,
               "timestamp": null
             },
             {
               "exchange": "kraken",
-              "long_pct": 71.64,
-              "short_pct": 28.36,
-              "ratio": 2.5261,
+              "long_pct": 71.25,
+              "short_pct": 28.75,
+              "ratio": 2.4783,
               "timestamp": null
             },
             {
               "exchange": "okx",
-              "long_pct": 69.7,
-              "short_pct": 30.3,
-              "ratio": 2.3,
+              "long_pct": 68.85,
+              "short_pct": 31.15,
+              "ratio": 2.21,
               "timestamp": null
             }
           ]
         },
         "top_account": {
           "ratio": {
-            "value": 2.9147,
+            "value": 2.8767,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "long_pct": {
-            "value": 74.46,
+            "value": 74.21,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "short_pct": {
-            "value": 25.55,
+            "value": 25.8,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "exchange_count": {
@@ -703,17 +703,17 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 72.91,
-              "short_pct": 27.09,
-              "ratio": 2.6914,
+              "long_pct": 72.41,
+              "short_pct": 27.59,
+              "ratio": 2.6245,
               "timestamp": null
             },
             {
@@ -727,33 +727,33 @@
         },
         "top_position": {
           "ratio": {
-            "value": 1.0971,
+            "value": 1.0949,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "long_pct": {
-            "value": 52.32,
+            "value": 52.27,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "short_pct": {
-            "value": 47.68,
+            "value": 47.73,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "exchange_count": {
@@ -761,24 +761,24 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 66.39,
-              "short_pct": 33.61,
-              "ratio": 1.9753,
+              "long_pct": 66.18,
+              "short_pct": 33.82,
+              "ratio": 1.9568,
               "timestamp": null
             },
             {
               "exchange": "gate",
-              "long_pct": 49.08,
-              "short_pct": 50.92,
-              "ratio": 0.964,
+              "long_pct": 49.02,
+              "short_pct": 50.98,
+              "ratio": 0.9616,
               "timestamp": null
             },
             {
@@ -790,42 +790,42 @@
             },
             {
               "exchange": "okx",
-              "long_pct": 47.59,
-              "short_pct": 52.41,
-              "ratio": 0.9081,
+              "long_pct": 47.66,
+              "short_pct": 52.34,
+              "ratio": 0.9108,
               "timestamp": null
             }
           ]
         },
         "all_position": {
           "ratio": {
-            "value": 0.9908,
+            "value": 0.9885,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "long_pct": {
-            "value": 49.77,
+            "value": 49.71,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "short_pct": {
-            "value": 50.23,
+            "value": 50.29,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "exchange_count": {
@@ -833,50 +833,50 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "bitget",
-              "long_pct": 49.77,
-              "short_pct": 50.23,
-              "ratio": 0.9908,
+              "long_pct": 49.71,
+              "short_pct": 50.29,
+              "ratio": 0.9885,
               "timestamp": null
             }
           ]
         },
         "taker": {
           "ratio": {
-            "value": 0.8699,
+            "value": 0.7177,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "long_pct": {
-            "value": 46.52,
+            "value": 41.78,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "short_pct": {
-            "value": 53.48,
+            "value": 58.22,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "exchange_count": {
@@ -884,38 +884,38 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T16:59:48Z",
-            "observed_at": "2026-12-20T16:59:48Z",
-            "fetched_at": "2026-12-20T17:00:36Z",
+            "source_updated_at": "2026-12-20T18:41:57Z",
+            "observed_at": "2026-12-20T18:41:57Z",
+            "fetched_at": "2026-12-20T18:42:15Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 64.83,
-              "short_pct": 35.17,
-              "ratio": 1.8436,
+              "long_pct": 36.0,
+              "short_pct": 64.0,
+              "ratio": 0.5626,
               "timestamp": null
             },
             {
               "exchange": "bitget",
-              "long_pct": 58.6,
-              "short_pct": 41.4,
-              "ratio": 1.4153,
+              "long_pct": 61.78,
+              "short_pct": 38.22,
+              "ratio": 1.6166,
               "timestamp": null
             },
             {
               "exchange": "gate",
-              "long_pct": 32.34,
-              "short_pct": 67.66,
-              "ratio": 0.478,
+              "long_pct": 24.23,
+              "short_pct": 75.77,
+              "ratio": 0.3198,
               "timestamp": null
             },
             {
               "exchange": "okx",
-              "long_pct": 30.31,
-              "short_pct": 69.69,
-              "ratio": 0.4349,
+              "long_pct": 45.12,
+              "short_pct": 54.88,
+              "ratio": 0.8222,
               "timestamp": null
             }
           ]
@@ -938,28 +938,28 @@
         "status": "UNAVAILABLE",
         "reason": "Not included in selected CoinBoss aggregate endpoint",
         "source_updated_at": null,
-        "fetched_at": "2026-12-20T17:00:36Z"
+        "fetched_at": "2026-12-20T18:42:15Z"
       },
       "index_price": {
         "value": null,
         "status": "UNAVAILABLE",
         "reason": "Not included in selected CoinBoss aggregate endpoint",
         "source_updated_at": null,
-        "fetched_at": "2026-12-20T17:00:36Z"
+        "fetched_at": "2026-12-20T18:42:15Z"
       },
       "liquidation_clusters": {
         "value": null,
         "status": "UNAVAILABLE",
         "reason": "Verified liquidation heatmap integration not configured",
         "source_updated_at": null,
-        "fetched_at": "2026-12-20T17:00:36Z"
+        "fetched_at": "2026-12-20T18:42:15Z"
       },
       "coverage": {
         "open_interest": {
           "included_exchanges": [
             "binance",
-            "cme",
             "mexc",
+            "cme",
             "bybit",
             "gate",
             "hyperliquid",
@@ -974,8 +974,8 @@
             "aster",
             "edgex",
             "kraken",
-            "lighter",
             "htx",
+            "lighter",
             "backpack",
             "dydx",
             "paradex"
@@ -987,21 +987,21 @@
               "exchange": "deribit",
               "symbol": "BTC-20DEC26",
               "oi_usd": 703640,
-              "age_s": 31868,
+              "age_s": 37988,
               "reason": "older_than_usable_window"
             },
             {
               "exchange": "kraken",
               "symbol": "BTCUSD-261220",
               "oi_usd": 3014.88,
-              "age_s": 31868,
+              "age_s": 37988,
               "reason": "older_than_usable_window"
             },
             {
               "exchange": "deribit",
               "symbol": "BTC_USDC-20DEC26",
               "oi_usd": 60.5,
-              "age_s": 31868,
+              "age_s": 37988,
               "reason": "older_than_usable_window"
             }
           ],
@@ -1051,9 +1051,9 @@
         "long_short": null
       },
       "asof": {
-        "open_interest": "2026-12-20T17:00:00Z",
-        "funding": "2026-12-20T17:00:11Z",
-        "long_short": "2026-12-20T16:59:48Z"
+        "open_interest": "2026-12-20T18:42:00Z",
+        "funding": "2026-12-20T18:41:52Z",
+        "long_short": "2026-12-20T18:41:57Z"
       },
       "data_status": {
         "open_interest": "OK",
@@ -1067,13 +1067,13 @@
       "provider": "CoinBoss",
       "data_type": "Cross-exchange Futures sentiment only; not Spot market data",
       "open_interest_usd": {
-        "value": 18683825811.45,
+        "value": 18679530812.37,
         "unit": "USD",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Open Interest",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "observed_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:37Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "observed_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "open_interest_change_24h_pct": {
@@ -1081,8 +1081,8 @@
         "unit": "%",
         "status": "UNAVAILABLE",
         "source": "CoinBoss Cross-exchange Open Interest",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:37Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "reason": "Valid numeric observation unavailable"
       },
       "open_interest_instrument_count": {
@@ -1090,9 +1090,9 @@
         "unit": "instruments",
         "status": "OK",
         "source": "CoinBoss",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "observed_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:37Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "observed_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "open_interest_exchange_count": {
@@ -1100,60 +1100,60 @@
         "unit": "exchanges",
         "status": "OK",
         "source": "CoinBoss",
-        "source_updated_at": "2026-12-20T17:00:00Z",
-        "observed_at": "2026-12-20T17:00:00Z",
-        "fetched_at": "2026-12-20T17:00:37Z",
+        "source_updated_at": "2026-12-20T18:42:00Z",
+        "observed_at": "2026-12-20T18:42:00Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "last_funding_rate": {
-        "value": 3.343579181814977e-05,
+        "value": 2.5604271975758078e-05,
         "unit": "fraction per 8h",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Funding",
-        "source_updated_at": "2026-12-20T16:59:52Z",
-        "observed_at": "2026-12-20T16:59:52Z",
-        "fetched_at": "2026-12-20T17:00:38Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "funding_avg_8h": {
-        "value": 4.842217391304348e-05,
+        "value": 4.786739130434784e-05,
         "unit": "fraction per 8h",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Funding",
-        "source_updated_at": "2026-12-20T16:59:52Z",
-        "observed_at": "2026-12-20T16:59:52Z",
-        "fetched_at": "2026-12-20T17:00:38Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "funding_apr_pct": {
-        "value": 5.302228043478261,
+        "value": 5.241479347826088,
         "unit": "% per year",
         "status": "OK",
         "source": "Calculated from average 8h funding",
-        "source_updated_at": "2026-12-20T16:59:52Z",
-        "observed_at": "2026-12-20T16:59:52Z",
-        "fetched_at": "2026-12-20T17:00:38Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "funding_provider_apr_pct": {
-        "value": 3.6612,
+        "value": 2.8037,
         "unit": "% per year",
         "status": "OK",
         "source": "CoinBoss provider-reported APR",
-        "source_updated_at": "2026-12-20T16:59:52Z",
-        "observed_at": "2026-12-20T16:59:52Z",
-        "fetched_at": "2026-12-20T17:00:38Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "funding_apr_consistency": "MISMATCH",
       "funding_apr_difference_percentage_points": {
-        "value": 1.6410280434782614,
+        "value": 2.437779347826088,
         "unit": "percentage points",
         "status": "OK",
         "source": "Calculated APR versus provider APR",
-        "source_updated_at": "2026-12-20T16:59:52Z",
-        "observed_at": "2026-12-20T16:59:52Z",
-        "fetched_at": "2026-12-20T17:00:38Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "funding_exchange_count": {
@@ -1161,121 +1161,121 @@
         "unit": "exchanges",
         "status": "OK",
         "source": "CoinBoss",
-        "source_updated_at": "2026-12-20T16:59:52Z",
-        "observed_at": "2026-12-20T16:59:52Z",
-        "fetched_at": "2026-12-20T17:00:38Z",
+        "source_updated_at": "2026-12-20T18:41:52Z",
+        "observed_at": "2026-12-20T18:41:52Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "global_long_short_ratio": {
-        "value": 2.0742,
+        "value": 2.0269,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Account",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "global_long_percent": {
-        "value": 67.47,
+        "value": 66.96,
         "unit": "%",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Account",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "global_short_percent": {
-        "value": 32.53,
+        "value": 33.04,
         "unit": "%",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Account",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "top_account_long_short_ratio": {
-        "value": 1.3898,
+        "value": 1.3708,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Top Trader Account",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "top_position_long_short_ratio": {
-        "value": 1.0313,
+        "value": 1.0348,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Top Trader Position",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "position_long_short_ratio": {
-        "value": 1.0313,
+        "value": 1.0348,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Top Trader Position",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "all_position_long_short_ratio": {
-        "value": 0.9897,
+        "value": 0.9873,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange All Trader Position",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "taker_long_short_ratio": {
-        "value": 1.3081,
+        "value": 0.5017,
         "unit": "long/short ratio",
         "status": "OK",
         "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-        "source_updated_at": "2026-12-20T17:00:38Z",
-        "observed_at": "2026-12-20T17:00:38Z",
-        "fetched_at": "2026-12-20T17:00:39Z",
+        "source_updated_at": "2026-12-20T18:42:16Z",
+        "observed_at": "2026-12-20T18:42:16Z",
+        "fetched_at": "2026-12-20T18:42:16Z",
         "error": null
       },
       "long_short_detail": {
         "account": {
           "ratio": {
-            "value": 2.0742,
+            "value": 2.0269,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "long_pct": {
-            "value": 67.47,
+            "value": 66.96,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "short_pct": {
-            "value": 32.53,
+            "value": 33.04,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "exchange_count": {
@@ -1283,85 +1283,85 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 58.93,
-              "short_pct": 41.07,
-              "ratio": 1.4349,
+              "long_pct": 58.07,
+              "short_pct": 41.93,
+              "ratio": 1.3849,
               "timestamp": null
             },
             {
               "exchange": "bitget",
-              "long_pct": 76.62,
-              "short_pct": 23.38,
-              "ratio": 3.2772,
+              "long_pct": 76.68,
+              "short_pct": 23.32,
+              "ratio": 3.2882,
               "timestamp": null
             },
             {
               "exchange": "bybit",
-              "long_pct": 72.64,
-              "short_pct": 27.36,
-              "ratio": 2.655,
+              "long_pct": 72.25,
+              "short_pct": 27.75,
+              "ratio": 2.6036,
               "timestamp": null
             },
             {
               "exchange": "gate",
-              "long_pct": 56.57,
-              "short_pct": 43.43,
-              "ratio": 1.3025,
+              "long_pct": 56.12,
+              "short_pct": 43.88,
+              "ratio": 1.2791,
               "timestamp": null
             },
             {
               "exchange": "kraken",
-              "long_pct": 72.02,
-              "short_pct": 27.98,
-              "ratio": 2.574,
+              "long_pct": 71.66,
+              "short_pct": 28.34,
+              "ratio": 2.5286,
               "timestamp": null
             },
             {
               "exchange": "okx",
-              "long_pct": 68.05,
-              "short_pct": 31.95,
-              "ratio": 2.13,
+              "long_pct": 67.0,
+              "short_pct": 33.0,
+              "ratio": 2.03,
               "timestamp": null
             }
           ]
         },
         "top_account": {
           "ratio": {
-            "value": 1.3898,
+            "value": 1.3708,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "long_pct": {
-            "value": 58.16,
+            "value": 57.82,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "short_pct": {
-            "value": 41.85,
+            "value": 42.18,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "exchange_count": {
@@ -1369,57 +1369,57 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Account",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 67.66,
-              "short_pct": 32.34,
-              "ratio": 2.0921,
+              "long_pct": 67.07,
+              "short_pct": 32.93,
+              "ratio": 2.0367,
               "timestamp": null
             },
             {
               "exchange": "htx",
-              "long_pct": 48.65,
-              "short_pct": 51.35,
-              "ratio": 0.9474,
+              "long_pct": 48.57,
+              "short_pct": 51.43,
+              "ratio": 0.9444,
               "timestamp": null
             }
           ]
         },
         "top_position": {
           "ratio": {
-            "value": 1.0313,
+            "value": 1.0348,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "long_pct": {
-            "value": 50.77,
+            "value": 50.86,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "short_pct": {
-            "value": 49.23,
+            "value": 49.15,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "exchange_count": {
@@ -1427,24 +1427,24 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Top Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 64.22,
-              "short_pct": 35.78,
-              "ratio": 1.7949,
+              "long_pct": 64.03,
+              "short_pct": 35.97,
+              "ratio": 1.7801,
               "timestamp": null
             },
             {
               "exchange": "gate",
-              "long_pct": 45.12,
-              "short_pct": 54.88,
-              "ratio": 0.8221,
+              "long_pct": 45.62,
+              "short_pct": 54.38,
+              "ratio": 0.8389,
               "timestamp": null
             },
             {
@@ -1456,42 +1456,42 @@
             },
             {
               "exchange": "okx",
-              "long_pct": 47.64,
-              "short_pct": 52.36,
-              "ratio": 0.9099,
+              "long_pct": 47.67,
+              "short_pct": 52.33,
+              "ratio": 0.9109,
               "timestamp": null
             }
           ]
         },
         "all_position": {
           "ratio": {
-            "value": 0.9897,
+            "value": 0.9873,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "long_pct": {
-            "value": 49.74,
+            "value": 49.68,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "short_pct": {
-            "value": 50.26,
+            "value": 50.32,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "exchange_count": {
@@ -1499,50 +1499,50 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange All Trader Position",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "bitget",
-              "long_pct": 49.74,
-              "short_pct": 50.26,
-              "ratio": 0.9897,
+              "long_pct": 49.68,
+              "short_pct": 50.32,
+              "ratio": 0.9873,
               "timestamp": null
             }
           ]
         },
         "taker": {
           "ratio": {
-            "value": 1.3081,
+            "value": 0.5017,
             "unit": "long/short ratio",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "long_pct": {
-            "value": 56.68,
+            "value": 33.41,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "short_pct": {
-            "value": 43.33,
+            "value": 66.59,
             "unit": "%",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "exchange_count": {
@@ -1550,38 +1550,38 @@
             "unit": "exchanges",
             "status": "OK",
             "source": "CoinBoss Cross-exchange Taker Buy/Sell",
-            "source_updated_at": "2026-12-20T17:00:38Z",
-            "observed_at": "2026-12-20T17:00:38Z",
-            "fetched_at": "2026-12-20T17:00:39Z",
+            "source_updated_at": "2026-12-20T18:42:16Z",
+            "observed_at": "2026-12-20T18:42:16Z",
+            "fetched_at": "2026-12-20T18:42:16Z",
             "error": null
           },
           "by_exchange": [
             {
               "exchange": "binance",
-              "long_pct": 59.13,
-              "short_pct": 40.87,
-              "ratio": 1.4468,
+              "long_pct": 34.86,
+              "short_pct": 65.14,
+              "ratio": 0.5351,
               "timestamp": null
             },
             {
               "exchange": "bitget",
-              "long_pct": 59.73,
-              "short_pct": 40.27,
-              "ratio": 1.483,
+              "long_pct": 25.42,
+              "short_pct": 74.58,
+              "ratio": 0.3408,
               "timestamp": null
             },
             {
               "exchange": "gate",
-              "long_pct": 50.65,
-              "short_pct": 49.35,
-              "ratio": 1.0262,
+              "long_pct": 20.83,
+              "short_pct": 79.17,
+              "ratio": 0.2631,
               "timestamp": null
             },
             {
               "exchange": "okx",
-              "long_pct": 57.19,
-              "short_pct": 42.81,
-              "ratio": 1.3361,
+              "long_pct": 52.53,
+              "short_pct": 47.47,
+              "ratio": 1.1068,
               "timestamp": null
             }
           ]
@@ -1604,21 +1604,21 @@
         "status": "UNAVAILABLE",
         "reason": "Not included in selected CoinBoss aggregate endpoint",
         "source_updated_at": null,
-        "fetched_at": "2026-12-20T17:00:39Z"
+        "fetched_at": "2026-12-20T18:42:16Z"
       },
       "index_price": {
         "value": null,
         "status": "UNAVAILABLE",
         "reason": "Not included in selected CoinBoss aggregate endpoint",
         "source_updated_at": null,
-        "fetched_at": "2026-12-20T17:00:39Z"
+        "fetched_at": "2026-12-20T18:42:16Z"
       },
       "liquidation_clusters": {
         "value": null,
         "status": "UNAVAILABLE",
         "reason": "Verified liquidation heatmap integration not configured",
         "source_updated_at": null,
-        "fetched_at": "2026-12-20T17:00:39Z"
+        "fetched_at": "2026-12-20T18:42:16Z"
       },
       "coverage": {
         "open_interest": {
@@ -1653,21 +1653,21 @@
               "exchange": "deribit",
               "symbol": "ETH-20DEC26",
               "oi_usd": 147089,
-              "age_s": 31893,
+              "age_s": 37992,
               "reason": "older_than_usable_window"
             },
             {
               "exchange": "deribit",
               "symbol": "ETH_USDC-20DEC26",
               "oi_usd": 23416.37,
-              "age_s": 31893,
+              "age_s": 37992,
               "reason": "older_than_usable_window"
             },
             {
               "exchange": "kraken",
               "symbol": "ETHUSD-261220",
               "oi_usd": 4806.8,
-              "age_s": 31893,
+              "age_s": 37992,
               "reason": "older_than_usable_window"
             }
           ],
@@ -1717,9 +1717,9 @@
         "long_short": null
       },
       "asof": {
-        "open_interest": "2026-12-20T17:00:00Z",
-        "funding": "2026-12-20T16:59:52Z",
-        "long_short": "2026-12-20T17:00:38Z"
+        "open_interest": "2026-12-20T18:42:00Z",
+        "funding": "2026-12-20T18:41:52Z",
+        "long_short": "2026-12-20T18:42:16Z"
       },
       "data_status": {
         "open_interest": "OK",
@@ -1734,7 +1734,7 @@
     "status": "UNAVAILABLE",
     "reason": "Verified liquidation heatmap integration not configured",
     "source_updated_at": null,
-    "fetched_at": "2026-12-20T17:00:39Z"
+    "fetched_at": "2026-12-20T18:42:16Z"
   },
   "portfolio": {
     "status": "LOCAL_ONLY",
