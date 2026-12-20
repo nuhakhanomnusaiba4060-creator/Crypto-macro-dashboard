@@ -4058,7 +4058,7 @@ def determine_source_mode(metrics):
         labels.append("Federal Reserve H.6 M2")
 
     if "FEDERAL_RESERVE_H41_ARCHIVE" in sources:
-    labels.append("Federal Reserve H.4.1 Archive")
+        labels.append("Federal Reserve H.4.1 Archive")
     
     if "US_TREASURY_2Y_XML" in sources:
         labels.append("US Treasury 2Y Yield")
