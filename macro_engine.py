@@ -3,7 +3,7 @@
 
 """
 CRYPTO MACRO DASHBOARD - MACRO ENGINE
-Version: 2.2.0
+VERSION = "2.3.0"
 
 Output:
     data/macro_data.json
@@ -50,7 +50,7 @@ from urllib.request import Request, urlopen
 # CONFIGURATION
 # ============================================================
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -1260,12 +1260,285 @@ def fetch_treasury_yield_curve():
 
     return observations
 
+def fetch_treasury_maturity(maturity):
+    """
+    Official US Treasury daily par yield curve.
+    maturity must be '2YEAR' or '10YEAR'.
+    Returns daily yield observations in percentage.
+    """
+    field_map = {
+        "2YEAR": "BC_2YEAR",
+        "10YEAR": "BC_10YEAR",
+    }
+
+    field = field_map.get(str(maturity).upper())
+
+    if field is None:
+        raise ValueError("Unsupported Treasury maturity.")
+
+    current_year = utc_now().year
+    observations = []
+
+    for year in (current_year - 1, current_year):
+        url = (
+            "https://home.treasury.gov/resource-center/"
+            "data-chart-center/interest-rates/pages/xml?"
+            "data=daily_treasury_yield_curve"
+            f"&field_tdr_date_value={year}"
+        )
+
+        raw = http_get(
+            url,
+            accept="application/xml, text/xml"
+        )
+
+        root = ET.fromstring(raw)
+
+        for entry in root.iter():
+            if entry.tag.split("}")[-1].lower() != "entry":
+                continue
+
+            properties = {}
+
+            for child in entry.iter():
+                name = child.tag.split("}")[-1]
+
+                if child.text:
+                    properties[name] = child.text.strip()
+
+            date_text = properties.get("NEW_DATE")
+            value = safe_number(properties.get(field))
+
+            if not date_text or value is None:
+                continue
+
+            date_text = date_text[:10]
+
+            if parse_date(date_text) is None:
+                continue
+
+            observations.append({
+                "date": date_text,
+                "value": value
+            })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            f"US Treasury returned no valid {maturity} observations."
+        )
+
+    return observations
+
+
+def fetch_cboe_vix():
+    """Official CBOE historical VIX daily closing values."""
+
+    url = (
+        "https://cdn.cboe.com/api/global/us_indices/"
+        "daily_prices/VIX_History.csv"
+    )
+
+    raw = http_get(url, accept="text/csv")
+
+    reader = csv.DictReader(io.StringIO(raw))
+    observations = []
+
+    for row in reader:
+        date_text = (
+            row.get("DATE")
+            or row.get("Date")
+            or ""
+        ).strip()
+
+        value = safe_number(
+            row.get("CLOSE")
+            or row.get("Close")
+        )
+
+        if not date_text or value is None:
+            continue
+
+        # CBOE CSV commonly uses MM/DD/YYYY.
+        parsed_date = None
+
+        for date_format in ("%m/%d/%Y", "%Y-%m-%d"):
+            try:
+                parsed_date = datetime.strptime(
+                    date_text,
+                    date_format
+                ).strftime("%Y-%m-%d")
+                break
+            except ValueError:
+                continue
+
+        if parsed_date is None:
+            continue
+
+        observations.append({
+            "date": parsed_date,
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "CBOE returned no valid VIX observations."
+        )
+
+    return observations
+
+
+def fetch_yahoo_nasdaq():
+    """
+    Yahoo Finance chart endpoint for Nasdaq Composite (^IXIC).
+    This is an unofficial public endpoint and may be rate-limited.
+    """
+
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        "^IXIC?range=max&interval=1d"
+    )
+
+    payload = fetch_json(url)
+
+    chart = payload.get("chart", {})
+    results = chart.get("result") or []
+
+    if not results:
+        error = chart.get("error")
+        raise RuntimeError(
+            f"Yahoo Finance returned no Nasdaq data: {error}"
+        )
+
+    result = results[0]
+
+    timestamps = result.get("timestamp") or []
+
+    indicators = result.get("indicators", {})
+    quote = indicators.get("quote") or []
+
+    if not quote:
+        raise RuntimeError(
+            "Yahoo Finance Nasdaq quote data missing."
+        )
+
+    closes = quote[0].get("close") or []
+
+    observations = []
+
+    for timestamp, close in zip(timestamps, closes):
+        value = safe_number(close)
+
+        if value is None:
+            continue
+
+        date_text = datetime.fromtimestamp(
+            timestamp,
+            tz=timezone.utc
+        ).strftime("%Y-%m-%d")
+
+        observations.append({
+            "date": date_text,
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "Yahoo Finance returned no valid Nasdaq observations."
+        )
+
+    return observations
+
+def fetch_dbnomics_fred_series(series_id):
+    """
+    Keyless DBnomics mirror of FRED observations.
+
+    Used only as a fallback when the primary FRED CSV source fails.
+    """
+
+    if not isinstance(series_id, str) or not series_id.strip():
+        raise ValueError("Invalid DBnomics series ID.")
+
+    url = (
+        "https://api.db.nomics.world/v22/series/"
+        f"FRED/{series_id.strip()}?observations=1"
+    )
+
+    payload = fetch_json(url)
+
+    series = payload.get("series", {})
+    documents = series.get("docs", [])
+
+    if not isinstance(documents, list) or not documents:
+        raise RuntimeError(
+            f"DBnomics returned no series document for {series_id}."
+        )
+
+    document = documents[0]
+
+    periods = document.get("period", [])
+    values = document.get("value", [])
+
+    if not isinstance(periods, list) or not isinstance(values, list):
+        raise RuntimeError(
+            f"Invalid DBnomics observations for {series_id}."
+        )
+
+    observations = []
+
+    for period, raw_value in zip(periods, values):
+        if not isinstance(period, str):
+            continue
+
+        # Convert monthly YYYY-MM periods to YYYY-MM-01.
+        if len(period) == 7 and period[4] == "-":
+            date_text = period + "-01"
+        else:
+            date_text = period
+
+        if parse_date(date_text) is None:
+            continue
+
+        value = safe_number(raw_value)
+
+        if value is None:
+            continue
+
+        observations.append({
+            "date": date_text,
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            f"DBnomics returned no valid observations for {series_id}."
+        )
+
+    return observations
+
 def fetch_alternative_series(key):
 
     providers = {
         "fed_funds_rate": (
             fetch_nyfed_effr,
             "NYFED_EFFR_API"
+        ),
+
+        "yield_2y": (
+            lambda: fetch_treasury_maturity("2YEAR"),
+            "US_TREASURY_2Y_XML"
+        ),
+
+        "yield_10y": (
+            lambda: fetch_treasury_maturity("10YEAR"),
+            "US_TREASURY_10Y_XML"
         ),
 
         "yield_30y": (
@@ -1289,8 +1562,23 @@ def fetch_alternative_series(key):
         ),
 
         "nasdaq": (
-            fetch_stooq_nasdaq,
-            "STOOQ_NASDAQ_COMPOSITE_CSV"
+            fetch_yahoo_nasdaq,
+            "YAHOO_FINANCE_NASDAQ"
+        ),
+
+        "vix": (
+            fetch_cboe_vix,
+            "CBOE_VIX_CSV"
+        ),
+
+        "core_pce": (
+            lambda: fetch_dbnomics_fred_series("PCEPILFE"),
+            "DBNOMICS_FRED_CORE_PCE"
+        ),
+
+        "fed_balance_sheet": (
+            lambda: fetch_dbnomics_fred_series("WALCL"),
+            "DBNOMICS_FRED_WALCL"
         ),
 
         "usd_jpy": (
@@ -1314,6 +1602,11 @@ def fetch_alternative_series(key):
     fetch_function, source_name = provider
 
     observations = fetch_function()
+
+    if not observations:
+        raise RuntimeError(
+            f"Alternative provider returned empty data for {key}."
+        )
 
     return observations, source_name
 
@@ -3517,6 +3810,24 @@ def determine_source_mode(metrics):
 
     if "FEDERAL_RESERVE_H6_M2" in sources:
         labels.append("Federal Reserve H.6 M2")
+
+    if "US_TREASURY_2Y_XML" in sources:
+        labels.append("US Treasury 2Y Yield")
+
+    if "US_TREASURY_10Y_XML" in sources:
+        labels.append("US Treasury 10Y Yield")
+
+    if "CBOE_VIX_CSV" in sources:
+        labels.append("CBOE VIX")
+
+    if "YAHOO_FINANCE_NASDAQ" in sources:
+        labels.append("Yahoo Finance Nasdaq")
+
+    if "DBNOMICS_FRED_CORE_PCE" in sources:
+        labels.append("DBnomics Core PCE")
+
+    if "DBNOMICS_FRED_WALCL" in sources:
+        labels.append("DBnomics Fed Balance Sheet")
 
     if "US_TREASURY_2Y_10Y_XML" in sources:
         labels.append("US Treasury 10Y-2Y Yield Curve")
