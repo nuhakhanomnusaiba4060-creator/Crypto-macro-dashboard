@@ -32,6 +32,7 @@ import csv
 import io
 import json
 import logging
+import requests
 import math
 import os
 import sys
