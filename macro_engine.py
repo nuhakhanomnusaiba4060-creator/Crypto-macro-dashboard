@@ -942,6 +942,323 @@ def fetch_stooq_sp500():
 
     return observations
 
+def fetch_stooq_nasdaq():
+    """Stooq daily historical data for Nasdaq Composite."""
+
+    url = "https://stooq.com/q/d/l/?s=%5Endq&i=d"
+    raw = http_get(url, accept="text/csv")
+
+    reader = csv.DictReader(io.StringIO(raw))
+    observations = []
+
+    for row in reader:
+        date_text = (row.get("Date") or "").strip()
+        value = safe_number(row.get("Close"))
+
+        if not date_text or value is None:
+            continue
+
+        if parse_date(date_text) is None:
+            continue
+
+        observations.append({
+            "date": date_text,
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "Stooq returned no valid Nasdaq Composite observations."
+        )
+
+    return observations
+
+
+def fetch_ecb_usd_jpy():
+    """
+    Derive JPY per USD using official ECB reference rates.
+
+    USD/JPY = EUR/JPY divided by EUR/USD
+    """
+
+    base_url = "https://data-api.ecb.europa.eu/service/data/EXR/"
+
+    usd_url = (
+        base_url
+        + "D.USD.EUR.SP00.A"
+        + "?startPeriod=1999-01-01&format=csvdata"
+    )
+
+    jpy_url = (
+        base_url
+        + "D.JPY.EUR.SP00.A"
+        + "?startPeriod=1999-01-01&format=csvdata"
+    )
+
+    def parse_ecb_csv(raw):
+        reader = csv.DictReader(io.StringIO(raw))
+        result = {}
+
+        for row in reader:
+            date_text = (
+                row.get("TIME_PERIOD")
+                or row.get("TIME")
+                or row.get("time_period")
+            )
+
+            value = safe_number(
+                row.get("OBS_VALUE")
+                or row.get("OBS_VALUE ")
+            )
+
+            if not date_text or value is None:
+                continue
+
+            date_text = date_text.strip()
+
+            if parse_date(date_text) is None:
+                continue
+
+            result[date_text] = value
+
+        return result
+
+    usd_rates = parse_ecb_csv(
+        http_get(
+            usd_url,
+            accept="text/csv, application/vnd.ecb.data+csv"
+        )
+    )
+
+    jpy_rates = parse_ecb_csv(
+        http_get(
+            jpy_url,
+            accept="text/csv, application/vnd.ecb.data+csv"
+        )
+    )
+
+    observations = []
+
+    for date_text in sorted(
+        set(usd_rates).intersection(jpy_rates)
+    ):
+        eur_usd = usd_rates[date_text]
+        eur_jpy = jpy_rates[date_text]
+
+        if eur_usd <= 0 or eur_jpy <= 0:
+            continue
+
+        usd_jpy = eur_jpy / eur_usd
+
+        observations.append({
+            "date": date_text,
+            "value": usd_jpy
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "ECB returned no aligned EUR/USD and EUR/JPY observations."
+        )
+
+    return observations
+
+
+def fetch_fed_h6_m2():
+    """
+    Official Federal Reserve H.6 seasonally adjusted M2 series.
+
+    Unit: billions of US dollars.
+    Series: H6/H6_M2/M2.M
+    """
+
+    package_hash = "59fa227353942a7c9bdc0dec72ea92fc"
+
+    url = (
+        "https://www.federalreserve.gov/datadownload/Output.aspx"
+        "?rel=H6"
+        "&filetype=csv"
+        "&label=include"
+        "&layout=seriescolumn"
+        f"&series={package_hash}"
+        "&type=package"
+    )
+
+    raw = http_get(url, accept="text/csv, application/zip")
+
+    rows = list(csv.reader(io.StringIO(raw)))
+
+    header_index = None
+    header = None
+
+    for index, row in enumerate(rows):
+        normalized = [
+            str(value).strip().lower()
+            for value in row
+        ]
+
+        if (
+            any(
+                value in ("time period", "time_period", "date")
+                for value in normalized
+            )
+            and any(
+                "m2.m" in value
+                for value in normalized
+            )
+        ):
+            header_index = index
+            header = row
+            break
+
+    if header_index is None or header is None:
+        raise RuntimeError(
+            "Federal Reserve H.6 CSV header or M2 series not found."
+        )
+
+    normalized_header = [
+        str(value).strip().lower()
+        for value in header
+    ]
+
+    date_index = next(
+        (
+            index for index, value in enumerate(normalized_header)
+            if value in ("time period", "time_period", "date")
+        ),
+        None
+    )
+
+    value_index = next(
+        (
+            index for index, value in enumerate(normalized_header)
+            if "m2.m" in value
+        ),
+        None
+    )
+
+    if date_index is None or value_index is None:
+        raise RuntimeError(
+            "H.6 M2 date/value columns could not be identified."
+        )
+
+    observations = []
+
+    for row in rows[header_index + 1:]:
+        if len(row) <= max(date_index, value_index):
+            continue
+
+        period = str(row[date_index]).strip()
+        raw_value = str(row[value_index]).strip()
+
+        if not period or not raw_value or raw_value == ".":
+            continue
+
+        # H.6 monthly periods are YYYY-MM.
+        if len(period) == 7 and period[4] == "-":
+            date_text = period + "-01"
+        else:
+            date_text = period
+
+        if parse_date(date_text) is None:
+            continue
+
+        value = safe_number(raw_value)
+
+        if value is None:
+            continue
+
+        observations.append({
+            "date": date_text,
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "Federal Reserve H.6 returned no valid M2 observations."
+        )
+
+    return observations
+
+def fetch_treasury_yield_curve():
+    """
+    Official US Treasury daily par yield curve.
+
+    Calculate 10Y-2Y spread from same-date observations.
+    """
+
+    current_year = utc_now().year
+    observations = []
+
+    for year in (current_year - 1, current_year):
+
+        url = (
+            "https://home.treasury.gov/resource-center/"
+            "data-chart-center/interest-rates/pages/xml?"
+            "data=daily_treasury_yield_curve"
+            f"&field_tdr_date_value={year}"
+        )
+
+        raw = http_get(
+            url,
+            accept="application/xml, text/xml"
+        )
+
+        try:
+            root = ET.fromstring(raw)
+        except ET.ParseError as error:
+            raise RuntimeError(
+                f"Treasury yield curve XML parsing failed: {error}"
+            )
+
+        for entry in root.iter():
+            if entry.tag.split("}")[-1].lower() != "entry":
+                continue
+
+            properties = {}
+
+            for child in entry.iter():
+                field_name = child.tag.split("}")[-1]
+
+                if child.text:
+                    properties[field_name] = child.text.strip()
+
+            date_text = properties.get("NEW_DATE")
+
+            y2 = safe_number(
+                properties.get("BC_2YEAR")
+            )
+
+            y10 = safe_number(
+                properties.get("BC_10YEAR")
+            )
+
+            if not date_text or y2 is None or y10 is None:
+                continue
+
+            date_text = date_text[:10]
+
+            if parse_date(date_text) is None:
+                continue
+
+            observations.append({
+                "date": date_text,
+                "value": y10 - y2
+            })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "US Treasury returned no valid 10Y-2Y observations."
+        )
+
+    return observations
 
 def fetch_alternative_series(key):
 
@@ -956,6 +1273,11 @@ def fetch_alternative_series(key):
             "US_TREASURY_XML"
         ),
 
+        "yield_curve_10y_2y": (
+            fetch_treasury_yield_curve,
+            "US_TREASURY_2Y_10Y_XML"
+        ),
+
         "reverse_repo": (
             fetch_nyfed_reverse_repo,
             "NYFED_ON_RRP_API"
@@ -964,6 +1286,21 @@ def fetch_alternative_series(key):
         "sp500": (
             fetch_stooq_sp500,
             "STOOQ_CSV"
+        ),
+
+        "nasdaq": (
+            fetch_stooq_nasdaq,
+            "STOOQ_NASDAQ_COMPOSITE_CSV"
+        ),
+
+        "usd_jpy": (
+            fetch_ecb_usd_jpy,
+            "ECB_DERIVED_USD_JPY"
+        ),
+
+        "m2_money_supply": (
+            fetch_fed_h6_m2,
+            "FEDERAL_RESERVE_H6_M2"
         )
     }
 
@@ -3171,6 +3508,18 @@ def determine_source_mode(metrics):
 
     if "STOOQ_CSV" in sources:
         labels.append("Stooq")
+
+    if "STOOQ_NASDAQ_COMPOSITE_CSV" in sources:
+        labels.append("Stooq Nasdaq Composite")
+
+    if "ECB_DERIVED_USD_JPY" in sources:
+        labels.append("ECB Derived USD/JPY")
+
+    if "FEDERAL_RESERVE_H6_M2" in sources:
+        labels.append("Federal Reserve H.6 M2")
+
+    if "US_TREASURY_2Y_10Y_XML" in sources:
+        labels.append("US Treasury 10Y-2Y Yield Curve")
 
     return (
         " + ".join(labels)
