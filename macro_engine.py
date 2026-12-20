@@ -1802,10 +1802,10 @@ def fetch_alternative_series(key):
         ),
         
         "nasdaq": (
-            fetch_yahoo_nasdaq,
-            "YAHOO_FINANCE_NASDAQ"
+    fetch_stooq_nasdaq,
+    "STOOQ_NASDAQ"
         ),
-
+        
         "vix": (
             fetch_cboe_vix,
             "CBOE_VIX_CSV"
