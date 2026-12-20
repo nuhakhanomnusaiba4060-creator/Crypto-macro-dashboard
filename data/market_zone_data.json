@@ -2,7 +2,7 @@
   "schema_version": 3,
   "engine": "Crypto Market Zone Engine",
   "engine_version": "3.0.0",
-  "generated_at": "2026-12-20T02:21:53.771745+00:00",
+  "generated_at": "2026-12-20T08:38:27.512905+00:00",
   "data_quality": "PARTIAL",
   "current_zone": "বিয়ার মার্কেট",
   "zone_code": "BEAR_MARKET",
@@ -14,8 +14,8 @@
   "spot_action_code": "WAIT",
   "risk_level": "উচ্চ",
   "risk_code": "HIGH",
-  "reason": "Macro তথ্য পুরোনো অথবা অসম্পূর্ণ।",
-  "action_instruction": "Macro তথ্য যাচাই না হওয়া পর্যন্ত নতুন Spot BUY/DCA স্থগিত রাখুন।",
+  "reason": "Macro Engine-এর সিদ্ধান্ত: WAIT — INSUFFICIENT DATA। তাই নতুন BUY/DCA অনুমোদিত নয়।",
+  "action_instruction": "নতুন Spot BUY/DCA করবেন না। Macro Engine-এর প্রয়োজনীয় তথ্য সম্পূর্ণ ও যাচাই হওয়া পর্যন্ত অপেক্ষা করুন।",
   "btc_trend": "STRONG_BEARISH",
   "btc_trend_bn": "শক্তিশালী বিয়ারিশ",
   "macro_risk": {
@@ -23,14 +23,13 @@
     "level": "LOW_OR_UNKNOWN",
     "reasons": [
       "VIX ২৫-এর নিচে। এই সূচক থেকে উচ্চ অস্থিরতার সংকেত পাওয়া যায়নি।",
+      "Broad USD সূচকের তথ্য পাওয়া গেছে। শুধু বর্তমান মান দিয়ে ডলারের শক্তি বাড়ছে না কমছে তা নিশ্চিত করা যায় না।",
       "যুক্তরাষ্ট্রের ১০ বছর মেয়াদি বন্ডের সুদ ৫%-এর নিচে।"
     ],
-    "missing": [
-      "Broad USD"
-    ]
+    "missing": []
   },
   "macro_decision": "WAIT — INSUFFICIENT DATA",
-  "macro_data_quality": "PARTIAL",
+  "macro_data_quality": "POOR",
   "final_engine_decision": "WAIT",
   "btc_technical": {
     "price": 47076.66,
@@ -45,12 +44,12 @@
     "resistance_20d": 61500.0
   },
   "fear_greed": 13.0,
-  "btc_dominance": 53.28815656089545,
+  "btc_dominance": 54.16873562990332,
   "advanced_context": {
     "mvrv_ratio": null,
-    "breadth_ratio": 0.303,
-    "advancing": 121.0,
-    "declining": 399.0
+    "breadth_ratio": 0.185,
+    "advancing": 81.0,
+    "declining": 437.0
   },
   "bullish_score": 1,
   "bearish_score": 8,
@@ -66,7 +65,6 @@
     "Binance Spot মার্কেটে কমতে থাকা কয়েনের সংখ্যা বেশি।"
   ],
   "missing_data": [
-    "Macro usd_broad: মান অনুপস্থিত, অবৈধ অথবা provider unavailable।",
     "Advanced mvrv: তথ্য পাওয়া যায়নি অথবা যাচাই করা যায়নি।",
     "সতর্কতা: Macro Engine-এর সিদ্ধান্ত নতুন BUY/DCA অনুমোদন করছে না।",
     "সতর্কতা: Final Decision Engine-এর সিদ্ধান্ত নতুন BUY/DCA সীমিত করছে।"
@@ -76,25 +74,25 @@
     "market": {
       "status": "FRESH",
       "age_hours": 0.01,
-      "timestamp": "2026-12-20T02:21:17Z",
+      "timestamp": "2026-12-20T08:38:05Z",
       "reason": null
     },
     "macro": {
       "status": "FRESH",
-      "age_hours": 0.01,
-      "timestamp": "2026-12-20T02:21:35Z",
+      "age_hours": 0.0,
+      "timestamp": "2026-12-20T08:38:16Z",
       "reason": null
     },
     "advanced": {
       "status": "FRESH",
-      "age_hours": 0.01,
-      "timestamp": "2026-12-20T02:21:35Z",
+      "age_hours": 0.0,
+      "timestamp": "2026-12-20T08:38:16Z",
       "reason": null
     },
     "decision": {
       "status": "FRESH",
       "age_hours": 0.0,
-      "timestamp": "2026-12-20T02:21:53.726900+00:00",
+      "timestamp": "2026-12-20T08:38:27.474283+00:00",
       "reason": null
     },
     "btc_technical": {
@@ -107,70 +105,70 @@
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "ma20": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "ma50": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "ma200": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "rsi14": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "macd": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "macd_signal": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "volume_ratio": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "support_20d": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         },
         "resistance_20d": {
           "valid": true,
           "status": "FRESH",
           "timestamp": "2026-12-19T23:59:59Z",
-          "age_hours": 2.37,
+          "age_hours": 8.64,
           "reason": null
         }
       }
@@ -179,35 +177,35 @@
       "valid": true,
       "status": "FRESH",
       "timestamp": "2026-12-20T00:00:00Z",
-      "age_hours": 2.36,
+      "age_hours": 8.64,
       "reason": null
     },
     "btc_dominance": {
       "valid": true,
       "status": "FRESH",
-      "timestamp": "2026-12-20T02:18:06Z",
-      "age_hours": 0.06,
+      "timestamp": "2026-12-20T08:28:59Z",
+      "age_hours": 0.16,
       "reason": null
     },
     "macro_metrics": {
       "vix": {
         "valid": true,
         "status": "FRESH",
-        "timestamp": "2026-12-20T02:21:26Z",
-        "age_hours": 0.01,
+        "timestamp": "2026-12-20T08:38:10Z",
+        "age_hours": 0.0,
         "reason": null
       },
       "usd_broad": {
-        "valid": false,
-        "status": "UNAVAILABLE",
-        "timestamp": "2026-12-20T02:21:27Z",
+        "valid": true,
+        "status": "FRESH",
+        "timestamp": "2026-12-20T08:38:09Z",
         "age_hours": 0.01,
-        "reason": "মান অনুপস্থিত, অবৈধ অথবা provider unavailable।"
+        "reason": null
       },
       "yield_10y": {
         "valid": true,
         "status": "FRESH",
-        "timestamp": "2026-12-20T02:21:22Z",
+        "timestamp": "2026-12-20T08:38:09Z",
         "age_hours": 0.01,
         "reason": null
       }
@@ -216,35 +214,35 @@
       "mvrv": {
         "valid": false,
         "status": "STALE",
-        "timestamp": "2026-12-18T00:00:00.000000000Z",
-        "age_hours": 50.36,
-        "reason": "Metric 50.4 ঘণ্টা পুরোনো।"
+        "timestamp": "2026-12-19T00:00:00.000000000Z",
+        "age_hours": 32.64,
+        "reason": "Metric 32.6 ঘণ্টা পুরোনো।"
       },
       "breadth_ratio": {
         "valid": true,
         "status": "FRESH",
-        "timestamp": "2026-12-20T02:21:35Z",
-        "age_hours": 0.01,
+        "timestamp": "2026-12-20T08:38:16Z",
+        "age_hours": 0.0,
         "reason": null
       },
       "advancing": {
         "valid": true,
         "status": "FRESH",
-        "timestamp": "2026-12-20T02:21:35Z",
-        "age_hours": 0.01,
+        "timestamp": "2026-12-20T08:38:16Z",
+        "age_hours": 0.0,
         "reason": null
       },
       "declining": {
         "valid": true,
         "status": "FRESH",
-        "timestamp": "2026-12-20T02:21:35Z",
-        "age_hours": 0.01,
+        "timestamp": "2026-12-20T08:38:16Z",
+        "age_hours": 0.0,
         "reason": null
       }
     },
     "policy_checks": {
       "market_quality_ok": true,
-      "macro_quality_ok": false,
+      "macro_quality_ok": true,
       "advanced_quality_ok": false,
       "decision_quality_ok": true,
       "macro_decision_restrictive": true,

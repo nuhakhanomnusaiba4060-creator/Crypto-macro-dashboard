@@ -1,28 +1,30 @@
 {
   "engine": "CRYPTO FINAL DECISION ENGINE",
-  "version": "2.2.0",
-  "generated_at": "2026-12-20T02:21:53.726900+00:00",
+  "version": "2.3.0",
+  "generated_at": "2026-12-20T08:38:27.474283+00:00",
   "data_quality": {
     "status": "PARTIAL",
     "market_snapshot": {
       "status": "FRESH",
       "age_hours": 0.01,
-      "timestamp": "2026-12-20T02:21:17Z"
+      "timestamp": "2026-12-20T08:38:05Z"
     },
     "macro_snapshot": {
       "status": "FRESH",
-      "age_hours": 0.01,
-      "timestamp": "2026-12-20T02:21:35Z"
+      "age_hours": 0.0,
+      "timestamp": "2026-12-20T08:38:16Z"
     },
     "btc_technical": "FRESH",
     "eth_technical": "FRESH",
     "issues": [
       "বাজারের ডেটা নির্দিষ্ট বিরতিতে নেওয়া Snapshot; এটি Tick-by-tick Live নয়।",
-      "VIX, 10Y Yield, Broad USD অথবা Macro Decision সম্পূর্ণভাবে যাচাই হয়নি।",
+      "Macro Decision অথবা প্রয়োজনীয় Macro Data সম্পূর্ণভাবে যাচাই হয়নি।",
+      "Broad USD Index unavailable or stale; optional macro context omitted.",
       "DTWEXBGS is a broad trade-weighted USD proxy, not ICE DXY.",
       "FRED observations are released with delays.",
       "Freshness limits are series-specific.",
-      "Gold is unavailable because no verified replacement source is configured.",
+      "Gold is an indicative XAUS spot reference, not settlement-grade pricing.",
+      "Gold source may be stale or unavailable.",
       "US Net Liquidity is a proxy calculated as WALCL - TGA - RRP.",
       "Net Liquidity is not a complete Global Liquidity Composite.",
       "Economic calendar forecast/actual/surprise is not integrated.",
@@ -44,11 +46,16 @@
     "risk_flags": [],
     "supportive_flags": [],
     "missing_calculations": [
+      "core_pce",
+      "core_pce_inflation_history",
       "cpi",
       "cpi_inflation_history",
       "net_liquidity",
       "net_liquidity_30d_history",
-      "usd_broad_index"
+      "sp500",
+      "unemployment",
+      "yield_curve",
+      "yield_curve_30d_history"
     ],
     "analysis": "Core Macro calculation incomplete বা stale.",
     "action": "Core Macro data সম্পূর্ণ না হওয়া পর্যন্ত Risk-On/Risk-Off সিদ্ধান্ত স্থগিত রাখুন।",
@@ -60,52 +67,56 @@
       "vix": false,
       "10y": false,
       "broad_usd": false
-    }
+    },
+    "optional_warnings": [
+      "Broad USD Index unavailable or stale; optional macro context omitted."
+    ],
+    "insufficient_data": true
   },
   "crypto_market": {
     "global_market": {
       "total_market_cap_usd": {
-        "value": 1758613535516.9194,
+        "value": 1730181966587.137,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-20T02:18:06Z",
-        "fetched_at": "2026-12-20T02:21:18Z",
+        "source_updated_at": "2026-12-20T08:28:59Z",
+        "fetched_at": "2026-12-20T08:38:06Z",
         "status": "OK",
         "error": null
       },
       "total_volume_24h_usd": {
-        "value": 41445253612.800316,
+        "value": 37029194752.79938,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-20T02:18:06Z",
-        "fetched_at": "2026-12-20T02:21:18Z",
+        "source_updated_at": "2026-12-20T08:28:59Z",
+        "fetched_at": "2026-12-20T08:38:06Z",
         "status": "OK",
         "error": null
       },
       "btc_dominance_pct": {
-        "value": 53.28815656089545,
+        "value": 54.16873562990332,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-20T02:18:06Z",
-        "fetched_at": "2026-12-20T02:21:18Z",
+        "source_updated_at": "2026-12-20T08:28:59Z",
+        "fetched_at": "2026-12-20T08:38:06Z",
         "status": "OK",
         "error": null
       },
       "eth_dominance_pct": {
-        "value": 10.78116824891727,
+        "value": 10.955053142358084,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-20T02:18:06Z",
-        "fetched_at": "2026-12-20T02:21:18Z",
+        "source_updated_at": "2026-12-20T08:28:59Z",
+        "fetched_at": "2026-12-20T08:38:06Z",
         "status": "OK",
         "error": null
       },
       "active_cryptocurrencies": {
-        "value": 20702.0,
+        "value": 20707.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-20T02:18:06Z",
-        "fetched_at": "2026-12-20T02:21:18Z",
+        "source_updated_at": "2026-12-20T08:28:59Z",
+        "fetched_at": "2026-12-20T08:38:06Z",
         "status": "OK",
         "error": null
       },
@@ -113,8 +124,8 @@
         "value": 1523.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-20T02:18:06Z",
-        "fetched_at": "2026-12-20T02:21:18Z",
+        "source_updated_at": "2026-12-20T08:28:59Z",
+        "fetched_at": "2026-12-20T08:38:06Z",
         "status": "OK",
         "error": null
       }
@@ -125,7 +136,7 @@
       "unit": "/100",
       "source": "Alternative.me Fear & Greed API",
       "source_updated_at": "2026-12-20T00:00:00Z",
-      "fetched_at": "2026-12-20T02:21:18Z",
+      "fetched_at": "2026-12-20T08:38:06Z",
       "status": "OK",
       "error": null
     },
@@ -181,7 +192,7 @@
     ],
     "risk": [
       "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।",
-      "Macro-এর অসম্পূর্ণ হিসাব: cpi, cpi_inflation_history, net_liquidity, net_liquidity_30d_history, usd_broad_index"
+      "Macro-এর অসম্পূর্ণ হিসাব: core_pce, core_pce_inflation_history, cpi, cpi_inflation_history, net_liquidity, net_liquidity_30d_history, sp500, unemployment, yield_curve, yield_curve_30d_history"
     ],
     "data_ready": false,
     "decision_scope": "BROAD_CRYPTO_MARKET_SPOT",
@@ -193,6 +204,7 @@
     "FRED Macro তথ্য প্রকাশে বিলম্ব হয়।",
     "শুধু RSI বা Support warning দিয়ে SELL সিদ্ধান্ত দেওয়া হয় না।",
     "Futures/Margin সংকেত তৈরি করা হয় না।",
-    "Macro Risk Score একটি rule-based score; এটি calibrated probability নয়।"
+    "Macro Risk Score একটি rule-based score; এটি calibrated probability নয়।",
+    "Broad USD Index optional context; এটি ICE DXY-এর সমতুল্য নয়।"
   ]
 }
