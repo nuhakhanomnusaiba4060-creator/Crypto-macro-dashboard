@@ -3869,11 +3869,11 @@ def determine_source_mode(metrics):
         labels.append("Stooq")
         
     if "ALTERNATIVE_USD_BROAD_INDEX_CSV" in sources:
-    labels.append("Alternative USD Broad Index")
+        labels.append("Alternative USD Broad Index")
 
     if "YAHOO_FINANCE_SP500" in sources:
-    labels.append("Yahoo Finance S&P 500")
-    
+        labels.append("Yahoo Finance S&P 500")
+        
     if "STOOQ_NASDAQ_COMPOSITE_CSV" in sources:
         labels.append("Stooq Nasdaq Composite")
 
