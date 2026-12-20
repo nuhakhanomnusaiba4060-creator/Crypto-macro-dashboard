@@ -980,6 +980,102 @@ def fetch_alternative_series(key):
 
     return observations, source_name
 
+def fetch_fred_csv(series_id):
+    """
+    Fetch historical observations from the public FRED CSV endpoint.
+    No FRED API key is required.
+    """
+
+    if not isinstance(series_id, str) or not series_id.strip():
+        raise ValueError("A valid FRED series ID is required.")
+
+    url = (
+        FRED_CSV_URL
+        + "?"
+        + urlencode({"id": series_id.strip()})
+    )
+
+    raw = http_get(url, accept="text/csv")
+
+    if not raw or not raw.strip():
+        raise RuntimeError(
+            f"FRED returned an empty CSV for {series_id}."
+        )
+
+    reader = csv.DictReader(io.StringIO(raw))
+
+    if not reader.fieldnames:
+        raise RuntimeError(
+            f"FRED CSV has no header for {series_id}."
+        )
+
+    date_field = next(
+        (
+            field for field in reader.fieldnames
+            if field and field.strip().lower()
+            in ("date", "observation_date")
+        ),
+        None
+    )
+
+    value_field = next(
+        (
+            field for field in reader.fieldnames
+            if field and field.strip().upper()
+            == series_id.strip().upper()
+        ),
+        None
+    )
+
+    if date_field is None:
+        raise RuntimeError(
+            f"FRED CSV date column missing for {series_id}."
+        )
+
+    if value_field is None:
+        candidates = [
+            field for field in reader.fieldnames
+            if field and field != date_field
+        ]
+
+        if len(candidates) == 1:
+            value_field = candidates[0]
+        else:
+            raise RuntimeError(
+                f"FRED CSV value column missing for {series_id}."
+            )
+
+    observations = []
+
+    for row in reader:
+        date_text = (row.get(date_field) or "").strip()
+        raw_value = (row.get(value_field) or "").strip()
+
+        if not date_text or parse_date(date_text) is None:
+            continue
+
+        # FRED uses "." for missing observations.
+        if not raw_value or raw_value == ".":
+            continue
+
+        value = safe_number(raw_value)
+
+        if value is None:
+            continue
+
+        observations.append({
+            "date": date_text,
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            f"FRED CSV contained no valid observations for {series_id}."
+        )
+
+    return observations
 
 def fetch_series(series_id, key=None):
     """
