@@ -4,7 +4,7 @@
 
 """
 FREE ADVANCED CRYPTO INTELLIGENCE ENGINE
-Version: 3.0.0
+Version: 3.1.0
 
 Sources:
 - Binance Spot Public API
@@ -13,11 +13,11 @@ Sources:
 - Coin Metrics Community API
 
 Policy:
-- No synthetic data.
-- Unavailable data remains explicitly unavailable.
-- Stale data is never labelled fresh.
-- Futures data is sentiment context only.
-- Order book depth represents top 100 levels only.
+- No synthetic market data.
+- NUPL is derived only from a valid, fresh MVRV ratio.
+- MVRV Z-Score is never substituted with MVRV Ratio.
+- Stale observations are explicitly labelled.
+- Futures data is context only, never a Spot trading signal.
 """
 
 from __future__ import annotations
@@ -56,22 +56,22 @@ COINBOSS = "https://www.coinboss.com/api"
 MEMPOOL = "https://mempool.space/api"
 COINMETRICS = "https://community-api.coinmetrics.io/v4"
 
-USER_AGENT = "CryptoMacroDashboard-FreeEngine/3.0.0"
+USER_AGENT = "CryptoMacroDashboard-FreeEngine/3.1.0"
 
 HALVING_INTERVAL = 210000
-
 ORDER_BOOK_LIMIT = 100
 
-# Maximum permitted source age.
 ORDERBOOK_MAX_AGE_SECONDS = 120
 TAKER_MAX_AGE_SECONDS = 30 * 60
 DERIVATIVES_MAX_AGE_SECONDS = 2 * 60 * 60
 MVRV_MAX_AGE_SECONDS = 72 * 60 * 60
 BREADTH_MAX_AGE_SECONDS = 30 * 60
 
+VERSION = "3.1.0"
+
 
 # ============================================================
-# TIME HELPERS
+# TIME AND NUMBER HELPERS
 # ============================================================
 
 def utc_now():
@@ -107,12 +107,12 @@ def parse_timestamp(value):
 
 def unix_ms_to_iso(value):
 
+    number = finite(value)
+
+    if number is None or number <= 0:
+        return None
+
     try:
-
-        number = finite(value)
-
-        if number is None or number <= 0:
-            return None
 
         return (
             datetime.fromtimestamp(
@@ -129,6 +129,22 @@ def unix_ms_to_iso(value):
         return None
 
 
+def finite(value):
+
+    try:
+
+        number = float(value)
+
+        if math.isfinite(number):
+            return number
+
+    except (TypeError, ValueError, OverflowError):
+
+        pass
+
+    return None
+
+
 def age_seconds(timestamp):
 
     parsed = parse_timestamp(timestamp)
@@ -140,7 +156,6 @@ def age_seconds(timestamp):
         datetime.now(timezone.utc) - parsed
     ).total_seconds()
 
-    # Future timestamps are invalid.
     if age < -300:
         return None
 
@@ -160,24 +175,14 @@ def freshness_status(timestamp, max_age_seconds):
     return "OK"
 
 
-# ============================================================
-# COMMON HELPERS
-# ============================================================
+def safe_list(value):
 
-def finite(value):
+    return value if isinstance(value, list) else []
 
-    try:
 
-        number = float(value)
+def safe_dict(value):
 
-        if math.isfinite(number):
-            return number
-
-    except (TypeError, ValueError, OverflowError):
-
-        pass
-
-    return None
+    return value if isinstance(value, dict) else {}
 
 
 def unavailable(reason):
@@ -201,7 +206,6 @@ def metric(
 ):
 
     number = finite(value)
-
     fetched_at = fetched_at or utc_now()
 
     if number is None:
@@ -241,35 +245,25 @@ def metric(
     }
 
 
-def safe_list(value):
-
-    return value if isinstance(value, list) else []
-
-
-def safe_dict(value):
-
-    return value if isinstance(value, dict) else {}
-
-
 # ============================================================
 # HTTP REQUEST
 # ============================================================
 
 def fetch_url(url):
 
-    request = Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json"
-        }
-    )
-
     last_error = "Unknown network error"
 
     for attempt in range(RETRIES):
 
         try:
+
+            request = Request(
+                url,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Accept": "application/json"
+                }
+            )
 
             with urlopen(
                 request,
@@ -286,11 +280,7 @@ def fetch_url(url):
             last_error = f"HTTP_{error.code}"
 
             if error.code not in (
-                429,
-                500,
-                502,
-                503,
-                504
+                429, 500, 502, 503, 504
             ):
                 break
 
@@ -303,7 +293,7 @@ def fetch_url(url):
             last_error = str(error)
 
         if attempt < RETRIES - 1:
-            time.sleep(attempt + 1)
+            time.sleep(min(2 ** attempt, 8))
 
     raise RuntimeError(last_error)
 
@@ -313,7 +303,6 @@ def fetch_json(url):
     raw, fetched_at = fetch_url(url)
 
     try:
-
         data = json.loads(raw)
 
     except json.JSONDecodeError as error:
@@ -442,11 +431,6 @@ def get_order_book(symbol):
             (bid_value - ask_value) / total
         ) * 100
 
-        snapshot_status = freshness_status(
-            fetched_at,
-            ORDERBOOK_MAX_AGE_SECONDS
-        )
-
         return {
 
             "symbol": symbol,
@@ -490,7 +474,10 @@ def get_order_book(symbol):
 
             "snapshot_retrieved_at": fetched_at,
 
-            "status": snapshot_status,
+            "status": freshness_status(
+                fetched_at,
+                ORDERBOOK_MAX_AGE_SECONDS
+            ),
 
             "limitation": (
                 "Top 100 bid/ask levels only. "
@@ -543,27 +530,21 @@ def get_taker_ratio(symbol):
 
     try:
 
-        # Binance returns the latest candle, which may still be forming.
-        # Use the previous, fully closed candle.
+        # Latest candle may still be forming.
         candle = data[-2]
 
         if not isinstance(candle, list) or len(candle) < 11:
             raise ValueError("Malformed Binance kline")
 
-        close_time_ms = int(candle[6])
+        close_time = unix_ms_to_iso(candle[6])
 
-        candle_close_at = unix_ms_to_iso(
-            close_time_ms
-        )
-
-        if candle_close_at is None:
+        if close_time is None:
             raise ValueError("Invalid candle close timestamp")
 
-        if age_seconds(candle_close_at) is None:
+        if age_seconds(close_time) is None:
             raise ValueError("Future or invalid candle timestamp")
 
         total_quote = finite(candle[7])
-
         taker_buy_quote = finite(candle[10])
 
         if (
@@ -585,6 +566,11 @@ def get_taker_ratio(symbol):
             else None
         )
 
+        status = freshness_status(
+            close_time,
+            TAKER_MAX_AGE_SECONDS
+        )
+
         return {
 
             "symbol": symbol,
@@ -593,13 +579,13 @@ def get_taker_ratio(symbol):
 
             "candle_policy": "LAST_CLOSED_CANDLE_ONLY",
 
-            "candle_close_time": candle_close_at,
+            "candle_close_time": close_time,
 
             "taker_buy_sell_ratio": metric(
                 ratio,
                 "ratio",
                 "Binance Spot 15m Closed Kline",
-                candle_close_at,
+                close_time,
                 TAKER_MAX_AGE_SECONDS,
                 fetched_at
             ),
@@ -608,7 +594,7 @@ def get_taker_ratio(symbol):
                 taker_buy_quote,
                 "USDT",
                 "Binance Spot 15m Closed Kline",
-                candle_close_at,
+                close_time,
                 TAKER_MAX_AGE_SECONDS,
                 fetched_at
             ),
@@ -617,15 +603,12 @@ def get_taker_ratio(symbol):
                 taker_sell_quote,
                 "USDT",
                 "Binance Spot 15m Closed Kline",
-                candle_close_at,
+                close_time,
                 TAKER_MAX_AGE_SECONDS,
                 fetched_at
             ),
 
-            "status": freshness_status(
-                candle_close_at,
-                TAKER_MAX_AGE_SECONDS
-            )
+            "status": status
         }
 
     except Exception as error:
@@ -644,7 +627,7 @@ def get_taker_ratio(symbol):
 
 
 # ============================================================
-# COINBOSS DERIVATIVES HELPERS
+# COINBOSS DERIVATIVES
 # ============================================================
 
 def coinboss_fetch(path, coin):
@@ -654,11 +637,9 @@ def coinboss_fetch(path, coin):
     data, fetched_at, error = safe_fetch(url)
 
     if not isinstance(data, dict):
-
         return None, fetched_at, error or "Invalid CoinBoss response"
 
     if data.get("success") is not True:
-
         return (
             None,
             fetched_at,
@@ -682,10 +663,6 @@ def coinboss_timestamp(data, *keys):
     return None
 
 
-# ============================================================
-# COINBOSS OPEN INTEREST
-# ============================================================
-
 def get_coinboss_open_interest(coin):
 
     data, fetched_at, error = coinboss_fetch(
@@ -696,19 +673,12 @@ def get_coinboss_open_interest(coin):
     if data is None:
 
         return {
-
             "total_usd": unavailable(error),
-
             "total_change_24h_pct": unavailable(error),
-
             "exchange_count": unavailable(error),
-
             "instrument_count": unavailable(error),
-
             "coverage": None,
-
             "asof": None,
-
             "status": "UNAVAILABLE"
         }
 
@@ -754,7 +724,6 @@ def get_coinboss_open_interest(coin):
             fetched_at
         ),
 
-        # This is listed instrument count, not contract quantity.
         "instrument_count": metric(
             data.get("n_contracts"),
             "instruments",
@@ -778,10 +747,6 @@ def get_coinboss_open_interest(coin):
     }
 
 
-# ============================================================
-# COINBOSS FUNDING RATE / APR
-# ============================================================
-
 def get_coinboss_funding(coin):
 
     data, fetched_at, error = coinboss_fetch(
@@ -792,25 +757,15 @@ def get_coinboss_funding(coin):
     if data is None:
 
         return {
-
             "avg_8h": unavailable(error),
-
             "oi_weighted_8h": unavailable(error),
-
             "apr_pct": unavailable(error),
-
             "provider_apr_pct": unavailable(error),
-
             "apr_difference_percentage_points": unavailable(error),
-
             "apr_consistency": "UNAVAILABLE",
-
             "exchange_count": unavailable(error),
-
             "coverage": None,
-
             "asof": None,
-
             "status": "UNAVAILABLE"
         }
 
@@ -825,16 +780,9 @@ def get_coinboss_funding(coin):
         DERIVATIVES_MAX_AGE_SECONDS
     )
 
-    avg_rate = finite(
-        data.get("avg_8h")
-    )
+    avg_rate = finite(data.get("avg_8h"))
+    provider_apr = finite(data.get("apr_pct"))
 
-    provider_apr = finite(
-        data.get("apr_pct")
-    )
-
-    # Simple annualization:
-    # 3 funding periods/day × 365 days × average 8h rate.
     calculated_apr = (
         avg_rate * 3 * 365 * 100
         if avg_rate is not None
@@ -843,23 +791,15 @@ def get_coinboss_funding(coin):
 
     apr_difference = (
         abs(provider_apr - calculated_apr)
-        if (
-            provider_apr is not None
-            and calculated_apr is not None
-        )
+        if provider_apr is not None and calculated_apr is not None
         else None
     )
 
     if apr_difference is None:
-
         consistency = "NOT_VERIFIABLE"
-
     elif apr_difference <= 0.5:
-
         consistency = "CLOSE"
-
     else:
-
         consistency = "MISMATCH"
 
     return {
@@ -911,9 +851,7 @@ def get_coinboss_funding(coin):
 
         "apr_consistency": consistency,
 
-        "apr_formula": (
-            "average_8h_rate × 3 × 365 × 100"
-        ),
+        "apr_formula": "average_8h_rate × 3 × 365 × 100",
 
         "exchange_count": metric(
             data.get("n_exchanges"),
@@ -944,10 +882,6 @@ def get_coinboss_funding(coin):
     }
 
 
-# ============================================================
-# COINBOSS LONG / SHORT
-# ============================================================
-
 def get_coinboss_long_short(coin):
 
     data, fetched_at, error = coinboss_fetch(
@@ -962,21 +896,14 @@ def get_coinboss_long_short(coin):
         return {
 
             "account": unavailable(reason),
-
             "top_account": unavailable(reason),
-
             "position": unavailable(reason),
-
             "all_position": unavailable(reason),
-
             "taker": unavailable(reason),
 
             "coverage": None,
-
             "provider": "CoinBoss",
-
             "asof": None,
-
             "status": "UNAVAILABLE"
         }
 
@@ -998,41 +925,17 @@ def get_coinboss_long_short(coin):
         if not isinstance(block, dict):
 
             return {
-
-                "ratio": unavailable(
-                    f"{label} ratio unavailable"
-                ),
-
-                "long_pct": unavailable(
-                    f"{label} long percentage unavailable"
-                ),
-
-                "short_pct": unavailable(
-                    f"{label} short percentage unavailable"
-                ),
-
-                "exchange_count": unavailable(
-                    f"{label} exchange count unavailable"
-                ),
-
+                "ratio": unavailable(f"{label} ratio unavailable"),
+                "long_pct": unavailable(f"{label} long percentage unavailable"),
+                "short_pct": unavailable(f"{label} short percentage unavailable"),
+                "exchange_count": unavailable(f"{label} exchange count unavailable"),
                 "by_exchange": []
             }
 
-        long_pct = finite(
-            block.get("long_pct")
-        )
-
-        short_pct = finite(
-            block.get("short_pct")
-        )
-
-        ratio = finite(
-            block.get("ratio")
-        )
-
-        exchange_count = finite(
-            block.get("n_exchanges")
-        )
+        long_pct = finite(block.get("long_pct"))
+        short_pct = finite(block.get("short_pct"))
+        ratio = finite(block.get("ratio"))
+        exchange_count = finite(block.get("n_exchanges"))
 
         if long_pct is not None and not 0 <= long_pct <= 100:
             long_pct = None
@@ -1057,10 +960,7 @@ def get_coinboss_long_short(coin):
             and short_pct is not None
             and short_pct > 0
         ):
-
             ratio = long_pct / short_pct
-
-        source = f"CoinBoss Cross-exchange {label}"
 
         exchanges = []
 
@@ -1073,17 +973,9 @@ def get_coinboss_long_short(coin):
                 if not isinstance(row, dict):
                     continue
 
-                row_long = finite(
-                    row.get("long_pct")
-                )
-
-                row_short = finite(
-                    row.get("short_pct")
-                )
-
-                row_ratio = finite(
-                    row.get("ratio")
-                )
+                row_long = finite(row.get("long_pct"))
+                row_short = finite(row.get("short_pct"))
+                row_ratio = finite(row.get("ratio"))
 
                 if (
                     row_ratio is None
@@ -1091,7 +983,6 @@ def get_coinboss_long_short(coin):
                     and row_short is not None
                     and row_short > 0
                 ):
-
                     row_ratio = row_long / row_short
 
                 exchanges.append({
@@ -1108,6 +999,8 @@ def get_coinboss_long_short(coin):
                         row.get("timestamp")
                     )
                 })
+
+        source = f"CoinBoss Cross-exchange {label}"
 
         return {
 
@@ -1152,10 +1045,7 @@ def get_coinboss_long_short(coin):
 
     return {
 
-        "account": parse_flavour(
-            "account",
-            "Account"
-        ),
+        "account": parse_flavour("account", "Account"),
 
         "top_account": parse_flavour(
             "top_account",
@@ -1177,13 +1067,9 @@ def get_coinboss_long_short(coin):
             "Taker Buy/Sell"
         ),
 
-        "definitions": safe_dict(
-            data.get("definitions")
-        ),
+        "definitions": safe_dict(data.get("definitions")),
 
-        "method": safe_dict(
-            data.get("method")
-        ),
+        "method": safe_dict(data.get("method")),
 
         "coverage": data.get("coverage"),
 
@@ -1199,17 +1085,10 @@ def get_coinboss_long_short(coin):
     }
 
 
-# ============================================================
-# DERIVATIVES OUTPUT
-# ============================================================
-
 def get_derivatives(symbol):
 
     if not isinstance(symbol, str) or not symbol.endswith("USDT"):
-
-        raise ValueError(
-            "Only exact USDT quote symbols are accepted"
-        )
+        raise ValueError("Only exact USDT quote symbols are accepted")
 
     coin = symbol[:-4]
 
@@ -1217,9 +1096,7 @@ def get_derivatives(symbol):
         raise ValueError("Invalid base asset")
 
     oi = get_coinboss_open_interest(coin)
-
     funding = get_coinboss_funding(coin)
-
     long_short = get_coinboss_long_short(coin)
 
     return {
@@ -1235,17 +1112,11 @@ def get_derivatives(symbol):
 
         "open_interest_usd": oi["total_usd"],
 
-        "open_interest_change_24h_pct": (
-            oi["total_change_24h_pct"]
-        ),
+        "open_interest_change_24h_pct": oi["total_change_24h_pct"],
 
-        "open_interest_instrument_count": (
-            oi["instrument_count"]
-        ),
+        "open_interest_instrument_count": oi["instrument_count"],
 
-        "open_interest_exchange_count": (
-            oi["exchange_count"]
-        ),
+        "open_interest_exchange_count": oi["exchange_count"],
 
         "last_funding_rate": funding["oi_weighted_8h"],
 
@@ -1253,13 +1124,9 @@ def get_derivatives(symbol):
 
         "funding_apr_pct": funding["apr_pct"],
 
-        "funding_provider_apr_pct": (
-            funding["provider_apr_pct"]
-        ),
+        "funding_provider_apr_pct": funding["provider_apr_pct"],
 
-        "funding_apr_consistency": (
-            funding["apr_consistency"]
-        ),
+        "funding_apr_consistency": funding["apr_consistency"],
 
         "funding_apr_difference_percentage_points": (
             funding["apr_difference_percentage_points"]
@@ -1267,37 +1134,21 @@ def get_derivatives(symbol):
 
         "funding_exchange_count": funding["exchange_count"],
 
-        "global_long_short_ratio": (
-            long_short["account"]["ratio"]
-        ),
+        "global_long_short_ratio": long_short["account"].get("ratio", unavailable("Unavailable")),
 
-        "global_long_percent": (
-            long_short["account"]["long_pct"]
-        ),
+        "global_long_percent": long_short["account"].get("long_pct", unavailable("Unavailable")),
 
-        "global_short_percent": (
-            long_short["account"]["short_pct"]
-        ),
+        "global_short_percent": long_short["account"].get("short_pct", unavailable("Unavailable")),
 
-        "top_account_long_short_ratio": (
-            long_short["top_account"]["ratio"]
-        ),
+        "top_account_long_short_ratio": long_short["top_account"].get("ratio", unavailable("Unavailable")),
 
-        "top_position_long_short_ratio": (
-            long_short["position"]["ratio"]
-        ),
+        "top_position_long_short_ratio": long_short["position"].get("ratio", unavailable("Unavailable")),
 
-        "position_long_short_ratio": (
-            long_short["position"]["ratio"]
-        ),
+        "position_long_short_ratio": long_short["position"].get("ratio", unavailable("Unavailable")),
 
-        "all_position_long_short_ratio": (
-            long_short["all_position"]["ratio"]
-        ),
+        "all_position_long_short_ratio": long_short["all_position"].get("ratio", unavailable("Unavailable")),
 
-        "taker_long_short_ratio": (
-            long_short["taker"]["ratio"]
-        ),
+        "taker_long_short_ratio": long_short["taker"].get("ratio", unavailable("Unavailable")),
 
         "long_short_detail": {
 
@@ -1311,15 +1162,9 @@ def get_derivatives(symbol):
 
             "taker": long_short["taker"],
 
-            "definitions": long_short.get(
-                "definitions",
-                {}
-            ),
+            "definitions": long_short.get("definitions", {}),
 
-            "method": long_short.get(
-                "method",
-                {}
-            )
+            "method": long_short.get("method", {})
         },
 
         "mark_price": unavailable(
@@ -1431,7 +1276,7 @@ def get_mining_data():
 
 
 # ============================================================
-# BITCOIN HALVING COUNTDOWN
+# BITCOIN HALVING
 # ============================================================
 
 def get_halving():
@@ -1517,7 +1362,7 @@ def get_halving():
 
 
 # ============================================================
-# COIN METRICS COMMUNITY API - MVRV
+# COIN METRICS - MVRV AND NUPL
 # ============================================================
 
 def get_mvrv():
@@ -1527,22 +1372,32 @@ def get_mvrv():
         "?assets=btc"
         "&metrics=CapMVRVCur"
         "&frequency=1d"
-        "&page_size=5"
+        "&page_size=10"
     )
 
     data, fetched_at, error = safe_fetch(url)
 
     if not isinstance(data, dict):
 
+        reason = error or "Coin Metrics response unavailable"
+
         return {
 
-            "mvrv_ratio": unavailable(error),
+            "mvrv_ratio": unavailable(reason),
 
             "mvrv_z_score": unavailable(
-                "MVRV Z-Score unavailable"
+                "MVRV Z-Score unavailable from configured source"
             ),
 
-            "status": "UNAVAILABLE"
+            "nupl": unavailable(
+                "Cannot calculate NUPL without valid MVRV Ratio"
+            ),
+
+            "status": "UNAVAILABLE",
+
+            "observation_date": None,
+
+            "fetched_at": fetched_at
         }
 
     rows = safe_list(data.get("data"))
@@ -1571,9 +1426,15 @@ def get_mvrv():
         ):
             continue
 
-        valid_rows.append(
-            (observed_at, ratio, observation_date)
-        )
+        # Ignore future-dated observations.
+        if observed_at > datetime.now(timezone.utc):
+            continue
+
+        valid_rows.append({
+            "timestamp": observed_at,
+            "observation_date": observation_date,
+            "ratio": ratio
+        })
 
     if not valid_rows:
 
@@ -1584,17 +1445,28 @@ def get_mvrv():
             ),
 
             "mvrv_z_score": unavailable(
-                "MVRV Z-Score not supplied by CapMVRVCur"
+                "CapMVRVCur is MVRV Ratio, not MVRV Z-Score"
             ),
 
-            "status": "UNAVAILABLE"
+            "nupl": unavailable(
+                "No valid MVRV Ratio observation for NUPL calculation"
+            ),
+
+            "status": "UNAVAILABLE",
+
+            "observation_date": None,
+
+            "fetched_at": fetched_at
         }
 
     valid_rows.sort(
-        key=lambda item: item[0]
+        key=lambda item: item["timestamp"]
     )
 
-    observed_at, ratio, observation_date = valid_rows[-1]
+    latest = valid_rows[-1]
+
+    ratio = latest["ratio"]
+    observation_date = latest["observation_date"]
 
     status = freshness_status(
         observation_date,
@@ -1604,13 +1476,59 @@ def get_mvrv():
     mvrv_metric = metric(
         ratio,
         "ratio",
-        "Coin Metrics Community API",
+        "Coin Metrics Community API - CapMVRVCur",
         observation_date,
         MVRV_MAX_AGE_SECONDS,
         fetched_at
     )
 
     mvrv_metric["observation_date"] = observation_date
+
+    # NUPL = (Market Cap - Realized Cap) / Market Cap
+    # If MVRV = Market Cap / Realized Cap:
+    # NUPL = 1 - (1 / MVRV)
+    #
+    # This derivation is valid only when the provider's
+    # CapMVRVCur represents the standard market-cap / realized-cap ratio.
+
+    if status == "OK" and ratio > 0:
+
+        nupl_value = 1.0 - (1.0 / ratio)
+
+        nupl_metric = metric(
+            nupl_value,
+            "ratio",
+            "Derived from Coin Metrics CapMVRVCur",
+            observation_date,
+            MVRV_MAX_AGE_SECONDS,
+            fetched_at
+        )
+
+        nupl_metric["observation_date"] = observation_date
+
+        nupl_metric["calculation"] = (
+            "NUPL = 1 - (1 / MVRV)"
+        )
+
+        nupl_metric["input_mvrv_ratio"] = ratio
+
+        nupl_metric["input_observation_date"] = observation_date
+
+        nupl_metric["interpretation_note"] = (
+            "Derived NUPL. Not an independently supplied provider metric."
+        )
+
+    else:
+
+        nupl_metric = unavailable(
+            "MVRV Ratio is stale or timestamp is invalid; NUPL not calculated"
+        )
+
+        nupl_metric["source"] = (
+            "Derived from Coin Metrics CapMVRVCur"
+        )
+
+        nupl_metric["observation_date"] = observation_date
 
     return {
 
@@ -1620,11 +1538,20 @@ def get_mvrv():
             "CapMVRVCur is MVRV Ratio, not MVRV Z-Score"
         ),
 
+        "nupl": nupl_metric,
+
         "status": status,
 
         "observation_date": observation_date,
 
-        "fetched_at": fetched_at
+        "fetched_at": fetched_at,
+
+        "source": "Coin Metrics Community API",
+
+        "calculation_note": (
+            "NUPL is derived only from the same fresh CapMVRVCur "
+            "observation. MVRV Z-Score is not inferred."
+        )
     }
 
 
@@ -1775,17 +1702,9 @@ def get_spot_activity():
             excluded_leveraged += 1
             continue
 
-        quote_volume = finite(
-            item.get("quoteVolume")
-        )
-
-        change = finite(
-            item.get("priceChangePercent")
-        )
-
-        trades = finite(
-            item.get("count")
-        )
+        quote_volume = finite(item.get("quoteVolume"))
+        change = finite(item.get("priceChangePercent"))
+        trades = finite(item.get("count"))
 
         if (
             quote_volume is None
@@ -1811,10 +1730,8 @@ def get_spot_activity():
 
         if change > 0:
             advancing += 1
-
         elif change < 0:
             declining += 1
-
         else:
             unchanged += 1
 
@@ -1931,6 +1848,72 @@ def get_spot_activity():
 
 
 # ============================================================
+# PAYLOAD VALIDATION
+# ============================================================
+
+def validate_payload(payload):
+
+    if not isinstance(payload, dict):
+        raise ValueError("Payload must be a dictionary")
+
+    if payload.get("engine_version") != VERSION:
+        raise ValueError("Invalid engine version")
+
+    required = (
+        "on_chain",
+        "spot_market_activity",
+        "spot_order_book",
+        "spot_taker_activity",
+        "derivatives",
+        "halving"
+    )
+
+    for key in required:
+
+        if key not in payload:
+            raise ValueError(f"Missing payload field: {key}")
+
+    onchain = payload["on_chain"]
+
+    if not isinstance(onchain, dict):
+        raise ValueError("Invalid on_chain object")
+
+    for key in (
+        "mvrv_ratio",
+        "mvrv_z_score",
+        "nupl"
+    ):
+
+        if key not in onchain:
+            raise ValueError(f"Missing on_chain metric: {key}")
+
+    # NUPL must not be marked OK when its MVRV input is not OK.
+    mvrv_status = onchain["mvrv_ratio"].get("status")
+    nupl_status = onchain["nupl"].get("status")
+
+    if mvrv_status != "OK" and nupl_status == "OK":
+        raise ValueError(
+            "NUPL cannot be OK when MVRV input is not OK"
+        )
+
+    # MVRV Z-Score must remain unavailable until a verified
+    # Z-Score source has been integrated.
+    zscore = onchain["mvrv_z_score"]
+
+    if zscore.get("status") == "OK":
+        raise ValueError(
+            "Unverified MVRV Z-Score must not be published"
+        )
+
+    json.dumps(
+        payload,
+        allow_nan=False
+    )
+
+    return True
+
+
+# ============================================================
 # ATOMIC JSON WRITE
 # ============================================================
 
@@ -2014,7 +1997,7 @@ def build_payload():
 
     halving = get_halving()
 
-    print("Fetching MVRV...")
+    print("Fetching MVRV and derived NUPL...")
 
     mvrv = get_mvrv()
 
@@ -2033,11 +2016,11 @@ def build_payload():
 
     return {
 
-        "schema_version": 3,
+        "schema_version": 4,
 
         "engine": "Free Advanced Crypto Intelligence",
 
-        "engine_version": "3.0.0",
+        "engine_version": VERSION,
 
         "generated_at": generated_at,
 
@@ -2048,6 +2031,7 @@ def build_payload():
             "Unavailable data remains null. "
             "Stale observations are explicitly marked. "
             "No synthetic values. "
+            "NUPL is derived only from valid fresh MVRV. "
             "Futures data is context only, never a Spot signal."
         ),
 
@@ -2072,6 +2056,8 @@ def build_payload():
 
             "mvrv_z_score": mvrv["mvrv_z_score"],
 
+            "nupl": mvrv["nupl"],
+
             "mvrv_status": mvrv["status"],
 
             "mvrv_observation_date": mvrv.get(
@@ -2080,10 +2066,6 @@ def build_payload():
 
             "sth_sopr": unavailable(
                 "No verified free STH SOPR source configured"
-            ),
-
-            "nupl": unavailable(
-                "No verified free NUPL source configured"
             ),
 
             "exchange_netflow": unavailable(
@@ -2104,9 +2086,7 @@ def build_payload():
 
             "estimated_hashrate": mining["estimated_hashrate"],
 
-            "mining_fetched_at": mining.get(
-                "fetched_at"
-            )
+            "mining_fetched_at": mining.get("fetched_at")
         },
 
         "halving": halving,
@@ -2144,9 +2124,13 @@ def build_payload():
 
             "MVRV Ratio is not MVRV Z-Score.",
 
+            "NUPL is derived from the same fresh MVRV observation.",
+
+            "NUPL is not independently supplied by the configured provider.",
+
             "Spot breadth represents Binance eligible USDT Spot pairs only.",
 
-            "ETF flows, verified liquidation heatmap, SOPR, NUPL, exchange netflow and whale entity data are not integrated.",
+            "ETF flows, verified liquidation heatmap, SOPR, exchange netflow and whale entity data are not integrated.",
 
             "Dashboard refresh interval does not guarantee provider update frequency."
         ]
@@ -2165,10 +2149,12 @@ def main():
     )
 
     print(
-        "Starting Free Advanced Crypto Intelligence Engine v3.0.0"
+        f"Starting Free Advanced Crypto Intelligence Engine v{VERSION}"
     )
 
     result = build_payload()
+
+    validate_payload(result)
 
     write_json_atomic(
         OUTPUT_FILE,
@@ -2181,7 +2167,7 @@ def main():
 
     print("Output:", OUTPUT_FILE)
 
-    print("Version: 3.0.0")
+    print("Version:", VERSION)
 
     print("Generated:", result["generated_at"])
 
@@ -2193,6 +2179,16 @@ def main():
     print(
         "MVRV:",
         result["on_chain"]["mvrv_ratio"].get("status")
+    )
+
+    print(
+        "NUPL:",
+        result["on_chain"]["nupl"].get("status")
+    )
+
+    print(
+        "MVRV Z-Score:",
+        result["on_chain"]["mvrv_z_score"].get("status")
     )
 
     for symbol, item in result["spot_order_book"].items():
