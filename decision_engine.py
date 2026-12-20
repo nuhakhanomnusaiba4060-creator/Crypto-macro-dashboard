@@ -265,10 +265,9 @@ def analyze_macro(macro):
                 or item.get("observed_at")
             )
 
-            age = age_hours(timestamp)
-             if age is None or age > MAX_MACRO_METRIC_H:
-                continue
-
+        age = age_hours(timestamp)
+        if age is None or age > MAX_MACRO_METRIC_H:
+            continue
             return value
 
         return None
