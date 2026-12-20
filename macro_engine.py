@@ -975,7 +975,68 @@ def fetch_stooq_nasdaq():
 
     return observations
 
+def fetch_usd_broad_index():
+    """Fetch US Dollar Broad Index from alternative CSV mirror."""
+    url = "https://eco3min.fr/dataset/us-dollar-index.csv"
 
+    response = requests.get(url, timeout=30)
+    response.raise_for_status()
+
+    df = pd.read_csv(io.StringIO(response.text))
+
+    date_col = next(
+        (c for c in ("date", "DATE", "observation_date") if c in df.columns),
+        None
+    )
+    value_col = next(
+        (c for c in ("DTWEXBGS", "value", "Value") if c in df.columns),
+        None
+    )
+
+    if date_col is None or value_col is None:
+        raise ValueError("USD index CSV columns not found")
+
+    df["date"] = pd.to_datetime(df[date_col], errors="coerce")
+    df["value"] = pd.to_numeric(df[value_col], errors="coerce")
+    df = df.dropna(subset=["date", "value"]).sort_values("date")
+
+    if df.empty:
+        raise ValueError("USD index CSV contains no valid observations")
+
+    return df[["date", "value"]]
+
+
+def fetch_yahoo_sp500():
+    """Fetch historical S&P 500 data from Yahoo Finance."""
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        "^GSPC?range=max&interval=1d"
+    )
+
+    response = requests.get(
+        url,
+        timeout=30,
+        headers={"User-Agent": "Mozilla/5.0"}
+    )
+    response.raise_for_status()
+
+    data = response.json()["chart"]["result"][0]
+    timestamps = data.get("timestamp", [])
+    closes = data["indicators"]["quote"][0].get("close", [])
+
+    df = pd.DataFrame({
+        "date": pd.to_datetime(timestamps, unit="s", errors="coerce"),
+        "value": closes
+    })
+
+    df["value"] = pd.to_numeric(df["value"], errors="coerce")
+    df = df.dropna(subset=["date", "value"]).sort_values("date")
+
+    if df.empty:
+        raise ValueError("Yahoo Finance returned no S&P 500 data")
+
+    return df[["date", "value"]]
+    
 def fetch_ecb_usd_jpy():
     """
     Derive JPY per USD using official ECB reference rates.
@@ -1556,11 +1617,16 @@ def fetch_alternative_series(key):
             "NYFED_ON_RRP_API"
         ),
 
-        "sp500": (
-            fetch_stooq_sp500,
-            "STOOQ_CSV"
+        "usd_broad_index": (
+    fetch_usd_broad_index,
+    "ALTERNATIVE_USD_BROAD_INDEX_CSV"
         ),
 
+    "sp500": (
+    fetch_yahoo_sp500,
+    "YAHOO_FINANCE_SP500"
+        ),
+        
         "nasdaq": (
             fetch_yahoo_nasdaq,
             "YAHOO_FINANCE_NASDAQ"
@@ -3801,7 +3867,13 @@ def determine_source_mode(metrics):
 
     if "STOOQ_CSV" in sources:
         labels.append("Stooq")
+        
+    if "ALTERNATIVE_USD_BROAD_INDEX_CSV" in sources:
+    labels.append("Alternative USD Broad Index")
 
+    if "YAHOO_FINANCE_SP500" in sources:
+    labels.append("Yahoo Finance S&P 500")
+    
     if "STOOQ_NASDAQ_COMPOSITE_CSV" in sources:
         labels.append("Stooq Nasdaq Composite")
 
