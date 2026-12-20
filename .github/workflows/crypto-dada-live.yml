@@ -29,9 +29,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Prepare Data Directory
-        run: mkdir -p data
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
+      - name: Run Macro Engine
+        run: python macro_engine.py
+          
       - name: Run Global Market and BTC ETH Engine
         run: python data_engine.py
 
