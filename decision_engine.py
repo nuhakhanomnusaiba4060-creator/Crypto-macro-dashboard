@@ -20,7 +20,7 @@ OUT = DATA / "decision_data.json"
 VERSION = "2.3.0"
 
 MAX_MARKET_H = 36
-MAX_MACRO_H = 72
+MAX_MACRO_H = 168
 MAX_TECH_H = 60
 FUTURE_TOLERANCE_MIN = 5
 
@@ -266,7 +266,7 @@ def analyze_macro(macro):
             )
 
             age = age_hours(timestamp)
-            if age is None or age > MAX_MACRO_H:
+             if age is None or age > MAX_MACRO_METRIC_H:
                 continue
 
             return value
