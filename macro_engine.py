@@ -4,19 +4,21 @@
 
 """
 CRYPTO MACRO DASHBOARD - MACRO ENGINE
-Version: 2.0.0
+Version: 2.1.0
 
 Output:
 data/macro_data.json
 
-Source:
-Federal Reserve Economic Data (FRED)
+Sources:
+- Federal Reserve Economic Data (FRED)
+- XAUS indicative Gold spot API
 
 Important:
 - DTWEXBGS is NOT ICE DXY.
-- Gold remains unavailable without a verified source.
-- Macro decisions are not standalone crypto trading signals.
 - FRED data is delayed, not real-time.
+- Gold is an indicative spot reference, not settlement-grade pricing.
+- Missing or stale data is never replaced with invented values.
+- Macro decisions are not standalone crypto trading signals.
 """
 
 import csv
@@ -41,7 +43,7 @@ from urllib.request import Request, urlopen
 # CONFIGURATION
 # ============================================================
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -50,18 +52,22 @@ OUTPUT_FILE = DATA_DIR / "macro_data.json"
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 FRED_API_URL = "https://api.stlouisfed.org/fred/series/observations"
 
+GOLD_API_URL = "https://xaus.com/api/v1/spot?compact=1"
+
 FRED_API_KEY = os.getenv("FRED_API_KEY", "").strip()
 
 TIMEOUT = 25
-RETRIES = 2
-MAX_WORKERS = 8
+RETRIES = 3
+MAX_WORKERS = 4
 
-USER_AGENT = "CryptoMacroDashboard/2.0.0"
+USER_AGENT = "CryptoMacroDashboard/2.1.0"
 
 LIQUIDITY_LOOKBACK_DAYS = 60
 
 MAX_TGA_ALIGNMENT_DAYS = 7
 MAX_RRP_ALIGNMENT_DAYS = 3
+
+GOLD_MAX_AGE_HOURS = 72
 
 CRITICAL_SERIES = (
     "cpi",
@@ -268,18 +274,6 @@ SERIES = {
 }
 
 
-DISABLED_SERIES = {
-    "gold": {
-        "name": "Gold Price",
-        "unit": "USD/oz",
-        "source": "Unavailable",
-        "reason": (
-            "No verified replacement Gold price source configured."
-        )
-    }
-}
-
-
 # ============================================================
 # TIME AND NUMBER HELPERS
 # ============================================================
@@ -289,7 +283,6 @@ def utc_now():
 
 
 def iso_now():
-
     return (
         utc_now()
         .replace(microsecond=0)
@@ -304,28 +297,24 @@ def parse_date(value):
         return None
 
     try:
-
         return datetime.strptime(
             value,
             "%Y-%m-%d"
         ).replace(tzinfo=timezone.utc)
 
     except (ValueError, TypeError):
-
         return None
 
 
 def safe_number(value):
 
     try:
-
         number = float(value)
 
         if math.isfinite(number):
             return number
 
     except (ValueError, TypeError, OverflowError):
-
         pass
 
     return None
@@ -364,7 +353,6 @@ def observation_age_days(date_text):
         utc_now() - observed
     ).total_seconds() / 86400
 
-    # Future observation is invalid.
     if age < -0.01:
         return None
 
@@ -432,9 +420,14 @@ def historical_change(observations, days):
 
     current = observations[-1]
 
+    current_date = parse_date(current["date"])
+
+    if current_date is None:
+        return None
+
     previous = find_observation_at_or_before(
         observations,
-        parse_date(current["date"]) - timedelta(days=days)
+        current_date - timedelta(days=days)
     )
 
     if previous is None:
@@ -479,7 +472,7 @@ def historical_absolute_change(observations, days):
 # HTTP CLIENT
 # ============================================================
 
-def http_get(url):
+def http_get(url, accept="application/json, text/csv"):
 
     last_error = None
 
@@ -491,7 +484,8 @@ def http_get(url):
                 url,
                 headers={
                     "User-Agent": USER_AGENT,
-                    "Accept": "text/csv, application/json"
+                    "Accept": accept,
+                    "Cache-Control": "no-cache"
                 }
             )
 
@@ -500,10 +494,21 @@ def http_get(url):
                 timeout=TIMEOUT
             ) as response:
 
-                return response.read().decode("utf-8-sig")
+                body = response.read()
+
+                return body.decode("utf-8-sig")
+
+        except HTTPError as error:
+
+            last_error = (
+                f"HTTP {error.code}: {error.reason}"
+            )
+
+            # 403 and 404 are normally not temporary.
+            if error.code in (403, 404):
+                break
 
         except (
-            HTTPError,
             URLError,
             TimeoutError,
             OSError
@@ -511,8 +516,22 @@ def http_get(url):
 
             last_error = str(error)
 
-            if attempt < RETRIES:
-                time.sleep(1.5 * (attempt + 1))
+        if attempt < RETRIES:
+
+            delay = min(
+                2 ** attempt,
+                8
+            )
+
+            LOGGER.warning(
+                "Request failed; retry %s/%s in %ss: %s",
+                attempt + 1,
+                RETRIES,
+                delay,
+                last_error
+            )
+
+            time.sleep(delay)
 
     raise RuntimeError(
         last_error or "HTTP request failed"
@@ -523,6 +542,48 @@ def http_get(url):
 # FRED FETCH
 # ============================================================
 
+def normalize_observations(raw_observations):
+
+    observations = []
+
+    for item in raw_observations:
+
+        if not isinstance(item, dict):
+            continue
+
+        date_text = (
+            item.get("date")
+            or item.get("observation_date")
+            or item.get("DATE")
+        )
+
+        value = safe_number(
+            item.get("value")
+        )
+
+        if value is None:
+            value = safe_number(
+                item.get("VALUE")
+            )
+
+        if parse_date(date_text) is None:
+            continue
+
+        if value is None:
+            continue
+
+        observations.append({
+            "date": date_text,
+            "value": value
+        })
+
+    observations.sort(
+        key=lambda item: item["date"]
+    )
+
+    return observations
+
+
 def fetch_fred_csv(series_id):
 
     params = urlencode({
@@ -531,7 +592,10 @@ def fetch_fred_csv(series_id):
 
     url = f"{FRED_CSV_URL}?{params}"
 
-    raw = http_get(url)
+    raw = http_get(
+        url,
+        accept="text/csv"
+    )
 
     reader = csv.DictReader(
         io.StringIO(raw)
@@ -571,7 +635,6 @@ def fetch_fred_csv(series_id):
     )
 
     if not observations:
-
         raise RuntimeError(
             f"No valid CSV observations: {series_id}"
         )
@@ -581,14 +644,13 @@ def fetch_fred_csv(series_id):
 
 def fetch_fred_api(series_id):
 
+    if not FRED_API_KEY:
+        raise RuntimeError("FRED_API_KEY is not configured")
+
     params = urlencode({
-
         "series_id": series_id,
-
         "api_key": FRED_API_KEY,
-
         "file_type": "json",
-
         "sort_order": "asc"
     })
 
@@ -606,36 +668,11 @@ def fetch_fred_api(series_id):
     if not isinstance(raw_observations, list):
         raise RuntimeError("FRED observations missing")
 
-    observations = []
-
-    for item in raw_observations:
-
-        if not isinstance(item, dict):
-            continue
-
-        date_text = item.get("date")
-
-        if parse_date(date_text) is None:
-            continue
-
-        value = safe_number(
-            item.get("value")
-        )
-
-        if value is None:
-            continue
-
-        observations.append({
-            "date": date_text,
-            "value": value
-        })
-
-    observations.sort(
-        key=lambda item: item["date"]
+    observations = normalize_observations(
+        raw_observations
     )
 
     if not observations:
-
         raise RuntimeError(
             f"No valid API observations: {series_id}"
         )
@@ -657,7 +694,7 @@ def fetch_series(series_id):
         except Exception as error:
 
             LOGGER.warning(
-                "%s API failed; CSV fallback: %s",
+                "%s API failed; trying CSV fallback: %s",
                 series_id,
                 error
             )
@@ -666,6 +703,174 @@ def fetch_series(series_id):
         fetch_fred_csv(series_id),
         "FRED_CSV_EXPORT"
     )
+
+
+# ============================================================
+# GOLD DATA
+# ============================================================
+
+def fetch_gold():
+
+    fetched_at = iso_now()
+
+    try:
+
+        payload = json.loads(
+            http_get(GOLD_API_URL)
+        )
+
+        if not isinstance(payload, dict):
+            raise RuntimeError("Invalid Gold API response")
+
+        price = safe_number(
+            payload.get("spot_usd_oz")
+        )
+
+        if price is None or price <= 0:
+            raise RuntimeError("Gold spot price unavailable")
+
+        state = payload.get("data_state") or {}
+
+        if not isinstance(state, dict):
+            state = {}
+
+        source_timestamp = (
+            payload.get("price_as_of")
+            or payload.get("updated_at")
+            or state.get("as_of")
+        )
+
+        age_seconds = safe_number(
+            state.get("age_seconds")
+        )
+
+        stale_flag = bool(
+            payload.get("stale")
+            or state.get("stale")
+        )
+
+        if age_seconds is None and source_timestamp:
+
+            try:
+
+                parsed = datetime.fromisoformat(
+                    source_timestamp.replace("Z", "+00:00")
+                )
+
+                age_seconds = (
+                    utc_now() - parsed
+                ).total_seconds()
+
+            except (ValueError, TypeError):
+                age_seconds = None
+
+        if age_seconds is None:
+
+            status = "UNAVAILABLE"
+
+            error = (
+                "Gold source timestamp or age is unavailable."
+            )
+
+        elif age_seconds < 0:
+
+            status = "UNAVAILABLE"
+
+            error = "Gold source timestamp is in the future."
+
+        elif (
+            stale_flag
+            or age_seconds > GOLD_MAX_AGE_HOURS * 3600
+        ):
+
+            status = "STALE"
+
+            error = (
+                "Gold indicative price is stale; "
+                "not treated as live data."
+            )
+
+        else:
+
+            status = "OK"
+
+            error = None
+
+        return {
+
+            "key": "gold",
+
+            "name": "Gold Price",
+
+            "value": round_value(price, 2),
+
+            "unit": "USD/oz",
+
+            "observation_date": source_timestamp,
+
+            "previous_value": None,
+
+            "previous_date": None,
+
+            "change": None,
+
+            "change_percent": None,
+
+            "source": "XAUS_INDICATIVE_SPOT",
+
+            "fetched_at": fetched_at,
+
+            "age_hours": (
+                round(age_seconds / 3600, 2)
+                if age_seconds is not None
+                else None
+            ),
+
+            "status": status,
+
+            "error": error,
+
+            "source_note": (
+                "Indicative spot reference; "
+                "not settlement-grade pricing."
+            )
+        }
+
+    except Exception as error:
+
+        LOGGER.warning(
+            "Gold fetch failed: %s",
+            error
+        )
+
+        return {
+
+            "key": "gold",
+
+            "name": "Gold Price",
+
+            "value": None,
+
+            "unit": "USD/oz",
+
+            "observation_date": None,
+
+            "previous_value": None,
+
+            "previous_date": None,
+
+            "change": None,
+
+            "change_percent": None,
+
+            "source": "XAUS_INDICATIVE_SPOT",
+
+            "fetched_at": fetched_at,
+
+            "status": "UNAVAILABLE",
+
+            "error": str(error)[:500]
+        }
 
 
 # ============================================================
@@ -812,7 +1017,7 @@ def build_metric(key, config, observations, source):
 
 
 # ============================================================
-# MONTHLY INFLATION CALCULATIONS
+# MONTHLY CALCULATIONS
 # ============================================================
 
 def monthly_observation_map(observations):
@@ -890,28 +1095,15 @@ def calculate_inflation_metrics(observations):
         observations
     )
 
-    mom = monthly_percent_change(
-        values,
-        1
+    mom = monthly_percent_change(values, 1)
+    three_month = monthly_percent_change(values, 3)
+    yoy = monthly_percent_change(values, 12)
+
+    status = (
+        "OK"
+        if mom is not None and yoy is not None
+        else "INSUFFICIENT_HISTORY"
     )
-
-    three_month = monthly_percent_change(
-        values,
-        3
-    )
-
-    yoy = monthly_percent_change(
-        values,
-        12
-    )
-
-    if mom is None or yoy is None:
-
-        status = "INSUFFICIENT_HISTORY"
-
-    else:
-
-        status = "OK"
 
     return {
 
@@ -926,8 +1118,8 @@ def calculate_inflation_metrics(observations):
         "calculation_method": "CALENDAR_MONTH_COMPARISON",
 
         "seasonal_adjustment_note": (
-            "FRED series CPIAUCSL, CPILFESL, PCEPI and PCEPILFE "
-            "are seasonally adjusted index series."
+            "FRED CPI, Core CPI, PCE and Core PCE "
+            "series are seasonally adjusted."
         )
     }
 
@@ -935,13 +1127,9 @@ def calculate_inflation_metrics(observations):
 def build_inflation_report(metrics, observations_by_key):
 
     labels = {
-
         "cpi": "CPI",
-
         "core_cpi": "Core CPI",
-
         "pce": "PCE",
-
         "core_pce": "Core PCE"
     }
 
@@ -949,10 +1137,7 @@ def build_inflation_report(metrics, observations_by_key):
 
     for key, label in labels.items():
 
-        source_metric = metrics.get(
-            key,
-            {}
-        )
+        source_metric = metrics.get(key, {})
 
         if source_metric.get("status") != "OK":
 
@@ -979,18 +1164,12 @@ def build_inflation_report(metrics, observations_by_key):
         )
 
         result[key] = {
-
             "name": label,
-
             **calculated
         }
 
     return result
 
-
-# ============================================================
-# PAYROLL VALIDATION
-# ============================================================
 
 def calculate_payroll_change(observations):
 
@@ -1028,15 +1207,10 @@ def calculate_payroll_change(observations):
 def make_report(data, analysis, decision, action, risk):
 
     return {
-
         "DATA": data,
-
         "ANALYSIS": analysis,
-
         "DECISION": decision,
-
         "ACTION": action,
-
         "RISK": risk
     }
 
@@ -1059,21 +1233,16 @@ def metric_value(metrics, key):
 def report_unavailable(label):
 
     return make_report(
-
         None,
-
         f"{label} data unavailable or stale.",
-
         "WAIT — INSUFFICIENT DATA",
-
         f"{label} data যাচাই না হওয়া পর্যন্ত সিদ্ধান্ত স্থগিত রাখুন।",
-
         "অসম্পূর্ণ বা পুরোনো ডেটা থেকে নির্ভরযোগ্য সিদ্ধান্ত নেওয়া যাবে না।"
     )
 
 
 # ============================================================
-# NET LIQUIDITY ENGINE
+# NET LIQUIDITY
 # ============================================================
 
 def clean_liquidity_observations(items):
@@ -1098,9 +1267,7 @@ def clean_liquidity_observations(items):
             continue
 
         cleaned.append({
-
             "date": date_text,
-
             "value": value
         })
 
@@ -1114,18 +1281,13 @@ def clean_liquidity_observations(items):
 def build_liquidity_analysis(metrics, observations_by_key):
 
     required = (
-
         "fed_balance_sheet",
-
         "treasury_general_account",
-
         "reverse_repo"
     )
 
     missing = [
-
         key for key in required
-
         if metrics.get(key, {}).get("status") != "OK"
     ]
 
@@ -1151,24 +1313,15 @@ def build_liquidity_analysis(metrics, observations_by_key):
         }
 
     walcl = clean_liquidity_observations(
-        observations_by_key.get(
-            "fed_balance_sheet",
-            []
-        )
+        observations_by_key.get("fed_balance_sheet", [])
     )
 
     tga = clean_liquidity_observations(
-        observations_by_key.get(
-            "treasury_general_account",
-            []
-        )
+        observations_by_key.get("treasury_general_account", [])
     )
 
     rrp = clean_liquidity_observations(
-        observations_by_key.get(
-            "reverse_repo",
-            []
-        )
+        observations_by_key.get("reverse_repo", [])
     )
 
     if not walcl or not tga or not rrp:
@@ -1216,13 +1369,8 @@ def build_liquidity_analysis(metrics, observations_by_key):
         if tga_item is None or rrp_item is None:
             continue
 
-        tga_date = parse_date(
-            tga_item["date"]
-        )
-
-        rrp_date = parse_date(
-            rrp_item["date"]
-        )
+        tga_date = parse_date(tga_item["date"])
+        rrp_date = parse_date(rrp_item["date"])
 
         if tga_date is None or rrp_date is None:
             continue
@@ -1247,14 +1395,8 @@ def build_liquidity_analysis(metrics, observations_by_key):
         ):
             continue
 
-        walcl_billions = (
-            walcl_item["value"] / 1000
-        )
-
-        tga_billions = (
-            tga_item["value"] / 1000
-        )
-
+        walcl_billions = walcl_item["value"] / 1000
+        tga_billions = tga_item["value"] / 1000
         rrp_billions = rrp_item["value"]
 
         net_liquidity = (
@@ -1305,10 +1447,7 @@ def build_liquidity_analysis(metrics, observations_by_key):
 
             "formula": "WALCL - TGA - RRP",
 
-            "error": (
-                "No sufficiently aligned observations. "
-                "Component observation dates are too far apart."
-            )
+            "error": "No sufficiently aligned observations."
         }
 
     latest = combined[-1]
@@ -1323,9 +1462,7 @@ def build_liquidity_analysis(metrics, observations_by_key):
     )
 
     combined = [
-
         item for item in combined
-
         if parse_date(item["date"]) >= cutoff
     ]
 
@@ -1339,9 +1476,7 @@ def build_liquidity_analysis(metrics, observations_by_key):
         )
 
         candidates = [
-
             item for item in combined
-
             if parse_date(item["date"]) <= target
         ]
 
@@ -1354,43 +1489,24 @@ def build_liquidity_analysis(metrics, observations_by_key):
     old_30d = previous_value(30)
 
     change_7d = (
-
-        round_value(
-            latest["value"] - old_7d,
-            3
-        )
-
+        round_value(latest["value"] - old_7d, 3)
         if old_7d is not None
-
         else None
     )
 
     change_30d = (
-
-        round_value(
-            latest["value"] - old_30d,
-            3
-        )
-
+        round_value(latest["value"] - old_30d, 3)
         if old_30d is not None
-
         else None
     )
 
     if change_30d is None:
-
         trend = "INSUFFICIENT_HISTORY"
-
     elif change_30d > 0:
-
         trend = "EXPANDING"
-
     elif change_30d < 0:
-
         trend = "CONTRACTING"
-
     else:
-
         trend = "FLAT"
 
     return {
@@ -1403,35 +1519,19 @@ def build_liquidity_analysis(metrics, observations_by_key):
 
         "observation_date": latest["date"],
 
-        "current": round_value(
-            latest["value"],
-            3
-        ),
+        "current": round_value(latest["value"], 3),
 
         "components": {
 
-            "fed_assets": round_value(
-                latest["walcl"],
-                3
-            ),
+            "fed_assets": round_value(latest["walcl"], 3),
 
-            "treasury_general_account": round_value(
-                latest["tga"],
-                3
-            ),
+            "treasury_general_account": round_value(latest["tga"], 3),
 
-            "reverse_repo": round_value(
-                latest["rrp"],
-                3
-            ),
+            "reverse_repo": round_value(latest["rrp"], 3),
 
-            "tga_observation_date": latest[
-                "tga_observation_date"
-            ],
+            "tga_observation_date": latest["tga_observation_date"],
 
-            "reverse_repo_observation_date": latest[
-                "rrp_observation_date"
-            ]
+            "reverse_repo_observation_date": latest["rrp_observation_date"]
         },
 
         "change_7d": change_7d,
@@ -1462,15 +1562,10 @@ def build_liquidity_report(metrics, observations_by_key):
     if liquidity.get("status") != "OK":
 
         return make_report(
-
             liquidity,
-
             "US Net Liquidity calculation unavailable.",
-
             "WAIT — INSUFFICIENT DATA",
-
             "Liquidity data সম্পূর্ণ না হওয়া পর্যন্ত Net Liquidity signal ব্যবহার করবেন না।",
-
             "WALCL, TGA ও RRP-এর observation date যথেষ্ট কাছাকাছি নয়।"
         )
 
@@ -1479,53 +1574,36 @@ def build_liquidity_report(metrics, observations_by_key):
     if change_30d is None:
 
         decision = "WAIT — INSUFFICIENT DATA"
-
         analysis = "30D liquidity comparison পাওয়া যায়নি।"
-
         action = "30D historical data সংগ্রহের অপেক্ষা করুন।"
-
         risk = "শুধু current value দিয়ে liquidity trend নির্ধারণ করা যাবে না।"
 
     elif change_30d <= -50:
 
         decision = "REDUCE RISK"
-
         analysis = "US Net Liquidity 30 দিনে $50B বা তার বেশি সংকুচিত হয়েছে।"
-
         action = "Liquidity contraction চলায় ঝুঁকিপূর্ণ Altcoin exposure সীমিত রাখুন।"
-
         risk = "US Net Liquidity একটি proxy; Global Liquidity নয়।"
 
     elif change_30d >= 50:
 
         decision = "HOLD / SELECTIVE"
-
         analysis = "US Net Liquidity 30 দিনে $50B বা তার বেশি বৃদ্ধি পেয়েছে।"
-
         action = "Liquidity support ইতিবাচক; BTC trend ও crypto breadth যাচাই করুন।"
-
         risk = "Liquidity expansion নিশ্চিত Bull Market নয়।"
 
     else:
 
         decision = "WAIT"
-
         analysis = "US Net Liquidity-তে বড় 30D expansion বা contraction নেই।"
-
         action = "পরবর্তী liquidity observation পর্যবেক্ষণ করুন।"
-
         risk = "এই proxy একা Crypto market direction নির্ধারণ করে না।"
 
     return make_report(
-
         liquidity,
-
         analysis,
-
         decision,
-
         action,
-
         risk
     )
 
@@ -1549,15 +1627,10 @@ def build_yield_curve_analysis(metrics, observations_by_key):
     if item.get("status") != "OK":
 
         return {
-
             "status": "UNAVAILABLE",
-
             "spread": None,
-
             "change_30d": None,
-
             "inverted": None,
-
             "trend": "UNKNOWN"
         }
 
@@ -1568,15 +1641,10 @@ def build_yield_curve_analysis(metrics, observations_by_key):
     if spread is None:
 
         return {
-
             "status": "UNAVAILABLE",
-
             "spread": None,
-
             "change_30d": None,
-
             "inverted": None,
-
             "trend": "UNKNOWN"
         }
 
@@ -1586,31 +1654,18 @@ def build_yield_curve_analysis(metrics, observations_by_key):
     )
 
     change_30d = (
-
-        round_value(
-            spread - old_value,
-            4
-        )
-
+        round_value(spread - old_value, 4)
         if old_value is not None
-
         else None
     )
 
     if change_30d is None:
-
         trend = "INSUFFICIENT_HISTORY"
-
     elif change_30d > 0.05:
-
         trend = "STEEPENING"
-
     elif change_30d < -0.05:
-
         trend = "FLATTENING"
-
     else:
-
         trend = "STABLE"
 
     return {
@@ -1621,9 +1676,7 @@ def build_yield_curve_analysis(metrics, observations_by_key):
 
         "unit": "percentage_points",
 
-        "observation_date": item.get(
-            "observation_date"
-        ),
+        "observation_date": item.get("observation_date"),
 
         "change_30d": change_30d,
 
@@ -1641,67 +1694,49 @@ def build_yield_curve_report(metrics, observations_by_key):
     )
 
     if curve["status"] != "OK":
-
-        return report_unavailable(
-            "Yield Curve"
-        )
+        return report_unavailable("Yield Curve")
 
     if curve["trend"] == "INSUFFICIENT_HISTORY":
 
         decision = "WAIT"
-
         analysis = "10Y-2Y spread পাওয়া গেছে, কিন্তু 30D trend incomplete."
-
         action = "Historical spread data সম্পূর্ণ করুন।"
 
     elif curve["inverted"]:
 
         decision = "WAIT"
-
         analysis = "10Y-2Y Treasury yield curve inverted অবস্থায় রয়েছে।"
-
         action = "Labor market, credit conditions ও equity trend মিলিয়ে দেখুন।"
 
     elif curve["trend"] == "STEEPENING":
 
         decision = "HOLD / SELECTIVE"
-
         analysis = "10Y-2Y spread গত 30 দিনে বেড়েছে।"
-
         action = "Steepening growth expectation নাকি long-yield pressure থেকে হচ্ছে যাচাই করুন।"
 
     elif curve["trend"] == "FLATTENING":
 
         decision = "WAIT"
-
         analysis = "10Y-2Y spread গত 30 দিনে কমেছে।"
-
         action = "Growth expectation ও Treasury yield pressure পর্যবেক্ষণ করুন।"
 
     else:
 
         decision = "HOLD / SELECTIVE"
-
         analysis = "10Y-2Y spread positive এবং তুলনামূলক স্থিতিশীল।"
-
         action = "Inflation, employment ও long-term yield-এর সঙ্গে পর্যবেক্ষণ করুন।"
 
     return make_report(
-
         curve,
-
         analysis,
-
         decision,
-
         action,
-
         "Yield curve inversion recession নিশ্চিত করে না।"
     )
 
 
 # ============================================================
-# INFLATION REPORT
+# INFLATION REPORTS
 # ============================================================
 
 def build_inflation_indicator_report(
@@ -1715,68 +1750,48 @@ def build_inflation_indicator_report(
     item = inflation.get(key, {})
 
     if item.get("status") != "OK":
-
         return report_unavailable(label)
 
     yoy = item.get("yoy_percent")
-
     mom = item.get("mom_percent")
-
     three_month = item.get("three_month_percent")
 
     if yoy is None or mom is None:
-
         return report_unavailable(label)
 
     if yoy >= high_level and mom >= 0.30:
 
         decision = "REDUCE RISK"
-
         analysis = f"{label} YoY এবং MoM উভয়ই উচ্চ inflation pressure নির্দেশ করছে।"
-
         action = "Fed policy, Treasury yield ও BTC trend-এর সঙ্গে inflation pressure যাচাই করুন।"
 
     elif yoy >= high_level:
 
         decision = "WAIT"
-
         analysis = f"{label} YoY elevated, কিন্তু সর্বশেষ MoM reading তুলনামূলক কম।"
-
         action = "পরবর্তী inflation release দিয়ে trend যাচাই করুন।"
 
     elif yoy >= caution_level:
 
         decision = "WAIT"
-
         analysis = f"{label} inflation এখনো সতর্কতার পর্যায়ে রয়েছে।"
-
         action = "MoM ও 3M trend পর্যবেক্ষণ করুন।"
 
     else:
 
         decision = "HOLD / SELECTIVE"
-
         analysis = f"{label} YoY তুলনামূলক নিয়ন্ত্রিত।"
-
         action = "Fed policy, yields ও BTC trend-এর সঙ্গে মিলিয়ে দেখুন।"
 
     return make_report(
-
         {
-
             "yoy_percent": yoy,
-
             "mom_percent": mom,
-
             "three_month_percent": three_month
         },
-
         analysis,
-
         decision,
-
         action,
-
         "একটি inflation reading দিয়ে Fed policy নিশ্চিত করা যায় না।"
     )
 
@@ -1790,20 +1805,15 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
     reports = {}
 
     inflation_rules = (
-
         ("cpi", "CPI", 4.0, 3.0),
-
         ("core_cpi", "Core CPI", 4.0, 3.0),
-
         ("pce", "PCE", 3.0, 2.0),
-
         ("core_pce", "Core PCE", 3.0, 2.0)
     )
 
     for key, label, high, caution in inflation_rules:
 
         reports[key] = build_inflation_indicator_report(
-
             key,
             label,
             inflation,
@@ -1813,10 +1823,7 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
 
     # FED RATE
 
-    fed = metric_value(
-        metrics,
-        "fed_funds_rate"
-    )
+    fed = metric_value(metrics, "fed_funds_rate")
 
     if fed is None:
 
@@ -1827,38 +1834,24 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
     else:
 
         reports["fed_rate"] = make_report(
-
             {
-
                 "effective_rate_percent": fed,
-
-                "observation_date": metrics[
-                    "fed_funds_rate"
-                ]["observation_date"]
+                "observation_date": metrics["fed_funds_rate"]["observation_date"]
             },
-
             "সর্বশেষ effective Fed Funds Rate পাওয়া গেছে।",
-
             "HOLD / SELECTIVE",
-
             "Fed rate-কে inflation, employment ও FOMC guidance-এর সঙ্গে বিশ্লেষণ করুন।",
-
             "Effective rate একা পরবর্তী FOMC সিদ্ধান্ত জানায় না।"
         )
 
     # LABOR MARKET
 
-    unemployment = metric_value(
-        metrics,
-        "unemployment"
-    )
+    unemployment = metric_value(metrics, "unemployment")
 
     payroll = metrics.get(
         "nonfarm_payrolls",
         {}
-    ).get(
-        "monthly_change_thousands"
-    )
+    ).get("monthly_change_thousands")
 
     if unemployment is None or payroll is None:
 
@@ -1869,69 +1862,46 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
     elif unemployment >= 5 or payroll < 0:
 
         reports["labor_market"] = make_report(
-
             {
-
                 "unemployment_percent": unemployment,
-
                 "nfp_monthly_change_thousands": payroll
             },
-
             "Employment deterioration-এর লক্ষণ রয়েছে।",
-
             "REDUCE RISK",
-
             "Labor market দুর্বলতার সঙ্গে equity ও Fed policy যাচাই করুন।",
-
             "NFP revision ও labor force participation গুরুত্বপূর্ণ।"
         )
 
     elif unemployment >= 4.5:
 
         reports["labor_market"] = make_report(
-
             {
-
                 "unemployment_percent": unemployment,
-
                 "nfp_monthly_change_thousands": payroll
             },
-
             "Unemployment elevated range-এ রয়েছে।",
-
             "WAIT",
-
             "পরবর্তী NFP ও unemployment release পর্যবেক্ষণ করুন।",
-
             "Unemployment একা recession নিশ্চিত করে না।"
         )
 
     else:
 
         reports["labor_market"] = make_report(
-
             {
-
                 "unemployment_percent": unemployment,
-
                 "nfp_monthly_change_thousands": payroll
             },
-
             "Labor market তুলনামূলক স্থিতিশীল।",
-
             "HOLD / SELECTIVE",
-
             "Employment ও wage inflation একসঙ্গে পর্যবেক্ষণ করুন।",
-
             "শক্তিশালী employment inflation pressure বজায় রাখতে পারে।"
         )
 
     # BOND YIELDS
 
     y2 = metric_value(metrics, "yield_2y")
-
     y10 = metric_value(metrics, "yield_10y")
-
     y30 = metric_value(metrics, "yield_30y")
 
     y10_change = metrics.get(
@@ -1953,48 +1923,30 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
     else:
 
         if y10_change >= 0.20:
-
             decision = "REDUCE RISK"
-
             analysis = "10Y Treasury yield-এর 20D পরিবর্তন উল্লেখযোগ্যভাবে বেড়েছে।"
-
             action = "Inflation, Treasury supply ও BTC trend যাচাই করুন।"
 
         elif y10_change <= -0.20:
-
             decision = "HOLD / SELECTIVE"
-
             analysis = "10Y Treasury yield-এর 20D পরিবর্তন কমেছে।"
-
             action = "Yield decline growth concern নাকি inflation cooling তা যাচাই করুন।"
 
         else:
-
             decision = "WAIT"
-
             analysis = "10Y yield-এর 20D পরিবর্তন উল্লেখযোগ্য নয়।"
-
             action = "Treasury yield trend পর্যবেক্ষণ করুন।"
 
         reports["bond_yields"] = make_report(
-
             {
-
                 "2y": y2,
-
                 "10y": y10,
-
                 "30y": y30,
-
                 "10y_20d_change_pp": y10_change
             },
-
             analysis,
-
             decision,
-
             action,
-
             "একটি yield movement দীর্ঘমেয়াদি trend নিশ্চিত করে না।"
         )
 
@@ -2007,14 +1959,8 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
 
     # BROAD USD
 
-    usd = metrics.get(
-        "usd_broad_index",
-        {}
-    )
-
-    usd_change = usd.get(
-        "change_20d_percent"
-    )
+    usd = metrics.get("usd_broad_index", {})
+    usd_change = usd.get("change_20d_percent")
 
     if usd.get("status") != "OK" or usd_change is None:
 
@@ -2025,134 +1971,87 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
     elif usd_change >= 1:
 
         reports["usd_index"] = make_report(
-
             {"change_20d_percent": usd_change},
-
             "Broad USD Index-এর 20D trend শক্তিশালী হয়েছে।",
-
             "REDUCE RISK",
-
             "Dollar strength-এর সঙ্গে Crypto risk exposure সতর্কভাবে পরিচালনা করুন।",
-
             "এটি ICE DXY নয়; trade-weighted USD proxy।"
         )
 
     elif usd_change <= -1:
 
         reports["usd_index"] = make_report(
-
             {"change_20d_percent": usd_change},
-
             "Broad USD Index-এর 20D trend দুর্বল হয়েছে।",
-
             "HOLD / SELECTIVE",
-
             "USD weakness BTC ও Altcoin trend-এর সঙ্গে যাচাই করুন।",
-
             "USD দুর্বল হলেই Crypto bullish হয় না।"
         )
 
     else:
 
         reports["usd_index"] = make_report(
-
             {"change_20d_percent": usd_change},
-
             "Broad USD Index-এর 20D পরিবর্তন সীমিত।",
-
             "WAIT",
-
             "USD trend পর্যবেক্ষণ করুন।",
-
             "এটি ICE DXY নয়।"
         )
 
     # VIX
 
-    vix = metric_value(
-        metrics,
-        "vix"
-    )
+    vix = metric_value(metrics, "vix")
 
     if vix is None:
-
         reports["vix"] = report_unavailable("VIX")
 
     elif vix >= 30:
 
         reports["vix"] = make_report(
-
             {"value": vix},
-
             "VIX অত্যন্ত উচ্চ; Equity volatility stress elevated.",
-
             "REDUCE RISK",
-
             "নতুন ঝুঁকিপূর্ণ BUY সীমিত রাখুন।",
-
             "VIX equity volatility মাপে; Crypto volatility সরাসরি নয়।"
         )
 
     elif vix >= 25:
 
         reports["vix"] = make_report(
-
             {"value": vix},
-
             "VIX elevated risk range-এ রয়েছে।",
-
             "WAIT",
-
             "BTC volatility ও equity trend পর্যবেক্ষণ করুন।",
-
             "VIX একা Crypto market direction নির্ধারণ করে না।"
         )
 
     elif vix >= 18:
 
         reports["vix"] = make_report(
-
             {"value": vix},
-
             "VIX মাঝারি range-এ রয়েছে।",
-
             "WAIT",
-
             "Equity volatility পর্যবেক্ষণ করুন।",
-
             "Crypto-specific risk আলাদাভাবে যাচাই করতে হবে।"
         )
 
     else:
 
         reports["vix"] = make_report(
-
             {"value": vix},
-
             "VIX তুলনামূলক কম।",
-
             "HOLD / SELECTIVE",
-
             "কম VIX-কে একমাত্র BUY signal হিসেবে ব্যবহার করবেন না।",
-
             "কম VIX থাকলেও Crypto-specific risk থাকতে পারে।"
         )
 
     # EQUITY MARKET
 
     sp = metric_value(metrics, "sp500")
-
     nq = metric_value(metrics, "nasdaq")
 
-    sp_change = metrics.get(
-        "sp500",
-        {}
-    ).get("change_20d_percent")
-
-    nq_change = metrics.get(
-        "nasdaq",
-        {}
-    ).get("change_20d_percent")
+    sp_change = metrics.get("sp500", {}).get("change_20d_percent")
+    nq_change = metrics.get("nasdaq", {}).get("change_20d_percent")
 
     if (
         sp is None
@@ -2173,112 +2072,78 @@ def build_indicator_reports(metrics, inflation, observations_by_key):
         )
 
         reports["equity_market"] = make_report(
-
             {
-
                 "sp500": sp,
-
                 "nasdaq": nq,
-
                 "sp500_20d_change_percent": sp_change,
-
                 "nasdaq_20d_change_percent": nq_change
             },
-
             (
                 "S&P 500 ও Nasdaq উভয়ের 20D trend দুর্বল।"
                 if both_negative
                 else "S&P 500 ও Nasdaq-এর 20D data পাওয়া গেছে।"
             ),
-
             "WAIT" if both_negative else "HOLD / SELECTIVE",
-
             (
                 "Equity weakness-এর সময়ে নতুন ঝুঁকিপূর্ণ BUY সীমিত রাখুন।"
                 if both_negative
                 else "Equity trend-কে VIX, yields ও BTC trend-এর সঙ্গে মিলিয়ে দেখুন।"
             ),
-
             "20D equity trend-ও Crypto market direction নিশ্চিত করে না।"
         )
 
     # COMMODITIES
 
-    oil = metric_value(
-        metrics,
-        "oil"
-    )
+    oil = metric_value(metrics, "oil")
+    gold = metrics.get("gold", {})
 
-    gold = metrics.get(
-        "gold",
-        {}
+    gold_value = (
+        gold.get("value")
+        if gold.get("status") == "OK"
+        else None
     )
 
     reports["commodities"] = make_report(
-
         {
-
             "wti_oil_usd_per_barrel": oil,
-
-            "gold_usd_per_oz": None,
-
-            "gold_status": gold.get(
-                "status",
-                "UNAVAILABLE"
-            ),
-
+            "gold_usd_per_oz": gold_value,
+            "gold_status": gold.get("status", "UNAVAILABLE"),
+            "gold_source": gold.get("source"),
+            "gold_observation_date": gold.get("observation_date"),
             "gold_note": gold.get("error")
         },
-
         (
-            "WTI oil data পাওয়া গেছে; Gold source unavailable."
-            if oil is not None
-            else "Commodity data incomplete; Gold source unavailable."
+            "WTI oil ও Gold data পাওয়া গেছে।"
+            if oil is not None and gold_value is not None
+            else "Commodity data আংশিক; Gold বা Oil data অনুপস্থিত।"
         ),
-
         (
             "HOLD / SELECTIVE"
-            if oil is not None
+            if oil is not None or gold_value is not None
             else "WAIT — INSUFFICIENT DATA"
         ),
-
-        "Oil-এর inflation impact পর্যবেক্ষণ করুন; Gold-এর জন্য verified source প্রয়োজন।",
-
-        "Gold-এর কোনো কৃত্রিম বা পুরোনো মান ব্যবহার করা হচ্ছে না।"
+        "Oil-এর inflation impact এবং Gold-এর indicative spot trend পর্যবেক্ষণ করুন।",
+        "Gold source indicative; stale data-কে live হিসেবে ব্যবহার করা হয় না।"
     )
 
     # YEN
 
-    yen = metric_value(
-        metrics,
-        "usd_jpy"
-    )
+    yen = metric_value(metrics, "usd_jpy")
 
     if yen is None:
 
-        reports["yen"] = report_unavailable(
-            "USD/JPY"
-        )
+        reports["yen"] = report_unavailable("USD/JPY")
 
     else:
 
         reports["yen"] = make_report(
-
             {
-
                 "jpy_per_usd": yen,
-
-                "observation_date": metrics[
-                    "usd_jpy"
-                ]["observation_date"]
+                "observation_date": metrics["usd_jpy"]["observation_date"]
             },
-
             "USD/JPY latest observation পাওয়া গেছে।",
-
             "WAIT",
-
             "Yen movement-এর সঙ্গে BOJ policy ও Japanese bond yield পর্যবেক্ষণ করুন।",
-
             "JGB yield curve ছাড়া carry-trade unwind নিশ্চিত করা যায় না।"
         )
 
@@ -2304,69 +2169,46 @@ def build_overall_decision(
 ):
 
     risk_flags = []
-
     supportive_flags = []
-
     unavailable = []
 
     required = (
-
         "usd_broad_index",
-
         "vix",
-
         "yield_10y",
-
         "cpi",
-
         "core_pce",
-
         "unemployment",
-
         "sp500",
-
         "nasdaq"
     )
 
     for key in required:
 
         if metrics.get(key, {}).get("status") != "OK":
-
             unavailable.append(key)
-
-    # Inflation history is required for the overall score.
 
     for key in ("cpi", "core_pce"):
 
         if inflation.get(key, {}).get("status") != "OK":
-
-            unavailable.append(
-                f"{key}_inflation_history"
-            )
-
-    # Required derived data.
+            unavailable.append(f"{key}_inflation_history")
 
     if metrics.get(
         "nonfarm_payrolls",
         {}
     ).get("monthly_change_thousands") is None:
-
         unavailable.append("consecutive_month_nfp_change")
 
     if liquidity.get("status") != "OK":
-
         unavailable.append("net_liquidity")
 
     if liquidity.get("change_30d") is None:
-
         unavailable.append("net_liquidity_30d_history")
 
     if yield_curve.get("status") != "OK":
-
         unavailable.append("yield_curve")
 
     if yield_curve.get("change_30d") is None:
-
         unavailable.append("yield_curve_30d_history")
 
     if unavailable:
@@ -2402,149 +2244,99 @@ def build_overall_decision(
         }
 
     risk_score = 0
-
     support_score = 0
 
     # INFLATION
 
     cpi_yoy = inflation["cpi"]["yoy_percent"]
-
     core_pce_yoy = inflation["core_pce"]["yoy_percent"]
 
     cpi_mom = inflation["cpi"]["mom_percent"]
-
     core_pce_mom = inflation["core_pce"]["mom_percent"]
 
     inflation_pressure = (
-
         cpi_yoy >= 4
-
         and core_pce_yoy >= 3
-
         and cpi_mom >= 0.30
-
         and core_pce_mom >= 0.30
     )
 
     inflation_cooling = (
-
         cpi_yoy < 3
-
         and core_pce_yoy < 2.5
-
         and cpi_mom < 0.20
-
         and core_pce_mom < 0.20
     )
 
     if inflation_pressure:
 
         risk_score += 1
-
-        risk_flags.append(
-            "Broad inflation pressure"
-        )
+        risk_flags.append("Broad inflation pressure")
 
     elif inflation_cooling:
 
         support_score += 1
+        supportive_flags.append("CPI and Core PCE comparatively cooling")
 
-        supportive_flags.append(
-            "CPI and Core PCE comparatively cooling"
-        )
+    # BROAD USD
 
-    # BROAD USD: 20D trend
-
-    usd_change = metrics[
-        "usd_broad_index"
-    ].get("change_20d_percent")
+    usd_change = metrics["usd_broad_index"].get(
+        "change_20d_percent"
+    )
 
     if usd_change is None:
-
         unavailable.append("usd_20d_trend")
 
     elif usd_change >= 1:
 
         risk_score += 1
-
-        risk_flags.append(
-            "Broad USD 20D strengthening"
-        )
+        risk_flags.append("Broad USD 20D strengthening")
 
     elif usd_change <= -1:
 
         support_score += 1
-
-        supportive_flags.append(
-            "Broad USD 20D weakening"
-        )
+        supportive_flags.append("Broad USD 20D weakening")
 
     # VIX
 
-    vix = metric_value(
-        metrics,
-        "vix"
-    )
+    vix = metric_value(metrics, "vix")
 
     if vix >= 30:
 
         risk_score += 2
-
-        risk_flags.append(
-            "VIX >= 30"
-        )
+        risk_flags.append("VIX >= 30")
 
     elif vix >= 25:
 
         risk_score += 1
-
-        risk_flags.append(
-            "VIX >= 25"
-        )
+        risk_flags.append("VIX >= 25")
 
     elif vix < 18:
 
         support_score += 1
+        supportive_flags.append("VIX < 18")
 
-        supportive_flags.append(
-            "VIX < 18"
-        )
+    # 10Y YIELD
 
-    # 10Y YIELD: 20D absolute change
-
-    y10_change = metrics[
-        "yield_10y"
-    ].get("change_20d")
+    y10_change = metrics["yield_10y"].get("change_20d")
 
     if y10_change is None:
-
         unavailable.append("10y_20d_change")
 
     elif y10_change >= 0.20:
 
         risk_score += 1
-
-        risk_flags.append(
-            "10Y yield 20D increase >= 0.20 percentage points"
-        )
+        risk_flags.append("10Y yield 20D increase >= 0.20 percentage points")
 
     elif y10_change <= -0.20:
 
         support_score += 1
+        supportive_flags.append("10Y yield 20D decrease >= 0.20 percentage points")
 
-        supportive_flags.append(
-            "10Y yield 20D decrease >= 0.20 percentage points"
-        )
+    # EQUITIES
 
-    # EQUITIES: 20D trend
-
-    sp_change = metrics[
-        "sp500"
-    ].get("change_20d_percent")
-
-    nq_change = metrics[
-        "nasdaq"
-    ].get("change_20d_percent")
+    sp_change = metrics["sp500"].get("change_20d_percent")
+    nq_change = metrics["nasdaq"].get("change_20d_percent")
 
     if sp_change is None or nq_change is None:
 
@@ -2553,25 +2345,16 @@ def build_overall_decision(
     elif sp_change <= -3 and nq_change <= -3:
 
         risk_score += 1
-
-        risk_flags.append(
-            "S&P 500 and Nasdaq both down 3% or more over 20D"
-        )
+        risk_flags.append("S&P 500 and Nasdaq both down 3% or more over 20D")
 
     elif sp_change > 0 and nq_change > 0:
 
         support_score += 1
-
-        supportive_flags.append(
-            "S&P 500 and Nasdaq both positive over 20D"
-        )
+        supportive_flags.append("S&P 500 and Nasdaq both positive over 20D")
 
     # LABOR MARKET
 
-    unemployment = metric_value(
-        metrics,
-        "unemployment"
-    )
+    unemployment = metric_value(metrics, "unemployment")
 
     payroll_change = metrics[
         "nonfarm_payrolls"
@@ -2580,101 +2363,69 @@ def build_overall_decision(
     if unemployment >= 5 or payroll_change < 0:
 
         risk_score += 1
-
-        risk_flags.append(
-            "Labor market deterioration"
-        )
+        risk_flags.append("Labor market deterioration")
 
     elif unemployment < 4.5 and payroll_change > 0:
 
         support_score += 1
-
-        supportive_flags.append(
-            "Labor market comparatively stable"
-        )
+        supportive_flags.append("Labor market comparatively stable")
 
     # NET LIQUIDITY
 
-    liquidity_change = liquidity.get(
-        "change_30d"
-    )
+    liquidity_change = liquidity.get("change_30d")
 
     if liquidity_change <= -50:
 
         risk_score += 1
-
-        risk_flags.append(
-            "US Net Liquidity 30D contraction >= $50B"
-        )
+        risk_flags.append("US Net Liquidity 30D contraction >= $50B")
 
     elif liquidity_change >= 50:
 
         support_score += 1
-
-        supportive_flags.append(
-            "US Net Liquidity 30D expansion >= $50B"
-        )
+        supportive_flags.append("US Net Liquidity 30D expansion >= $50B")
 
     # YIELD CURVE
 
     if yield_curve.get("inverted"):
 
         risk_score += 1
-
-        risk_flags.append(
-            "10Y-2Y yield curve inverted"
-        )
+        risk_flags.append("10Y-2Y yield curve inverted")
 
     # FINAL QUALITY CHECK
 
     if unavailable:
 
         decision = "WAIT — INSUFFICIENT DATA"
-
         analysis = "Derived Macro data incomplete."
-
         action = "Missing historical comparison সম্পূর্ণ না হওয়া পর্যন্ত বড় risk exposure নেবেন না।"
-
         risk = "Incomplete calculations থেকে পূর্ণাঙ্গ Macro assessment সম্ভব নয়।"
 
     elif risk_score >= 3:
 
         decision = "REDUCE RISK"
-
         analysis = "একাধিক স্বাধীন Macro category একই সময়ে risk pressure তৈরি করছে।"
-
         action = "ঝুঁকিপূর্ণ Altcoin exposure সীমিত রাখুন এবং নতুন BUY-তে সতর্ক থাকুন।"
-
         risk = "এটি চূড়ান্ত Crypto SELL signal নয়; BTC structure ও crypto-specific data প্রয়োজন।"
 
     elif risk_score >= 1:
 
         decision = "WAIT"
-
         analysis = "Macro environment-এ risk pressure রয়েছে, কিন্তু পূর্ণ Risk-Off confirmation নেই।"
-
         action = "নতুন বড় risk exposure নেওয়ার আগে BTC trend ও পরবর্তী Macro release পর্যবেক্ষণ করুন।"
-
         risk = "Supportive indicator থাকলেও risk pressure সম্পূর্ণ দূর হয়নি।"
 
     elif support_score >= 3:
 
         decision = "HOLD / SELECTIVE"
-
         analysis = "একাধিক Macro category তুলনামূলক supportive এবং উল্লেখযোগ্য risk flag নেই।"
-
         action = "Macro environment তুলনামূলক সহায়ক; BTC trend ও market breadth ছাড়া aggressive BUY নয়।"
-
         risk = "Macro support নিশ্চিত Crypto Bull Market signal নয়।"
 
     else:
 
         decision = "WAIT"
-
         analysis = "Macro signal এখনো যথেষ্ট শক্তিশালী নয়।"
-
         action = "Macro ও BTC trend-এর confirmation অপেক্ষা করুন।"
-
         risk = "কম Risk Score মানেই market risk অনুপস্থিত নয়।"
 
     return {
@@ -2731,7 +2482,6 @@ def fetch_worker(key, config):
 def fetch_all_series():
 
     metrics = {}
-
     observations_by_key = {}
 
     with ThreadPoolExecutor(
@@ -2739,13 +2489,11 @@ def fetch_all_series():
     ) as executor:
 
         futures = {
-
             executor.submit(
                 fetch_worker,
                 key,
                 config
             ): key
-
             for key, config in SERIES.items()
         }
 
@@ -2789,36 +2537,8 @@ def fetch_all_series():
 
                 observations_by_key[key] = []
 
-    gold_config = DISABLED_SERIES["gold"]
-
-    metrics["gold"] = {
-
-        "key": "gold",
-
-        "name": gold_config["name"],
-
-        "value": None,
-
-        "unit": gold_config["unit"],
-
-        "observation_date": None,
-
-        "previous_value": None,
-
-        "previous_date": None,
-
-        "change": None,
-
-        "change_percent": None,
-
-        "source": gold_config["source"],
-
-        "fetched_at": iso_now(),
-
-        "status": "UNAVAILABLE",
-
-        "error": gold_config["reason"]
-    }
+    # Gold is fetched independently.
+    metrics["gold"] = fetch_gold()
 
     observations_by_key["gold"] = []
 
@@ -2832,40 +2552,28 @@ def fetch_all_series():
 def build_data_quality(metrics):
 
     critical_missing = [
-
         key for key in CRITICAL_SERIES
-
         if metrics.get(key, {}).get("status") != "OK"
     ]
 
     optional_unavailable = [
-
         key
-
         for key, item in metrics.items()
-
         if item.get("status") == "UNAVAILABLE"
-
         and key not in CRITICAL_SERIES
     ]
 
     stale = [
-
         key
-
         for key, item in metrics.items()
-
         if item.get("status") == "STALE"
     ]
 
     if critical_missing:
 
         quality = (
-
             "PARTIAL"
-
             if len(critical_missing) <= 5
-
             else "POOR"
         )
 
@@ -2894,7 +2602,6 @@ def build_data_quality(metrics):
         "critical_series_count": len(CRITICAL_SERIES),
 
         "critical_series_available": (
-
             len(CRITICAL_SERIES)
             - len(critical_missing)
         )
@@ -2908,11 +2615,8 @@ def build_data_quality(metrics):
 def determine_source_mode(metrics):
 
     sources = {
-
         item.get("source")
-
         for item in metrics.values()
-
         if item.get("source") in (
             "FRED_API",
             "FRED_CSV_EXPORT"
@@ -2920,15 +2624,12 @@ def determine_source_mode(metrics):
     }
 
     if sources == {"FRED_API"}:
-
         return "FRED API"
 
     if sources == {"FRED_CSV_EXPORT"}:
-
         return "FRED CSV export"
 
     if sources:
-
         return "FRED API with CSV fallback"
 
     return "FRED source unavailable"
@@ -2947,16 +2648,11 @@ def build_payload():
 
     metrics, observations = fetch_all_series()
 
-    payroll_change = calculate_payroll_change(
-        observations.get(
-            "nonfarm_payrolls",
-            []
-        )
-    )
-
     metrics["nonfarm_payrolls"][
         "monthly_change_thousands"
-    ] = payroll_change
+    ] = calculate_payroll_change(
+        observations.get("nonfarm_payrolls", [])
+    )
 
     inflation = build_inflation_report(
         metrics,
@@ -2987,29 +2683,21 @@ def build_payload():
     )
 
     ok_count = sum(
-
         1 for item in metrics.values()
-
         if item.get("status") == "OK"
     )
 
     stale_count = sum(
-
         1 for item in metrics.values()
-
         if item.get("status") == "STALE"
     )
 
     unavailable_count = sum(
-
         1 for item in metrics.values()
-
         if item.get("status") == "UNAVAILABLE"
     )
 
-    data_quality = build_data_quality(
-        metrics
-    )
+    data_quality = build_data_quality(metrics)
 
     return {
 
@@ -3058,7 +2746,9 @@ def build_payload():
 
             "Freshness limits are series-specific.",
 
-            "Gold is unavailable because no verified replacement source is configured.",
+            "Gold is an indicative XAUS spot reference, not settlement-grade pricing.",
+
+            "Gold source may be stale or unavailable.",
 
             "US Net Liquidity is a proxy calculated as WALCL - TGA - RRP.",
 
@@ -3091,7 +2781,7 @@ def build_payload():
 
             "Global central-bank liquidity composite",
 
-            "Verified live Gold market price source",
+            "Gold futures and settlement-grade market data",
 
             "Crypto ETF flows",
 
@@ -3111,38 +2801,24 @@ def build_payload():
 def validate_payload(payload):
 
     if not isinstance(payload, dict):
-
-        raise ValueError(
-            "Payload must be a dictionary."
-        )
+        raise ValueError("Payload must be a dictionary.")
 
     if payload.get("engine_version") != VERSION:
-
-        raise ValueError(
-            "Incorrect engine version."
-        )
+        raise ValueError("Incorrect engine version.")
 
     required_fields = (
-
         "summary",
-
         "metrics",
-
         "inflation",
-
         "liquidity",
-
         "yield_curve",
-
         "reports",
-
         "overall_macro_decision"
     )
 
     for key in required_fields:
 
         if key not in payload:
-
             raise ValueError(
                 f"Missing payload field: {key}"
             )
@@ -3150,22 +2826,14 @@ def validate_payload(payload):
     summary = payload["summary"]
 
     if not isinstance(summary, dict):
-
-        raise ValueError(
-            "Invalid summary object."
-        )
+        raise ValueError("Invalid summary object.")
 
     if (
-
         summary.get("ok", 0)
-
         + summary.get("stale", 0)
-
         + summary.get("unavailable", 0)
-
         != summary.get("total_series", -1)
     ):
-
         raise ValueError(
             "Series summary counts do not match."
         )
@@ -3173,28 +2841,20 @@ def validate_payload(payload):
     metrics = payload["metrics"]
 
     if not isinstance(metrics, dict):
-
-        raise ValueError(
-            "Invalid metrics object."
-        )
+        raise ValueError("Invalid metrics object.")
 
     for key, item in metrics.items():
 
         if not isinstance(item, dict):
-
             raise ValueError(
                 f"Invalid metric object: {key}"
             )
 
         if item.get("status") not in (
-
             "OK",
-
             "STALE",
-
             "UNAVAILABLE"
         ):
-
             raise ValueError(
                 f"Invalid metric status: {key}"
             )
@@ -3206,7 +2866,6 @@ def validate_payload(payload):
             number = safe_number(value)
 
             if number is None:
-
                 raise ValueError(
                     f"Invalid numeric value: {key}"
                 )
@@ -3214,26 +2873,19 @@ def validate_payload(payload):
     for key, report in payload["reports"].items():
 
         if not isinstance(report, dict):
-
             raise ValueError(
                 f"Invalid report: {key}"
             )
 
         for field in (
-
             "DATA",
-
             "ANALYSIS",
-
             "DECISION",
-
             "ACTION",
-
             "RISK"
         ):
 
             if field not in report:
-
                 raise ValueError(
                     f"Missing {field} in report {key}"
                 )
@@ -3241,20 +2893,14 @@ def validate_payload(payload):
     overall = payload["overall_macro_decision"]
 
     for field in (
-
         "DATA",
-
         "ANALYSIS",
-
         "DECISION",
-
         "ACTION",
-
         "RISK"
     ):
 
         if field not in overall:
-
             raise ValueError(
                 f"Missing overall decision field: {field}"
             )
@@ -3279,35 +2925,24 @@ def save_json(payload):
     )
 
     fd, temp_path = tempfile.mkstemp(
-
         prefix="macro_data_",
-
         suffix=".tmp",
-
         dir=str(DATA_DIR)
     )
 
     try:
 
         with os.fdopen(
-
             fd,
-
             "w",
-
             encoding="utf-8"
         ) as file:
 
             json.dump(
-
                 payload,
-
                 file,
-
                 ensure_ascii=False,
-
                 indent=2,
-
                 allow_nan=False
             )
 
@@ -3321,11 +2956,8 @@ def save_json(payload):
     except Exception:
 
         try:
-
             os.unlink(temp_path)
-
         except OSError:
-
             pass
 
         raise
@@ -3376,6 +3008,11 @@ def main():
         )
 
         LOGGER.info(
+            "Gold status: %s",
+            payload["metrics"]["gold"]["status"]
+        )
+
+        LOGGER.info(
             "Overall decision: %s",
             payload["overall_macro_decision"]["DECISION"]
         )
@@ -3385,9 +3022,6 @@ def main():
             OUTPUT_FILE
         )
 
-        # Partial data is written and reported.
-        # Do not fail the whole scheduled workflow only
-        # because one or more FRED series are unavailable.
         if summary["critical_missing"]:
 
             LOGGER.warning(
@@ -3407,5 +3041,4 @@ def main():
 
 
 if __name__ == "__main__":
-
     sys.exit(main())
