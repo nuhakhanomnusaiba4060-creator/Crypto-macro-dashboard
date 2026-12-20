@@ -34,6 +34,7 @@ import json
 import logging
 import requests
 import pandas as pd
+import re
 import math
 import os
 import sys
@@ -978,35 +979,64 @@ def fetch_stooq_nasdaq():
     return observations
 
 def fetch_usd_broad_index():
-    """Fetch US Dollar Broad Index from alternative CSV mirror."""
+    """Fetch broad USD index from the alternative CSV mirror."""
+
     url = "https://eco3min.fr/dataset/us-dollar-index.csv"
 
-    response = requests.get(url, timeout=30)
-    response.raise_for_status()
+    raw = http_get(url, accept="text/csv")
 
-    df = pd.read_csv(io.StringIO(response.text))
+    df = pd.read_csv(io.StringIO(raw))
 
     date_col = next(
-        (c for c in ("date", "DATE", "observation_date") if c in df.columns),
+        (
+            c for c in ("date", "DATE", "observation_date")
+            if c in df.columns
+        ),
         None
     )
+
     value_col = next(
-        (c for c in ("DTWEXBGS", "value", "Value") if c in df.columns),
+        (
+            c for c in ("DTWEXBGS", "value", "Value")
+            if c in df.columns
+        ),
         None
     )
 
     if date_col is None or value_col is None:
-        raise ValueError("USD index CSV columns not found")
+        raise RuntimeError("USD index CSV columns not found.")
 
-    df["date"] = pd.to_datetime(df[date_col], errors="coerce")
-    df["value"] = pd.to_numeric(df[value_col], errors="coerce")
-    df = df.dropna(subset=["date", "value"]).sort_values("date")
+    df["date"] = pd.to_datetime(
+        df[date_col],
+        errors="coerce",
+        utc=True
+    )
 
-    if df.empty:
-        raise ValueError("USD index CSV contains no valid observations")
+    df["value"] = pd.to_numeric(
+        df[value_col],
+        errors="coerce"
+    )
 
-    return df[["date", "value"]]
+    df = df.dropna(
+        subset=["date", "value"]
+    ).sort_values("date")
 
+    observations = [
+        {
+            "date": row.date.strftime("%Y-%m-%d"),
+            "value": float(row.value)
+        }
+        for row in df.itertuples(index=False)
+    ]
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "USD index CSV contains no valid observations."
+        )
+
+    return observations
 
 def fetch_yahoo_sp500():
     """Fetch historical S&P 500 data from Yahoo Finance."""
@@ -1453,16 +1483,12 @@ def fetch_cboe_vix():
 
     return observations
 
-
-def fetch_yahoo_nasdaq():
-    """
-    Yahoo Finance chart endpoint for Nasdaq Composite (^IXIC).
-    This is an unofficial public endpoint and may be rate-limited.
-    """
+def fetch_yahoo_sp500():
+    """Fetch historical S&P 500 data from Yahoo Finance."""
 
     url = (
         "https://query1.finance.yahoo.com/v8/finance/chart/"
-        "^IXIC?range=max&interval=1d"
+        "^GSPC?range=max&interval=1d"
     )
 
     payload = fetch_json(url)
@@ -1471,21 +1497,22 @@ def fetch_yahoo_nasdaq():
     results = chart.get("result") or []
 
     if not results:
-        error = chart.get("error")
         raise RuntimeError(
-            f"Yahoo Finance returned no Nasdaq data: {error}"
+            f"Yahoo Finance returned no S&P 500 data: "
+            f"{chart.get('error')}"
         )
 
     result = results[0]
-
     timestamps = result.get("timestamp") or []
 
-    indicators = result.get("indicators", {})
-    quote = indicators.get("quote") or []
+    quote = (
+        result.get("indicators", {})
+        .get("quote") or []
+    )
 
     if not quote:
         raise RuntimeError(
-            "Yahoo Finance Nasdaq quote data missing."
+            "Yahoo Finance S&P 500 quote data missing."
         )
 
     closes = quote[0].get("close") or []
@@ -1512,7 +1539,7 @@ def fetch_yahoo_nasdaq():
 
     if not observations:
         raise RuntimeError(
-            "Yahoo Finance returned no valid Nasdaq observations."
+            "Yahoo Finance returned no valid S&P 500 observations."
         )
 
     return observations
@@ -1586,6 +1613,151 @@ def fetch_dbnomics_fred_series(series_id):
 
     return observations
 
+def fetch_fed_balance_sheet():
+    """
+    Official Federal Reserve H.4.1 historical Total Assets.
+
+    Retrieves recent weekly observations from the official
+    H.4.1 release archive.
+
+    Unit: millions of USD.
+    """
+
+    observations = []
+
+    today = utc_now().date()
+
+    # H.4.1 is normally released on Thursday.
+    days_since_thursday = (
+        today.weekday() - 3
+    ) % 7
+
+    latest_release = today - timedelta(
+        days=days_since_thursday
+    )
+
+    for week in range(12):
+
+        release_date = (
+            latest_release - timedelta(days=7 * week)
+        )
+
+        date_path = release_date.strftime("%Y%m%d")
+
+        url = (
+            "https://www.federalreserve.gov/releases/"
+            f"h41/{date_path}/"
+        )
+
+        try:
+            raw = http_get(
+                url,
+                accept="text/html"
+            )
+
+            tables = pd.read_html(
+                io.StringIO(raw)
+            )
+
+            total_assets = None
+
+            for table in tables:
+
+                if table.empty:
+                    continue
+
+                for _, row in table.iterrows():
+
+                    first_cell = str(
+                        row.iloc[0]
+                    ).strip().lower()
+
+                    if first_cell != "total assets":
+                        continue
+
+                    # H.4.1 Table 5:
+                    # Column 0 = label
+                    # Column 1 = eliminations
+                    # Column 2 = total assets
+                    if len(row) < 3:
+                        continue
+
+                    total_assets = safe_number(
+                        str(row.iloc[2]).replace(",", "")
+                    )
+
+                    if total_assets is not None:
+                        break
+
+                if total_assets is not None:
+                    break
+
+            if total_assets is None:
+                LOGGER.warning(
+                    "H.4.1 Total Assets not found for %s",
+                    date_path
+                )
+                continue
+
+            # Extract the Wednesday observation date.
+            text = re.sub(
+                r"<[^>]+>",
+                " ",
+                raw
+            )
+
+            text = re.sub(
+                r"\s+",
+                " ",
+                text
+            )
+
+            date_match = re.search(
+                r"Wednesday\s+"
+                r"([A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})",
+                text
+            )
+
+            if not date_match:
+                LOGGER.warning(
+                    "H.4.1 observation date missing for %s",
+                    date_path
+                )
+                continue
+
+            observation_date = datetime.strptime(
+                date_match.group(1),
+                "%b %d, %Y"
+            ).strftime("%Y-%m-%d")
+
+            observations.append({
+                "date": observation_date,
+                "value": total_assets
+            })
+
+            LOGGER.info(
+                "Fed Balance Sheet | %s | %s million USD",
+                observation_date,
+                total_assets
+            )
+
+        except Exception as error:
+            LOGGER.warning(
+                "H.4.1 fetch failed for %s: %s",
+                date_path,
+                error
+            )
+
+    observations = normalize_observations(observations)
+
+    if len(observations) < 5:
+        raise RuntimeError(
+            "Insufficient official H.4.1 historical observations: "
+            f"{len(observations)}; at least 5 required."
+        )
+
+    return observations
+
 def fetch_alternative_series(key):
 
     providers = {
@@ -1645,9 +1817,9 @@ def fetch_alternative_series(key):
         ),
 
         "fed_balance_sheet": (
-            lambda: fetch_dbnomics_fred_series("WALCL"),
-            "DBNOMICS_FRED_WALCL"
-        ),
+    fetch_fed_balance_sheet,
+    "FEDERAL_RESERVE_H41_ARCHIVE"
+         ),
 
         "usd_jpy": (
             fetch_ecb_usd_jpy,
@@ -3885,6 +4057,9 @@ def determine_source_mode(metrics):
     if "FEDERAL_RESERVE_H6_M2" in sources:
         labels.append("Federal Reserve H.6 M2")
 
+    if "FEDERAL_RESERVE_H41_ARCHIVE" in sources:
+    labels.append("Federal Reserve H.4.1 Archive")
+    
     if "US_TREASURY_2Y_XML" in sources:
         labels.append("US Treasury 2Y Yield")
 
