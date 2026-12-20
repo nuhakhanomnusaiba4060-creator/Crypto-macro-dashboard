@@ -679,12 +679,229 @@ def normalize_observations(raw_observations):
 # FRED CSV FETCH
 # ============================================================
 
-def fetch_fred_csv(series_id):
-    params = urlencode({
-        "id": series_id
-    })
+def fetch_json(url):
+    payload = json.loads(http_get(url))
 
-    url = f"{FRED_CSV_URL}?{params}"
+    if not isinstance(payload, dict):
+        raise RuntimeError("Invalid JSON response.")
+
+    return payload
+
+
+def fetch_nyfed_effr():
+    """Official New York Fed Effective Federal Funds Rate."""
+
+    end_date = utc_now().date()
+    start_date = end_date - timedelta(days=365)
+
+    url = (
+        "https://markets.newyorkfed.org/api/rates/"
+        "unsecured/effr/search.json?"
+        f"startDate={start_date.isoformat()}"
+        f"&endDate={end_date.isoformat()}"
+    )
+
+    payload = fetch_json(url)
+
+    rows = payload.get("refRates", [])
+
+    if not isinstance(rows, list):
+        raise RuntimeError("Invalid NY Fed EFFR response structure.")
+
+    observations = []
+
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+
+        date_text = (
+            row.get("effectiveDate")
+            or row.get("date")
+        )
+
+        value = safe_number(
+            row.get("percentRate")
+        )
+
+        if value is None:
+            value = safe_number(row.get("rate"))
+
+        if not parse_date(str(date_text)[:10] if date_text else None):
+            continue
+
+        if value is None:
+            continue
+
+        observations.append({
+            "date": str(date_text)[:10],
+            "value": value
+        })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "NY Fed EFFR returned no valid observations."
+        )
+
+    return observations
+
+
+def fetch_nyfed_reverse_repo():
+    """Official New York Fed Overnight Reverse Repo results."""
+
+    url = (
+        "https://markets.newyorkfed.org/api/rp/"
+        "reverserepo/all/results/last/100.json"
+    )
+
+    payload = fetch_json(url)
+
+    repo = payload.get("repo", {})
+
+    if not isinstance(repo, dict):
+        raise RuntimeError("Invalid NY Fed Reverse Repo response.")
+
+    operations = repo.get("operations", [])
+
+    if not isinstance(operations, list):
+        raise RuntimeError("Invalid Reverse Repo operations.")
+
+    daily_totals = {}
+
+    for item in operations:
+        if not isinstance(item, dict):
+            continue
+
+        date_text = (
+            item.get("operationDate")
+            or item.get("settlementDate")
+        )
+
+        if not date_text:
+            continue
+
+        date_text = str(date_text)[:10]
+
+        if not parse_date(date_text):
+            continue
+
+        accepted = None
+
+        for field in (
+            "totalAmtAccepted",
+            "totalAccepted",
+            "totalAmtAcceptedInBillions"
+        ):
+            accepted = safe_number(item.get(field))
+
+            if accepted is not None:
+                break
+
+        if accepted is None:
+            continue
+
+        # NY Fed operation amount is treated as USD.
+        # Convert USD to billions.
+        daily_totals[date_text] = (
+            daily_totals.get(date_text, 0.0)
+            + accepted / 1_000_000_000
+        )
+
+    observations = normalize_observations([
+        {
+            "date": date_text,
+            "value": value
+        }
+        for date_text, value in daily_totals.items()
+    ])
+
+    if not observations:
+        raise RuntimeError(
+            "NY Fed Reverse Repo returned no valid observations."
+        )
+
+    return observations
+
+
+def fetch_treasury_30y():
+    """Official US Treasury daily 30-year par yield curve."""
+
+    current_year = utc_now().year
+    observations = []
+
+    for year in (current_year - 1, current_year):
+
+        url = (
+            "https://home.treasury.gov/resource-center/"
+            "data-chart-center/interest-rates/pages/xml?"
+            "data=daily_treasury_yield_curve"
+            f"&field_tdr_date_value={year}"
+        )
+
+        raw = http_get(
+            url,
+            accept="application/xml, text/xml"
+        )
+
+        try:
+            root = ET.fromstring(raw)
+
+        except ET.ParseError as error:
+            raise RuntimeError(
+                f"Treasury XML parsing failed: {error}"
+            )
+
+        # Process only XML entry elements.
+        for entry in root.iter():
+
+            tag_name = entry.tag.split("}")[-1].lower()
+
+            if tag_name != "entry":
+                continue
+
+            properties = {}
+
+            for child in entry.iter():
+
+                field_name = child.tag.split("}")[-1]
+
+                if child.text:
+                    properties[field_name] = child.text.strip()
+
+            date_text = properties.get("NEW_DATE")
+
+            value = safe_number(
+                properties.get("BC_30YEAR")
+            )
+
+            if not date_text or value is None:
+                continue
+
+            date_text = date_text[:10]
+
+            if not parse_date(date_text):
+                continue
+
+            observations.append({
+                "date": date_text,
+                "value": value
+            })
+
+    observations = normalize_observations(observations)
+
+    if not observations:
+        raise RuntimeError(
+            "US Treasury returned no valid 30Y observations."
+        )
+
+    return observations
+
+
+def fetch_stooq_sp500():
+    """Free third-party daily S&P 500 historical prices."""
+
+    url = "https://stooq.com/q/d/l/?s=%5Espx&i=d"
 
     raw = http_get(
         url,
@@ -698,24 +915,17 @@ def fetch_fred_csv(series_id):
     observations = []
 
     for row in reader:
-        date_text = (
-            row.get("observation_date")
-            or row.get("DATE")
-            or row.get("date")
+
+        date_text = row.get("Date")
+
+        value = safe_number(
+            row.get("Close")
         )
 
-        value_text = (
-            row.get(series_id)
-            or row.get("value")
-            or row.get("VALUE")
-        )
-
-        if parse_date(date_text) is None:
+        if not date_text or value is None:
             continue
 
-        value = safe_number(value_text)
-
-        if value is None:
+        if not parse_date(date_text):
             continue
 
         observations.append({
@@ -723,232 +933,34 @@ def fetch_fred_csv(series_id):
             "value": value
         })
 
-    observations = normalize_observations(
-        observations
-    )
-
-    if not observations:
-        raise RuntimeError(
-            f"No valid FRED CSV observations: {series_id}"
-        )
-
-    return observations
-
-
-def fetch_series(series_id):
-    return (
-        fetch_fred_csv(series_id),
-        "FRED_CSV_EXPORT"
-    )
-
-def fetch_json(url):
-    return json.loads(http_get(url))
-
-
-def fetch_nyfed_effr():
-    """Official New York Fed Effective Federal Funds Rate."""
-    end_date = utc_now().date()
-    start_date = end_date - timedelta(days=180)
-
-    url = (
-        "https://markets.newyorkfed.org/api/rates/"
-        "unsecured/effr/search.json?"
-        f"startDate={start_date.isoformat()}"
-        f"&endDate={end_date.isoformat()}"
-    )
-
-    payload = fetch_json(url)
-    rows = payload.get("refRates", [])
-
-    observations = []
-
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-
-        rate_type = str(
-            row.get("type") or row.get("rateType") or ""
-        ).upper()
-
-        if rate_type and "EFFR" not in rate_type:
-            continue
-
-        date_text = (
-            row.get("effectiveDate")
-            or row.get("date")
-        )
-
-        value = safe_number(
-            row.get("percentRate")
-            or row.get("rate")
-        )
-
-        if parse_date(date_text) and value is not None:
-            observations.append({
-                "date": date_text[:10],
-                "value": value
-            })
-
-    observations = normalize_observations(observations)
-
-    if not observations:
-        raise RuntimeError("NY Fed EFFR returned no valid observations.")
-
-    return observations
-
-
-def fetch_nyfed_reverse_repo():
-    """Official New York Fed Overnight Reverse Repo operation results."""
-    url = (
-        "https://markets.newyorkfed.org/api/rp/"
-        "reverserepo/all/results/last/100.json"
-    )
-
-    payload = fetch_json(url)
-
-    operations = (
-        payload.get("repo", {}).get("operations", [])
-    )
-
-    daily_totals = {}
-
-    for item in operations:
-        if not isinstance(item, dict):
-            continue
-
-        date_text = (
-            item.get("operationDate")
-            or item.get("settlementDate")
-        )
-
-        accepted = safe_number(
-            item.get("totalAmtAccepted")
-            or item.get("totalAccepted")
-        )
-
-        if not parse_date(date_text) or accepted is None:
-            continue
-
-        date_text = date_text[:10]
-
-        # NY Fed operation amounts are USD; FRED RRPONTSYD is billions USD.
-        daily_totals[date_text] = (
-            daily_totals.get(date_text, 0.0)
-            + accepted / 1_000_000_000
-        )
-
-    observations = normalize_observations([
-        {"date": date_text, "value": value}
-        for date_text, value in daily_totals.items()
-    ])
-
-    if not observations:
-        raise RuntimeError("NY Fed Reverse Repo returned no valid observations.")
-
-    return observations
-
-
-def fetch_treasury_30y():
-    """Official US Treasury daily 30-year par yield curve."""
-    current_year = utc_now().year
-    observations = []
-
-    for year in (current_year - 1, current_year):
-        url = (
-            "https://home.treasury.gov/resource-center/"
-            "data-chart-center/interest-rates/pages/xml?"
-            "data=daily_treasury_yield_curve"
-            f"&field_tdr_date_value={year}"
-        )
-
-        raw = http_get(url, accept="application/xml, text/xml")
-
-        try:
-            root = ET.fromstring(raw)
-        except ET.ParseError as error:
-            raise RuntimeError(
-                f"Treasury XML parse failed: {error}"
-            )
-
-        for entry in root.iter():
-            properties = {}
-
-            for child in entry.iter():
-                tag = child.tag.split("}")[-1]
-                properties[tag] = (
-                    child.text.strip()
-                    if child.text else ""
-                )
-
-            date_text = (
-                properties.get("NEW_DATE")
-                or properties.get("NEW_DATE1")
-            )
-
-            value = safe_number(
-                properties.get("BC_30YEAR")
-            )
-
-            if date_text:
-                date_text = date_text[:10]
-
-            if parse_date(date_text) and value is not None:
-                observations.append({
-                    "date": date_text,
-                    "value": value
-                })
-
     observations = normalize_observations(observations)
 
     if not observations:
         raise RuntimeError(
-            "US Treasury feed returned no valid 30Y observations."
+            "Stooq returned no valid S&P 500 observations."
         )
-
-    return observations
-
-
-def fetch_stooq_sp500():
-    """Free third-party daily S&P 500 historical prices."""
-    url = "https://stooq.com/q/d/l/?s=%5Espx&i=d"
-
-    raw = http_get(url, accept="text/csv")
-
-    reader = csv.DictReader(io.StringIO(raw))
-    observations = []
-
-    for row in reader:
-        date_text = row.get("Date")
-        value = safe_number(row.get("Close"))
-
-        if parse_date(date_text) and value is not None:
-            observations.append({
-                "date": date_text,
-                "value": value
-            })
-
-    observations = normalize_observations(observations)
-
-    if not observations:
-        raise RuntimeError("Stooq returned no valid S&P 500 observations.")
 
     return observations
 
 
 def fetch_alternative_series(key):
+
     providers = {
         "fed_funds_rate": (
             fetch_nyfed_effr,
             "NYFED_EFFR_API"
         ),
+
         "yield_30y": (
             fetch_treasury_30y,
             "US_TREASURY_XML"
         ),
+
         "reverse_repo": (
             fetch_nyfed_reverse_repo,
             "NYFED_ON_RRP_API"
         ),
+
         "sp500": (
             fetch_stooq_sp500,
             "STOOQ_CSV"
@@ -959,10 +971,11 @@ def fetch_alternative_series(key):
 
     if provider is None:
         raise RuntimeError(
-            f"No verified alternative source configured for {key}."
+            f"No alternative provider configured for {key}."
         )
 
     fetch_function, source_name = provider
+
     observations = fetch_function()
 
     return observations, source_name
@@ -970,25 +983,28 @@ def fetch_alternative_series(key):
 
 def fetch_series(series_id, key=None):
     """
-    Primary: FRED public CSV.
-    Fallback: verified alternative provider for selected metrics.
-    No FRED API key is used.
+    Primary source: FRED CSV.
+    Fallback: alternative free provider for supported metrics.
     """
+
     try:
+        observations = fetch_fred_csv(series_id)
+
         return (
-            fetch_fred_csv(series_id),
+            observations,
             "FRED_CSV_EXPORT"
         )
 
     except Exception as fred_error:
-        if key is None:
-            raise
 
         LOGGER.warning(
-            "%s FRED CSV failed; trying alternative source: %s",
-            key,
+            "%s FRED CSV failed: %s",
+            key or series_id,
             fred_error
         )
+
+        if key is None:
+            raise
 
         try:
             observations, source = fetch_alternative_series(key)
@@ -1002,11 +1018,11 @@ def fetch_series(series_id, key=None):
             return observations, source
 
         except Exception as alternative_error:
-            raise RuntimeError(
-                f"FRED failed ({fred_error}); "
-                f"alternative failed ({alternative_error})"
-         )
 
+            raise RuntimeError(
+                f"FRED failed: {fred_error}; "
+                f"alternative source failed: {alternative_error}"
+            )
 
 # ============================================================
 # BLS CACHE
@@ -2822,8 +2838,10 @@ def build_overall_decision(
 # ============================================================
 
 def fetch_worker(key, config):
+
     observations, source = fetch_series(
-        config["id"]
+        config["id"],
+        key
     )
 
     metric = build_metric(
@@ -2837,44 +2855,46 @@ def fetch_worker(key, config):
 
 
 def fetch_all_series():
+
     metrics = {}
     observations_by_key = {}
 
-    # BLS data is fetched/cached once before parallel FRED requests.
+    # BLS data is fetched and cached once.
     bls_observations, bls_source = get_bls_observations()
 
     # Four BLS metrics.
     for key, config in SERIES.items():
+
         if key not in BLS_SERIES:
             continue
 
         observations = bls_observations.get(key, [])
 
         if observations:
+
             source = bls_source
 
         else:
-            # BLS unavailable and no cached history:
-            # use only the matching FRED CSV series as fallback.
+
+            # BLS unavailable: try FRED CSV.
             try:
-         observations, source = fetch_series(
-         config["id"],
-         key
-             
-          )
-                source = "FRED_CSV_FALLBACK"
+                observations, source = fetch_series(
+                    config["id"],
+                    key
+                )
 
                 LOGGER.warning(
-                    "%s is using FRED CSV fallback.",
+                    "%s is using FRED fallback.",
                     key
                 )
 
             except Exception as error:
+
                 observations = []
                 source = "BLS_AND_FRED_UNAVAILABLE"
 
                 LOGGER.error(
-                    "%s BLS and FRED fallback failed: %s",
+                    "%s BLS/FRED fallback failed: %s",
                     key,
                     error
                 )
@@ -2888,7 +2908,7 @@ def fetch_all_series():
 
         observations_by_key[key] = observations
 
-    # Remaining FRED series.
+    # Remaining economic series.
     fred_jobs = {
         key: config
         for key, config in SERIES.items()
@@ -2909,12 +2929,17 @@ def fetch_all_series():
         }
 
         for future in as_completed(futures):
+
             key = futures[future]
 
             try:
-                result_key, result_metric, observations = future.result()
+
+                result_key, result_metric, observations = (
+                    future.result()
+                )
 
                 metrics[result_key] = result_metric
+
                 observations_by_key[result_key] = observations
 
                 LOGGER.info(
@@ -2926,6 +2951,7 @@ def fetch_all_series():
                 )
 
             except Exception as error:
+
                 LOGGER.error(
                     "%s fetch failed: %s",
                     key,
@@ -2938,18 +2964,19 @@ def fetch_all_series():
                     key,
                     config,
                     [],
-                    "FRED_CSV_EXPORT"
+                    "ALL_SOURCES_UNAVAILABLE"
                 )
 
                 metrics[key]["error"] = str(error)[:500]
+
                 observations_by_key[key] = []
 
     # Gold is fetched independently.
     metrics["gold"] = fetch_gold()
+
     observations_by_key["gold"] = []
 
     return metrics, observations_by_key
-
 
 # ============================================================
 # DATA QUALITY
@@ -3008,6 +3035,7 @@ def build_data_quality(metrics):
 # ============================================================
 
 def determine_source_mode(metrics):
+
     sources = {
         item.get("source")
         for item in metrics.values()
@@ -3019,13 +3047,19 @@ def determine_source_mode(metrics):
     labels = []
 
     if any(
-        source in ("BLS_PUBLIC_API", "BLS_PUBLIC_API_CACHE")
+        source in (
+            "BLS_PUBLIC_API",
+            "BLS_PUBLIC_API_CACHE"
+        )
         for source in sources
     ):
         labels.append("BLS Public API")
 
     if any(
-        source in ("FRED_CSV_EXPORT", "FRED_CSV_FALLBACK")
+        source in (
+            "FRED_CSV_EXPORT",
+            "FRED_CSV_FALLBACK"
+        )
         for source in sources
     ):
         labels.append("FRED CSV")
@@ -3042,7 +3076,11 @@ def determine_source_mode(metrics):
     if "STOOQ_CSV" in sources:
         labels.append("Stooq")
 
-    return " + ".join(labels) if labels else "Economic data sources unavailable"
+    return (
+        " + ".join(labels)
+        if labels
+        else "Economic data sources unavailable"
+    )
 
 # ============================================================
 # BUILD PAYLOAD
