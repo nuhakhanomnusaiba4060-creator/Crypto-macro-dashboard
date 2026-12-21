@@ -2,7 +2,7 @@
   "schema_version": 1,
   "engine": "Crypto Market Cycle & Bull Run Tracker",
   "engine_version": "1.2.0",
-  "generated_at": "2026-12-21T08:54:58Z",
+  "generated_at": "2026-12-21T17:19:31Z",
   "update_mode": "scheduled_snapshot_not_realtime",
   "data_quality": "PARTIAL",
   "data_policy": "Existing engines are read-only. Missing, stale or timestamp-unknown data is never fabricated.",
@@ -28,39 +28,39 @@
     "interval": "1h",
     "horizon_hours": 48,
     "source": "Binance Spot BTCUSDT 1H Klines",
-    "source_updated_at": "2026-12-21T07:59:59Z",
-    "fetched_at": "2026-12-21T08:54:58Z",
+    "source_updated_at": "2026-12-21T16:59:59Z",
+    "fetched_at": "2026-12-21T17:19:31Z",
     "bias": "BEARISH",
     "label": "Bearish momentum bias",
-    "price": 45977.76,
-    "ema20": 46158.95,
-    "atr14": 401.14,
-    "atr_48h_reference": 2779.19,
-    "atr_48h_reference_pct": 6.04,
-    "change_24h_pct": -1.242,
-    "change_48h_pct": -2.682,
-    "high_24h": 47442.16,
-    "low_24h": 45391.25,
-    "high_48h": 47478.0,
-    "low_48h": 45391.25,
+    "price": 45240.12,
+    "ema20": 45578.63,
+    "atr14": 403.24,
+    "atr_48h_reference": 2793.75,
+    "atr_48h_reference_pct": 6.18,
+    "change_24h_pct": -3.243,
+    "change_48h_pct": -4.114,
+    "high_24h": 46999.8,
+    "low_24h": 44673.05,
+    "high_48h": 47442.16,
+    "low_48h": 44673.05,
     "bullish": {
       "condition": "A confirmed 1H close above the bullish trigger.",
-      "trigger": 47542.45,
-      "reference_low": 47542.45,
-      "reference_high": 48932.04,
-      "invalidation": 46158.95
+      "trigger": 47100.61,
+      "reference_low": 47100.61,
+      "reference_high": 48497.49,
+      "invalidation": 45578.63
     },
     "bearish": {
       "condition": "A confirmed 1H close below the bearish trigger.",
-      "trigger": 45290.96,
-      "reference_low": 43901.37,
-      "reference_high": 45290.96,
-      "invalidation": 46158.95
+      "trigger": 44572.24,
+      "reference_low": 43175.36,
+      "reference_high": 44572.24,
+      "invalidation": 45578.63
     },
     "sideways": {
       "condition": "Price remains between the 24H high/low breakout triggers.",
-      "range_low": 45391.25,
-      "range_high": 47442.16
+      "range_low": 44673.05,
+      "range_high": 46999.8
     },
     "reason": null,
     "methodology": "Uses closed Binance Spot BTCUSDT 1H candles, EMA20, ATR14, 24H/48H price range and returns. Breakout triggers require a confirmed 1H close. ATR square-root-of-time envelope is a volatility reference only, not a forecast/probability."
@@ -80,78 +80,77 @@
     "risk_level": "LOW",
     "source": "FRED SAHMREALTIME",
     "source_updated_at": "2026-11-01T00:00:00Z",
-    "fetched_at": "2026-12-21T06:37:47Z",
+    "fetched_at": "2026-12-21T17:19:31Z",
     "frequency": "Monthly",
-    "status": "STALE",
-    "definition": "Sahm Rule threshold is 0.50 percentage points. This is a recession indicator, not a probability forecast.",
-    "reason": "HTTP_403"
+    "status": "OK",
+    "definition": "Sahm Rule threshold is 0.50 percentage points. This is a recession indicator, not a probability forecast."
   },
   "altcoin_season": {
-    "value": 57.0,
+    "value": 55.0,
     "unit": "index / 100",
     "classification": "NEUTRAL",
     "label": "Neutral",
     "window_days": 90,
     "source": "BlockchainCenter Altcoin Season Index API",
     "source_updated_at": "2026-12-21T00:00:00Z",
-    "fetched_at": "2026-12-21T08:54:57Z",
+    "fetched_at": "2026-12-21T17:19:30Z",
     "status": "OK",
     "definition": "90-day performance comparison of eligible Top 50 altcoins against Bitcoin. 75 or above indicates Altcoin Season.",
     "reason": null
   },
   "eth_btc_ratio": {
-    "value": 0.03292,
+    "value": 0.03284,
     "unit": "BTC per ETH",
     "status": "TIME_UNKNOWN",
     "source": "Binance Spot ETHBTC",
     "source_updated_at": null,
-    "fetched_at": "2026-12-21T08:54:57Z",
+    "fetched_at": "2026-12-21T17:19:30Z",
     "reason": "Binance ticker endpoint does not provide a verified exchange observation timestamp."
   },
   "altcoin_market_caps": {
     "total_altcoin_market_cap_ex_btc": {
-      "value": 778093906543.8217,
+      "value": 799353405804.8381,
       "unit": "USD",
       "status": "OK",
       "source": "CoinGecko Global API - Derived",
-      "source_updated_at": "2026-12-21T08:53:36Z",
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "source_updated_at": "2026-12-21T17:14:49Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "calculation": "Total market cap less BTC market cap."
     },
     "total2": {
-      "value": 778093906543.8217,
+      "value": 799353405804.8381,
       "unit": "USD",
       "status": "OK",
       "source": "CoinGecko Global API - Derived",
-      "source_updated_at": "2026-12-21T08:53:36Z",
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "source_updated_at": "2026-12-21T17:14:49Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "calculation": "Total Crypto Market Cap - BTC Market Cap."
     },
     "total3": {
-      "value": 594807597349.3662,
+      "value": 619187228081.9534,
       "unit": "USD",
       "status": "OK",
       "source": "CoinGecko Global API - Derived",
-      "source_updated_at": "2026-12-21T08:53:36Z",
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "source_updated_at": "2026-12-21T17:14:49Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "calculation": "Total Crypto Market Cap - BTC - ETH."
     },
     "btc_market_cap": {
-      "value": 915712368053.9825,
+      "value": 903316955346.5688,
       "unit": "USD",
       "status": "OK",
       "source": "CoinGecko Global API - Derived",
-      "source_updated_at": "2026-12-21T08:53:36Z",
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "source_updated_at": "2026-12-21T17:14:49Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "calculation": "Total market cap multiplied by BTC dominance."
     },
     "eth_market_cap": {
-      "value": 183286309194.45544,
+      "value": 180166177722.88477,
       "unit": "USD",
       "status": "OK",
       "source": "CoinGecko Global API - Derived",
-      "source_updated_at": "2026-12-21T08:53:36Z",
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "source_updated_at": "2026-12-21T17:14:49Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "calculation": "Total market cap multiplied by ETH dominance."
     }
   },
@@ -178,7 +177,7 @@
       "source": "Coin Metrics Community API - CapMVRVCur",
       "source_updated_at": "2026-12-20T00:00:00.000000000Z",
       "observed_at": "2026-12-20T00:00:00.000000000Z",
-      "fetched_at": "2026-12-21T08:54:46Z",
+      "fetched_at": "2026-12-21T17:19:19Z",
       "error": null,
       "observation_date": "2026-12-20T00:00:00.000000000Z"
     },
@@ -187,7 +186,7 @@
       "status": "UNAVAILABLE",
       "source": "Advanced Engine",
       "source_updated_at": null,
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "reason": "Verified NUPL provider not configured."
     },
     "sopr": {
@@ -195,7 +194,7 @@
       "status": "UNAVAILABLE",
       "source": "Advanced Engine",
       "source_updated_at": null,
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "reason": "Verified SOPR provider not configured."
     },
     "exchange_netflow": {
@@ -203,7 +202,7 @@
       "status": "UNAVAILABLE",
       "source": "Advanced Engine",
       "source_updated_at": null,
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "reason": "Verified exchange netflow provider not configured."
     },
     "exchange_reserves": {
@@ -211,7 +210,7 @@
       "status": "UNAVAILABLE",
       "source": "Advanced Engine",
       "source_updated_at": null,
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "reason": "Verified exchange reserve provider not configured."
     },
     "whale_activity": {
@@ -219,7 +218,7 @@
       "status": "UNAVAILABLE",
       "source": "Advanced Engine",
       "source_updated_at": null,
-      "fetched_at": "2026-12-21T08:54:58Z",
+      "fetched_at": "2026-12-21T17:19:31Z",
       "reason": "Verified entity-labelled whale provider not configured."
     }
   },
@@ -230,7 +229,7 @@
     "confidence": 65,
     "spot_action": "অপেক্ষা করুন",
     "risk_level": "উচ্চ",
-    "generated_at": "2026-12-21T08:54:56.064909+00:00"
+    "generated_at": "2026-12-21T17:19:29.177216+00:00"
   },
   "cycle_history": [
     {
@@ -472,9 +471,9 @@
       "zone_code": "BEAR_ACCUMULATION_WATCH",
       "bull_run_status": "NOT_STARTED",
       "btc_price": 46442.97,
-      "eth_btc": 0.03292,
-      "total2": 778093906543.8217,
-      "total3": 594807597349.3662
+      "eth_btc": 0.03284,
+      "total2": 799353405804.8381,
+      "total3": 619187228081.9534
     }
   ],
   "methodology": {
