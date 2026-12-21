@@ -146,7 +146,29 @@ td{color:#d5e6db}
 }
 </style>
 </head>
-
+ 
+.metric-assessment{
+ margin-top:9px;
+ padding:9px 10px;
+ background:#101b15;
+ border:1px solid #1b3829;
+ border-radius:6px;
+ font-size:13px;
+ line-height:1.7;
+}
+.metric-regime{
+ font-weight:800;
+ margin-bottom:4px;
+}
+.metric-regime.bullish{color:var(--green)}
+.metric-regime.bearish{color:var(--red)}
+.metric-regime.neutral{color:var(--yellow)}
+.metric-benchmark{
+ color:#c1d2c7;
+}
+.metric-benchmark strong{
+ color:#e5f3eb;
+}
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -476,6 +498,97 @@ function card(title,m,options={}){
   </div>
  `).join("");
 
+ /* বাজারের সম্ভাব্য অবস্থা ও মানদণ্ড */
+ const t=String(title).toLowerCase();
+ let regime="NEUTRAL";
+ let benchmark="একটি নির্দিষ্ট সংখ্যায় স্থিতিশীলতা নির্ধারণ করা যায় না।";
+ let reason="এই সূচককে অন্যান্য বাজার তথ্যের সঙ্গে মিলিয়ে দেখতে হবে।";
+
+ if(value!==null){
+
+  if(/funds rate|fed funds|ফান্ডস রেট/i.test(t)){
+   if(value>4.5)regime="BEARISH";
+   else if(value>=2.5)regime="NEUTRAL";
+   else regime="BULLISH";
+   benchmark="২.৫০%–৩.৫০% একটি তুলনামূলক রেফারেন্স সীমা।";
+   reason="সুদের হার বেশি হলে ঋণ ও বিনিয়োগের খরচ বাড়তে পারে।";
+
+  }else if(/core pce|core cpi|cpi|pce|inflation|মুদ্রাস্ফীতি/i.test(t)){
+   if(value>3.5)regime="BEARISH";
+   else if(value>=2.5)regime="NEUTRAL";
+   else regime="BULLISH";
+   benchmark="প্রায় ২% মূল্যস্ফীতি Fed-এর দীর্ঘমেয়াদি লক্ষ্য।";
+   reason="মূল্যস্ফীতি বাড়লে সুদের হার দীর্ঘদিন বেশি থাকার ঝুঁকি থাকে।";
+
+  }else if(/unemployment|বেকারত্ব/i.test(t)){
+   if(value>4.5)regime="BEARISH";
+   else regime="NEUTRAL";
+   benchmark="৩.৫০%–৪.৫০% একটি পর্যবেক্ষণ সীমা; একে স্থায়ী লক্ষ্য ধরা যাবে না।";
+   reason="বেকারত্ব দ্রুত বাড়লে অর্থনীতির দুর্বলতার ইঙ্গিত হতে পারে।";
+
+  }else if(/vix/i.test(t)){
+   if(value>25)regime="BEARISH";
+   else if(value<15)regime="BULLISH";
+   benchmark="১৫-এর নিচে কম ভয়, ১৫–২৫ মাঝারি, ২৫-এর ওপরে বেশি ভয়।";
+   reason="VIX বেশি হলে বাজারে অনিশ্চয়তা ও ঝুঁকি বাড়ার ইঙ্গিত পাওয়া যায়।";
+
+  }else if(/rsi/i.test(t)){
+   if(value<30)regime="BEARISH";
+   else if(value>70)regime="BULLISH";
+   else regime="NEUTRAL";
+   benchmark="৩০–৭০ সাধারণ পর্যবেক্ষণ সীমা; ৪৫–৫৫ মাঝামাঝি অঞ্চল।";
+   reason="RSI ৭০-এর ওপরে হলে অতিরিক্ত কেনাকাটার ঝুঁকি থাকে; এটি একা Sell সংকেত নয়।";
+
+  }else if(/fear.*greed|ভয়.*লোভ/i.test(t)){
+   if(value<25)regime="BEARISH";
+   else if(value>75)regime="BULLISH";
+   benchmark="৪০–৬০ মাঝামাঝি; ২৫-এর নিচে চরম ভয়, ৭৫-এর ওপরে চরম লোভ।";
+   reason="চরম ভয় বা লোভ বাজারের ঝুঁকি বোঝাতে সাহায্য করে।";
+
+  }else if(/sopr/i.test(t)){
+   if(value>1)regime="BULLISH";
+   else if(value<1)regime="BEARISH";
+   benchmark="১.০০-এর কাছাকাছি লাভ-ক্ষতি ছাড়া কয়েন বিক্রির ভারসাম্য নির্দেশ করে।";
+   reason="১-এর ওপরে লাভে এবং ১-এর নিচে ক্ষতিতে কয়েন বিক্রির প্রবণতা বোঝাতে পারে।";
+
+  }else if(/nupl/i.test(t)){
+   if(value<0)regime="BEARISH";
+   else if(value>=0.5)regime="BULLISH";
+   benchmark="০-এর নিচে লোকসান; ০–০.৫০ মাঝামাঝি; ০.৫০-এর ওপরে বেশি অবাস্তবায়িত লাভ।";
+   reason="NUPL বেশি হলে বাজার অতিরিক্ত আশাবাদী হওয়ার ঝুঁকিও বিবেচনা করতে হবে।";
+
+  }else if(/macd/i.test(t)){
+   if(value>0)regime="BULLISH";
+   else if(value<0)regime="BEARISH";
+   benchmark="শূন্যের ওপরে ইতিবাচক, শূন্যের নিচে নেতিবাচক।";
+   reason="MACD-এর দিক ও Signal line-এর অবস্থান একসঙ্গে দেখতে হবে।";
+
+  }else if(/long.*short|লং.*শর্ট/i.test(t)){
+   if(value>1.2)regime="BULLISH";
+   else if(value<0.8)regime="BEARISH";
+   benchmark="০.৮০–১.২০ একটি পর্যবেক্ষণ সীমা।";
+   reason="অনেক বেশি Long বা Short অবস্থান উল্টো দিকের চাপও তৈরি করতে পারে।";
+
+  }else if(/dominance|ডমিন্যান্স/i.test(t)){
+   benchmark="একটি নির্দিষ্ট স্থিতিশীল সীমা নেই; BTC ও Altcoin-এর প্রবণতা মিলিয়ে দেখতে হবে।";
+   reason="BTC Dominance বাড়া বা কমা সবসময় পুরো বাজারের দিক নির্দেশ করে না।";
+
+  }else if(/open interest|oi\b/i.test(t)){
+   benchmark="একটি নির্দিষ্ট স্থিতিশীল মান নেই; দাম ও Open Interest একসঙ্গে বিশ্লেষণ করতে হবে।";
+   reason="Open Interest বাড়া মানেই বাজার BULLISH নয়।";
+
+  }else if(/market cap|volume|price|দাম|মার্কেট ক্যাপ|ভলিউম/i.test(t)){
+   benchmark="একক সংখ্যার নির্দিষ্ট স্থিতিশীল সীমা নেই; প্রবণতা ও আগের ডেটার সঙ্গে তুলনা প্রয়োজন।";
+   reason="দাম, ভলিউম ও Market Cap-এর পরিবর্তন একসঙ্গে বিবেচনা করতে হবে।";
+  }
+ }
+
+ const regimeText={
+  BULLISH:"BULLISH · বাজারের জন্য ইতিবাচক",
+  BEARISH:"BEARISH · বাজারের জন্য নেতিবাচক",
+  NEUTRAL:"NEUTRAL · নিরপেক্ষ / নিশ্চিত দিক নেই"
+ }[regime];
+
  const timestamp=getTimestamp(m);
  const source=pick(m,["source","provider","data_source"])||"";
  const unit=options.unit||m.unit||"";
@@ -486,10 +599,36 @@ function card(title,m,options={}){
    <div class="metric-title">${esc(title)}</div>
    <span class="badge ${cls(s)}">${esc(labelStatus(s))}</span>
   </div>
+
+  <div style="
+   margin-top:9px;
+   padding:9px 10px;
+   background:#101b15;
+   border:1px solid #1b3829;
+   border-radius:6px;
+   font-size:13px;
+   line-height:1.7;
+  ">
+   <div style="font-weight:800;color:${
+    regime==="BULLISH"?"#00e58a":
+    regime==="BEARISH"?"#ff6262":"#f0c75e"
+   }">
+    বাজারের সম্ভাব্য অবস্থা: ${regimeText}
+   </div>
+   <div style="color:#c1d2c7;margin-top:4px">
+    স্থিতিশীলতার মানদণ্ড:
+    <strong style="color:#e5f3eb">${esc(benchmark)}</strong>
+   </div>
+   <div style="color:#a9bdb1;margin-top:3px">
+    ${esc(reason)}
+   </div>
+  </div>
+
   <div class="metric-value ${cls(s)==="warning"?"neutral":""}">${esc(shown)}</div>
   ${unit?`<div class="metric-unit">${esc(unit)}</div>`:""}
   ${detailHTML?`<div class="metric-details">${detailHTML}</div>`:""}
   ${options.note?`<div class="metric-note">${esc(options.note)}</div>`:""}
+
   <div class="metric-source">
    ${source?"উৎস: "+esc(source)+"<br>":""}
    আপডেট: ${esc(date(timestamp))}
@@ -528,6 +667,186 @@ async function loadFile(key,url){
   cache[key]=null;
   return {status:"ERROR",data:null,error:e.message};
  }
+}
+ 
+/* প্রতিটি কার্ডের বাজার পরিস্থিতি ও স্থিতিশীলতার মানদণ্ড */
+
+function assessMetric(title,m,options={}){
+ const name=String(title||"").toLowerCase();
+ const value=number(m);
+ const details=options.details||[];
+
+ const detailValue=label=>{
+  const item=details.find(x=>
+   String(x[0]).toLowerCase()===label.toLowerCase()
+  );
+  return item?number(item[1]):null;
+ };
+
+ const result=(regime,benchmark,reason="")=>({
+  regime,
+  benchmark,
+  reason
+ });
+
+ if(value===null){
+  return result(
+   "NEUTRAL",
+   "সংখ্যাগত মান পাওয়া যায়নি; বাজারের দিক নির্ধারণ সম্ভব নয়।"
+  );
+ }
+
+ /* FED FUNDS RATE */
+ if(name.includes("fed funds rate")||name.includes("funds rate")){
+  if(value<2.5)
+   return result("BULLISH","২.৫০%–৩.৫০%","কম সুদ অর্থায়ন ও তারল্যের জন্য সহায়ক হতে পারে।");
+  if(value<=3.5)
+   return result("BULLISH","২.৫০%–৩.৫০%","তুলনামূলক সহায়ক সুদের পরিবেশ।");
+  if(value<=4.5)
+   return result("NEUTRAL","২.৫০%–৩.৫০%","সুদের চাপ পুরোপুরি কমেনি।");
+  return result("BEARISH","২.৫০%–৩.৫০%","উচ্চ সুদ ঝুঁকিপূর্ণ সম্পদে চাপ তৈরি করতে পারে।");
+ }
+
+ /* INFLATION */
+ if(/\bcpi\b|core cpi|pce inflation|core pce/.test(name)){
+  if(value<=2.5)
+   return result("BULLISH","২.০০%–২.৫০%","মূল্যস্ফীতি নিয়ন্ত্রণে থাকলে সুদ কমার সুযোগ তৈরি হতে পারে।");
+  if(value<=3.5)
+   return result("NEUTRAL","২.০০%–২.৫০%","মূল্যস্ফীতি লক্ষ্যমাত্রার তুলনায় কিছুটা বেশি।");
+  return result("BEARISH","২.০০%–২.৫০%","উচ্চ মূল্যস্ফীতি সুদ কমানোর সুযোগ সীমিত করতে পারে।");
+ }
+
+ /* UNEMPLOYMENT */
+ if(name.includes("বেকারত্ব")||name.includes("unemployment")){
+  if(value<3.5)
+   return result("NEUTRAL","৩.৫০%–৪.৫০%","কম বেকারত্ব ইতিবাচক, তবে মজুরি ও মূল্যস্ফীতিও বিবেচ্য।");
+  if(value<=4.5)
+   return result("NEUTRAL","৩.৫০%–৪.৫০%","শ্রমবাজার তুলনামূলক স্বাভাবিক সীমায়।");
+  return result("BEARISH","৩.৫০%–৪.৫০%","বেকারত্ব বৃদ্ধি অর্থনৈতিক দুর্বলতার সংকেত হতে পারে।");
+ }
+
+ /* VIX */
+ if(name==="vix"||name.includes("volatility index")){
+  if(value<15)
+   return result("BULLISH","১৫-এর নিচে","বাজারে ভয় তুলনামূলক কম।");
+  if(value<=25)
+   return result("NEUTRAL","১৫–২৫","মাঝারি ঝুঁকি ও অনিশ্চয়তা।");
+  return result("BEARISH","২৫-এর ওপরে সতর্কতা; ৩৫-এর ওপরে উচ্চ ঝুঁকি","বাজারে ভয় ও অস্থিরতা বেশি।");
+ }
+
+ /* BTC / ETH RSI */
+ if(name.includes("rsi")){
+  if(value<30)
+   return result("BEARISH","৪৫–৫৫","বাজার দুর্বল; অতিরিক্ত বিক্রির কারণে স্বল্পমেয়াদি rebound হতে পারে।");
+  if(value<45)
+   return result("BEARISH","৪৫–৫৫","দুর্বল momentum।");
+  if(value<=55)
+   return result("NEUTRAL","৪৫–৫৫","মোটামুটি নিরপেক্ষ momentum।");
+  if(value<=70)
+   return result("BULLISH","৪৫–৫৫","ক্রয় momentum শক্তিশালী।");
+  return result("BULLISH","৪৫–৫৫; ৭০-এর ওপরে অতিরিক্ত উত্তাপের ঝুঁকি","Momentum শক্তিশালী, তবে অতিরিক্ত কেনাকাটার ঝুঁকি আছে।");
+ }
+
+ /* MACD */
+ if(name.includes("macd")){
+  if(value>0)
+   return result("BULLISH","শূন্যের ওপরে","ইতিবাচক momentum।");
+  if(value<0)
+   return result("BEARISH","শূন্যের নিচে","নেতিবাচক momentum।");
+  return result("NEUTRAL","শূন্যের কাছাকাছি","Momentum নিরপেক্ষ।");
+ }
+
+ /* BTC DOMINANCE */
+ if(name.includes("btc dominance")){
+  if(value>60)
+   return result("NEUTRAL","৪৫%–৫৫%","BTC-এর আধিপত্য বেশি; Altcoin-এর তুলনামূলক দুর্বলতার ঝুঁকি।");
+  if(value>=45)
+   return result("NEUTRAL","৪৫%–৫৫%","BTC-এর বাজার অংশ তুলনামূলক স্বাভাবিক।");
+  return result("NEUTRAL","৪৫%–৫৫%","BTC-এর আধিপত্য কম; Altcoin-এর শক্তি যাচাই প্রয়োজন।");
+ }
+
+ /* FEAR & GREED */
+ if(name.includes("fear")&&name.includes("greed")){
+  if(value<25)
+   return result("BEARISH","৪০–৬০","চরম ভয়; বিক্রির চাপ থাকতে পারে।");
+  if(value<40)
+   return result("BEARISH","৪০–৬০","বাজারে ভয় বেশি।");
+  if(value<=60)
+   return result("NEUTRAL","৪০–৬০","মনোভাব তুলনামূলক ভারসাম্যপূর্ণ।");
+  if(value<=75)
+   return result("BULLISH","৪০–৬০","বাজারে ইতিবাচক মনোভাব।");
+  return result("BULLISH","৪০–৬০; ৭৫-এর ওপরে অতিরিক্ত আশাবাদের ঝুঁকি","আশাবাদ বেশি, তাই correction-এর ঝুঁকি বিবেচ্য।");
+ }
+
+ /* ALTCOIN SEASON */
+ if(name.includes("altcoin season")){
+  if(value>=75)
+   return result("BULLISH","৭৫–১০০","Altcoin Season-এর শক্তিশালী সংকেত।");
+  if(value<=25)
+   return result("BEARISH","২৫-এর নিচে","BTC-এর তুলনায় Altcoin দুর্বল।");
+  return result("NEUTRAL","২৫–৭৫-এর মাঝামাঝি","স্পষ্ট Altcoin Season নিশ্চিত নয়।");
+ }
+
+ /* SOPR */
+ if(name.includes("sopr")){
+  if(value>1)
+   return result("BULLISH","১.০০-এর ওপরে","গড়ে লাভে কয়েন স্থানান্তর হচ্ছে।");
+  if(value<1)
+   return result("BEARISH","১.০০-এর নিচে","গড়ে লোকসানে কয়েন স্থানান্তর হচ্ছে।");
+  return result("NEUTRAL","১.০০","লাভ-লোকসানের ভারসাম্য।");
+ }
+
+ /* NUPL */
+ if(name.includes("nupl")){
+  if(value<0)
+   return result("BEARISH","০-এর কাছাকাছি বা ওপরে","সামগ্রিক unrealized loss-এর ইঙ্গিত।");
+  if(value<0.5)
+   return result("NEUTRAL","০.০০–০.৫০","লাভের অবস্থা আছে, তবে অতিরিক্ত উত্তাপ নয়।");
+  return result("BULLISH","০.০০–০.৫০","লাভের অবস্থা শক্তিশালী; উচ্চ মানে অতিরিক্ত উত্তাপের ঝুঁকি।");
+ }
+
+ /* LONG / SHORT RATIO */
+ if(name.includes("long / short")||name.includes("long short")){
+  if(value>1.2)
+   return result("BULLISH","০.৮০–১.২০","Long অবস্থান বেশি; অতিরিক্ত Long জমার ঝুঁকিও আছে।");
+  if(value<0.8)
+   return result("BEARISH","০.৮০–১.২০","Short অবস্থান বেশি।");
+  return result("NEUTRAL","০.৮০–১.২০","Long ও Short অবস্থান তুলনামূলক ভারসাম্যপূর্ণ।");
+ }
+
+ /* ORDER BOOK IMBALANCE */
+ if(name.includes("imbalance")){
+  if(value>5)
+   return result("BULLISH","−৫% থেকে +৫%","Bid-এর চাপ বেশি।");
+  if(value< -5)
+   return result("BEARISH","−৫% থেকে +৫%","Ask-এর চাপ বেশি।");
+  return result("NEUTRAL","−৫% থেকে +৫%","Bid ও Ask-এর ভারসাম্য তুলনামূলক স্বাভাবিক।");
+ }
+
+ /* TAKER BUY / SELL */
+ if(name.includes("taker")){
+  if(value>1.05)
+   return result("BULLISH","০.৯৫–১.০৫","ক্রেতার আক্রমণাত্মক চাপ বেশি।");
+  if(value<0.95)
+   return result("BEARISH","০.৯৫–১.০৫","বিক্রেতার আক্রমণাত্মক চাপ বেশি।");
+  return result("NEUTRAL","০.৯৫–১.০৫","ক্রয়-বিক্রয়ের চাপ কাছাকাছি।");
+ }
+
+ /* MARKET RISK SCORE */
+ if(name.includes("risk score")){
+  if(value>=7)
+   return result("BEARISH","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","ঝুঁকির স্কোর বেশি।");
+  if(value>=4)
+   return result("NEUTRAL","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","মাঝারি ঝুঁকি।");
+  return result("BULLISH","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","ঝুঁকি তুলনামূলক কম।");
+ }
+
+ /* PRICE, MARKET CAP, OPEN INTEREST, YIELD, DXY ইত্যাদি */
+ return result(
+  "NEUTRAL",
+  "একক সংখ্যার নির্দিষ্ট স্থিতিশীল সীমা নেই",
+  "এই সূচকের পরিবর্তনের দিক, আগের ডেটা ও অন্যান্য সূচকের সঙ্গে মিলিয়ে বাজারের অবস্থা নির্ধারণ করতে হবে।"
+ );
 }
 
 /* GLOBAL MARKET */
