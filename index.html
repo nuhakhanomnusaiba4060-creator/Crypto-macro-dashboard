@@ -35,7 +35,7 @@ button{font:inherit}
 }
 .logo{font-size:23px;font-weight:900;color:var(--green);letter-spacing:1px}
 .logo small{display:block;color:var(--muted);font-size:12px;letter-spacing:1px;margin-top:7px}
-.side-title{font-size:13px;color:var(--muted);margin:27px 9px 10px}
+.side-title{font-size:14px;color:var(--muted);margin:27px 9px 10px}
 .nav-list{display:grid;gap:5px}
 .nav{
  display:block;padding:12px 10px;border-radius:7px;
@@ -83,19 +83,19 @@ button:disabled{opacity:.5;cursor:wait}
 .metric.warning:before{background:var(--yellow)}
 .metric.danger:before{background:var(--red)}
 .metric-head{display:flex;justify-content:space-between;gap:7px;align-items:flex-start}
-.metric-title{font-size:15px;font-weight:700;line-height:1.6}
+.metric-title{font-size:16px;font-weight:700;line-height:1.6}
 .metric-value{font-size:30px;font-weight:900;color:var(--green);margin:13px 0 5px;overflow-wrap:anywhere}
 .metric-value.neutral{color:var(--yellow)}
-.metric-unit{font-size:13px;color:var(--muted);line-height:1.6}
+.metric-unit{font-size:14px;color:var(--muted);line-height:1.6}
 .badge{font-size:12px;padding:5px 7px;border-radius:5px;background:#123222;color:var(--green);white-space:nowrap}
 .badge.warning{background:#342a13;color:var(--yellow)}
 .badge.danger{background:#35151b;color:var(--red)}
 .metric-details{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
 .detail{background:#101b15;padding:9px;border-radius:5px;min-width:0}
-.detail span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
-.detail strong{font-size:14px;overflow-wrap:anywhere}
+.detail span{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+.detail strong{font-size:15px;overflow-wrap:anywhere}
 .metric-note{font-size:13px;color:#b9cbbf;line-height:1.7;border-top:1px solid #1b3025;padding-top:9px;margin-top:10px}
-.metric-source{font-size:12px;color:#9aafa1;line-height:1.7;margin-top:9px;overflow-wrap:anywhere}
+.metric-source{font-size:13px;color:#9aafa1;line-height:1.7;margin-top:9px;overflow-wrap:anywhere}
 .error-panel{
  display:none;border:1px solid #75303a;background:#241014;color:#ff9aa5;
  padding:12px;border-radius:8px;margin-bottom:14px;font-size:14px;line-height:1.7
@@ -103,18 +103,21 @@ button:disabled{opacity:.5;cursor:wait}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:520px;font-size:14px}
 th,td{padding:10px 9px;border-bottom:1px solid #1b3025;text-align:left}
-th{color:var(--muted);font-size:12px}
+th{color:var(--muted);font-size:13px}
 td{color:#d5e6db}
-.good{color:var(--green)!important}.bad{color:var(--red)!important}.warn{color:var(--yellow)!important}
 .decision-box{
  border:1px solid var(--border);border-radius:9px;padding:17px;
  background:linear-gradient(140deg,#102018,#09100c)
 }
-.decision-main{font-size:34px;font-weight:900;color:var(--yellow);margin:10px 0}
+.regime-label{font-size:16px;color:var(--muted);font-weight:700}
+.regime-main{font-size:32px;font-weight:900;margin:8px 0 12px;overflow-wrap:anywhere}
+.decision-label{font-size:15px;color:var(--muted);margin-top:18px}
+.decision-main{font-size:34px;font-weight:900;color:var(--yellow);margin:8px 0}
 .decision-text{font-size:15px;color:#c1d2c7;line-height:1.8}
 .list{margin:8px 0;padding-left:20px;color:#c1d2c7;font-size:14px;line-height:1.9}
 .footer{text-align:center;color:#9aafa1;font-size:13px;padding:25px 10px;line-height:1.9}
 .hidden{display:none!important}
+
 @media(max-width:1100px){
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sidebar{width:205px}
@@ -124,21 +127,22 @@ td{color:#d5e6db}
  .sidebar{position:relative;width:100%;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--border)}
  .logo{font-size:21px}.side-title,.sidebar-note{display:none}
  .nav-list{display:flex;overflow-x:auto;gap:5px;margin-top:12px}
- .nav{white-space:nowrap;padding:10px;font-size:13px}
+ .nav{white-space:nowrap;padding:11px;font-size:14px}
  .main{padding:13px}
- .page-title{font-size:21px}
- .page-subtitle{font-size:13px}
+ .page-title{font-size:22px}
+ .page-subtitle{font-size:14px}
  .grid,.grid.two,.grid.three{grid-template-columns:1fr}
- .section-heading h2{font-size:19px}
- .section-heading span{font-size:12px}
+ .section-heading h2{font-size:20px}
+ .section-heading span{font-size:13px}
  .metric{padding:15px}
- .metric-title{font-size:16px}
- .metric-value{font-size:29px}
- .metric-unit{font-size:14px}
- .metric-source{font-size:12px}
- .detail span{font-size:12px}
- .detail strong{font-size:14px}
+ .metric-title{font-size:17px}
+ .metric-value{font-size:31px}
+ .metric-unit{font-size:15px}
+ .metric-source{font-size:13px}
+ .detail span{font-size:13px}
+ .detail strong{font-size:15px}
  .panel{padding:13px}
+ .regime-main{font-size:27px}
 }
 </style>
 </head>
@@ -253,7 +257,7 @@ td{color:#d5e6db}
  </div>
 
  <div class="panel" id="scenarioPanel">
-  <div class="section-heading"><h2>BTC পরবর্তী ৪৮ ঘণ্টার সম্ভাব্য পরিস্থিতি</h2><span>Scenario Analysis · Forecast Guarantee নয়</span></div>
+  <div class="section-heading"><h2>BTC পরবর্তী ৪৮ ঘণ্টার সম্ভাব্য পরিস্থিতি</h2><span>Scenario Analysis · নিশ্চয়তা নয়</span></div>
   <div class="grid three" id="scenarioGrid"></div>
  </div>
 </section>
@@ -305,22 +309,19 @@ const FILES={
 const $=id=>document.getElementById(id);
 const cache={};
 
-/*
- * Freshness policy:
- * সাধারণ বাজার ও Exchange Data: 24 ঘণ্টা
- * ETF Flow: 72 ঘণ্টা
- * On-chain: 7 দিন
- * Macro: 45 দিন
- * Cycle Daily Data: 48 ঘণ্টা
- *
- * Timestamp না থাকলে কোনো তথ্য দেখানো হবে না।
- */
+/* ডেটার ধরন অনুযায়ী সর্বোচ্চ গ্রহণযোগ্য বয়স */
 const MAX_AGE={
- default:24,
+ default:0.5,
+ market:0.5,
+ spot:5/60,
+ derivatives:0.5,
+ technical:36,
+ sentiment:30,
  macro:45*24,
  etf:72,
- onchain:7*24,
- cycle:48
+ onchain:48,
+ cycle:48,
+ scenario:1.5
 };
 
 function obj(v){
@@ -350,15 +351,9 @@ function number(v){
 
 function getTimestamp(m){
  return pick(m,[
-  "source_updated_at",
-  "observation_date",
-  "observed_at",
-  "snapshot_retrieved_at",
-  "candle_close_time",
-  "updated_at",
-  "timestamp",
-  "fetched_at",
-  "generated_at"
+  "source_updated_at","observation_date","observed_at",
+  "snapshot_retrieved_at","candle_close_time",
+  "updated_at","timestamp","fetched_at","generated_at"
  ]);
 }
 
@@ -372,7 +367,7 @@ function ageHours(timestamp){
 function statusOf(m){
  if(!m||typeof m!=="object")return "UNAVAILABLE";
  const s=String(m.status||m.quality||"").toUpperCase();
- if(["ERROR","INVALID","UNAVAILABLE","STALE","TIME_UNKNOWN"].includes(s))return s;
+ if(["ERROR","INVALID","UNAVAILABLE","STALE","TIME_UNKNOWN","UNVERIFIED"].includes(s))return s;
  if(["OK","FRESH","PARTIAL","PROXY_ONLY"].includes(s))return s;
  return "UNVERIFIED";
 }
@@ -383,17 +378,16 @@ function isUsable(m,category="default"){
  const s=statusOf(m);
  if(["ERROR","INVALID","UNAVAILABLE","STALE","TIME_UNKNOWN","UNVERIFIED"].includes(s))return false;
 
+ const raw=m.value??m.current??m.price??m.last??m.amount;
  const v=number(m);
- if(v===null)return false;
+ if(v===null&&!(typeof raw==="string"&&raw.trim()))return false;
 
  const timestamp=getTimestamp(m);
  if(!timestamp)return false;
 
  const age=ageHours(timestamp);
  const limit=MAX_AGE[category]??MAX_AGE.default;
-
- if(age<0||age>limit)return false;
- return true;
+ return age>=0&&age<=limit;
 }
 
 function fmt(v,d=2){
@@ -441,10 +435,8 @@ function esc(v){
 
 function labelStatus(s){
  return ({
-  OK:"যাচাইকৃত",
-  FRESH:"সতেজ",
-  PARTIAL:"আংশিক",
-  PROXY_ONLY:"Proxy Data"
+  OK:"যাচাইকৃত",FRESH:"সতেজ",
+  PARTIAL:"আংশিক",PROXY_ONLY:"Proxy Data"
  })[s]||"";
 }
 
@@ -460,17 +452,23 @@ function formatValue(v,format){
  return fmt(v,2);
 }
 
-/* Create a card only when the metric passes validation. */
+/* যাচাই পাস না করলে কোনো কার্ড তৈরি হবে না */
 function card(title,m,options={}){
  const category=options.category||"default";
  if(!isUsable(m,category))return "";
 
  const s=statusOf(m);
+ const raw=m.value??m.current??m.price??m.last??m.amount;
  const value=number(m);
- const shown=formatValue(value,options.format);
- if(shown==="")return "";
+ const shown=value===null?
+  (typeof raw==="string"?raw.trim():""):
+  formatValue(value,options.format);
 
- const details=(options.details||[]).filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=="");
+ if(!shown)return "";
+
+ const details=(options.details||[])
+  .filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=="");
+
  const detailHTML=details.map(x=>`
   <div class="detail">
    <span>${esc(x[0])}</span>
@@ -489,7 +487,7 @@ function card(title,m,options={}){
    <span class="badge ${cls(s)}">${esc(labelStatus(s))}</span>
   </div>
   <div class="metric-value ${cls(s)==="warning"?"neutral":""}">${esc(shown)}</div>
-  <div class="metric-unit">${esc(unit)}</div>
+  ${unit?`<div class="metric-unit">${esc(unit)}</div>`:""}
   ${detailHTML?`<div class="metric-details">${detailHTML}</div>`:""}
   ${options.note?`<div class="metric-note">${esc(options.note)}</div>`:""}
   <div class="metric-source">
@@ -499,24 +497,15 @@ function card(title,m,options={}){
  </article>`;
 }
 
-/* Render only real cards. Hide the complete section if no card exists. */
 function renderGrid(id,html){
  const element=$(id);
  if(!element)return false;
+
  element.innerHTML=html||"";
- const section=element.closest(".section");
  const panel=element.closest(".panel");
 
  if(panel){
   panel.classList.toggle("hidden",!html);
-  if(!html)panel.style.display="none";
-  else panel.style.display="";
- }
-
- if(section){
-  const hasContent=[...section.querySelectorAll(".grid,.table-wrap")]
-   .some(x=>x.innerHTML.trim()!=="");
-  section.classList.toggle("visible",hasContent);
  }
 
  return !!html;
@@ -525,12 +514,6 @@ function renderGrid(id,html){
 function addCard(list,title,m,options={}){
  const html=card(title,m,options);
  if(html)list.push(html);
-}
-
-function metricObject(value,meta){
- if(value===null||value===undefined)return null;
- if(typeof value==="object")return value;
- return null;
 }
 
 async function loadFile(key,url){
@@ -558,28 +541,28 @@ function buildGlobal(m){
  const e=obj(a.ethereum);
 
  addCard(cards,"মোট ক্রিপ্টো বাজারের মূল্য",g.total_market_cap_usd,{
-  format:compact,unit:"USD"
+  format:compact,unit:"USD",category:"market"
  });
  addCard(cards,"২৪ ঘণ্টার মোট লেনদেন",g.total_volume_24h_usd,{
-  format:compact,unit:"USD"
+  format:compact,unit:"USD",category:"market"
  });
  addCard(cards,"BTC Dominance",g.btc_dominance_pct,{
-  format:pct,unit:"বাজারের অংশ"
+  format:pct,unit:"বাজারের অংশ",category:"market"
  });
  addCard(cards,"ETH Dominance",g.eth_dominance_pct,{
-  format:pct,unit:"বাজারের অংশ"
+  format:pct,unit:"বাজারের অংশ",category:"market"
  });
  addCard(cards,"BTC Spot Price",b.price_usd,{
-  format:money,unit:"USD"
+  format:money,unit:"USD",category:"market"
  });
  addCard(cards,"BTC ২৪ ঘণ্টার পরিবর্তন",b.change_24h_pct,{
-  format:pct,unit:"২৪ ঘণ্টা"
+  format:pct,unit:"২৪ ঘণ্টা",category:"market"
  });
  addCard(cards,"ETH Spot Price",e.price_usd,{
-  format:money,unit:"USD"
+  format:money,unit:"USD",category:"market"
  });
  addCard(cards,"ETH ২৪ ঘণ্টার পরিবর্তন",e.change_24h_pct,{
-  format:pct,unit:"২৪ ঘণ্টা"
+  format:pct,unit:"২৪ ঘণ্টা",category:"market"
  });
 
  if(cards.length&&m.generated_at){
@@ -592,7 +575,7 @@ function buildGlobal(m){
 function technicalCard(symbol,t){
  if(!t)return "";
  const p=t.price_usdt;
- if(!isUsable(p))return "";
+ if(!isUsable(p,"technical"))return "";
 
  const i=obj(t.indicators);
  const details=[
@@ -609,7 +592,7 @@ function technicalCard(symbol,t){
  ].filter(x=>x[1]!=="");
 
  return card(symbol+" টেকনিক্যাল ডেটা",p,{
-  format:money,unit:"USDT",details,
+  format:money,unit:"USDT",category:"technical",details,
   note:"বন্ধ Daily Candle-এর সূচক। Tick-by-tick Signal নয়।"
  });
 }
@@ -649,8 +632,7 @@ function buildETF(l){
 
  const statusMetric={
   value:e.classification||e.status,
-  status:e.status,
-  source:e.source,
+  status:e.status,source:e.source,
   source_updated_at:e.source_updated_at,
   fetched_at:e.fetched_at
  };
@@ -663,13 +645,13 @@ function buildETF(l){
 }
 
 /* DERIVATIVES */
-function buildDerivatives(a,l){
+function buildDerivatives(a){
  const d=obj(a?.derivatives);
  const cards=[];
 
  for(const [name,x] of [["BTC",obj(d.BTCUSDT)],["ETH",obj(d.ETHUSDT)]]){
   addCard(cards,name+" Open Interest",x.open_interest_usd,{
-   format:compact,unit:"USD",category:"default",
+   format:compact,unit:"USD",category:"derivatives",
    details:[
     ["২৪ ঘণ্টার পরিবর্তন",pct(x.open_interest_change_24h_pct)],
     ["Exchange সংখ্যা",fmt(x.open_interest_exchange_count,0)]
@@ -677,7 +659,7 @@ function buildDerivatives(a,l){
   });
 
   addCard(cards,name+" Funding Rate",x.funding_avg_8h||x.last_funding_rate,{
-   format:v=>fmt(v,6),unit:"Funding Rate",
+   format:v=>fmt(v,6),unit:"Funding Rate",category:"derivatives",
    details:[
     ["APR",pct(x.funding_apr_pct)],
     ["Exchange সংখ্যা",fmt(x.funding_exchange_count,0)]
@@ -685,7 +667,7 @@ function buildDerivatives(a,l){
   });
 
   addCard(cards,name+" Long / Short Ratio",x.global_long_short_ratio,{
-   format:v=>fmt(v,3),unit:"Ratio"
+   format:v=>fmt(v,3),unit:"Ratio",category:"derivatives"
   });
  }
  return renderGrid("derivativeGrid",cards.join(""));
@@ -702,7 +684,7 @@ function buildSpot(a){
   const t=obj(taker[sym]);
 
   addCard(cards,sym+" Order Book Imbalance",b.imbalance_percent,{
-   format:pct,unit:"Bid / Ask Imbalance",
+   format:pct,unit:"Bid / Ask Imbalance",category:"spot",
    details:[
     ["Bid Value",compact(b.bid_value_usdt)],
     ["Ask Value",compact(b.ask_value_usdt)]
@@ -711,7 +693,7 @@ function buildSpot(a){
   });
 
   addCard(cards,sym+" Spot Taker Buy/Sell",t.taker_buy_sell_ratio,{
-   format:v=>fmt(v,3),unit:"Buy / Sell Ratio",
+   format:v=>fmt(v,3),unit:"Buy / Sell Ratio",category:"spot",
    details:[
     ["Buy Volume",compact(t.taker_buy_quote_volume)],
     ["Sell Volume",compact(t.taker_sell_quote_volume)]
@@ -724,14 +706,13 @@ function buildSpot(a){
  const breadthCards=[];
 
  addCard(breadthCards,"Spot Advancing / Declining",breadth.advance_decline_ratio,{
-  format:v=>fmt(v,3),unit:"Advance / Decline Ratio",
+  format:v=>fmt(v,3),unit:"Advance / Decline Ratio",category:"spot",
   details:[
    ["বাড়ছে",fmt(breadth.advancing_pairs,0)],
    ["কমছে",fmt(breadth.declining_pairs,0)],
    ["পরিমাপ করা Pair",fmt(breadth.measured_pairs,0)]
   ]
  });
-
  return renderGrid("breadthGrid",breadthCards.join(""));
 }
 
@@ -768,27 +749,17 @@ function buildMacro(m){
  const metrics=obj(m?.metrics);
  const specs=[
   ["Fed Funds Rate","fed_funds_rate"],
-  ["CPI","cpi"],
-  ["Core CPI","core_cpi"],
-  ["PCE Inflation","pce"],
-  ["Core PCE","core_pce"],
-  ["বেকারত্ব","unemployment"],
-  ["Nonfarm Payrolls","nonfarm_payrolls"],
-  ["US 2Y Yield","yield_2y"],
-  ["US 10Y Yield","yield_10y"],
-  ["US 30Y Yield","yield_30y"],
-  ["10Y-2Y Yield Spread","yield_curve_10y_2y"],
-  ["VIX","vix"],
-  ["US Dollar Index Proxy","usd_broad_index"],
-  ["S&P 500","sp500"],
-  ["NASDAQ","nasdaq"],
-  ["USD / JPY","usd_jpy"],
-  ["WTI Oil","oil"],
-  ["Gold","gold"],
+  ["CPI","cpi"],["Core CPI","core_cpi"],
+  ["PCE Inflation","pce"],["Core PCE","core_pce"],
+  ["বেকারত্ব","unemployment"],["Nonfarm Payrolls","nonfarm_payrolls"],
+  ["US 2Y Yield","yield_2y"],["US 10Y Yield","yield_10y"],
+  ["US 30Y Yield","yield_30y"],["10Y-2Y Yield Spread","yield_curve_10y_2y"],
+  ["VIX","vix"],["US Dollar Index Proxy","usd_broad_index"],
+  ["S&P 500","sp500"],["NASDAQ","nasdaq"],["USD / JPY","usd_jpy"],
+  ["WTI Oil","oil"],["Gold","gold"],
   ["Fed Balance Sheet","fed_balance_sheet"],
   ["Treasury General Account","treasury_general_account"],
-  ["Reverse Repo","reverse_repo"],
-  ["M2 Money Supply","m2_money_supply"]
+  ["Reverse Repo","reverse_repo"],["M2 Money Supply","m2_money_supply"]
  ];
 
  const cards=[];
@@ -810,7 +781,9 @@ function buildMacro(m){
  for(const key of reportNames){
   const r=obj(reports[key]);
   const decision=r.DECISION;
-  const reportTime=pick(r,["source_updated_at","observation_date","updated_at","fetched_at"]);
+  const reportTime=pick(r,[
+   "source_updated_at","observation_date","updated_at","fetched_at"
+  ]);
   if(!decision||!reportTime||ageHours(reportTime)>MAX_AGE.macro)continue;
 
   const text=[
@@ -822,9 +795,9 @@ function buildMacro(m){
 
   reportCards.push(`
    <article class="metric">
-    <div class="metric-title">${esc("অর্থনৈতিক প্রতিবেদন · "+key.toUpperCase())}</div>
+    <div class="metric-title">অর্থনৈতিক প্রতিবেদন · ${esc(key.toUpperCase())}</div>
     <div class="metric-value" style="font-size:21px">${esc(decision)}</div>
-    <div class="metric-note">${esc(text)}</div>
+    ${text?`<div class="metric-note">${esc(text)}</div>`:""}
     <div class="metric-source">আপডেট: ${esc(date(reportTime))}</div>
    </article>
   `);
@@ -833,38 +806,26 @@ function buildMacro(m){
 }
 
 /* ALTCOIN */
-function buildAltcoins(m,a,c){
+function buildAltcoins(m,a){
  const g=obj(m?.global_market);
  const breadth=obj(a?.spot_market_activity?.breadth);
  const cards=[];
 
  addCard(cards,"Altcoin Market Cap",g.total_altcoin_market_cap_usd,{
-  format:compact,unit:"USD"
+  format:compact,unit:"USD",category:"market"
  });
  addCard(cards,"BTC Dominance",g.btc_dominance_pct,{
-  format:pct,unit:"Market Share"
+  format:pct,unit:"Market Share",category:"market"
  });
  addCard(cards,"ETH Dominance",g.eth_dominance_pct,{
-  format:pct,unit:"Market Share"
+  format:pct,unit:"Market Share",category:"market"
  });
  addCard(cards,"Altcoin Advancing / Declining",breadth.advance_decline_ratio,{
-  format:v=>fmt(v,3),unit:"Ratio",
+  format:v=>fmt(v,3),unit:"Ratio",category:"spot",
   details:[
    ["বাড়ছে",fmt(breadth.advancing_pairs,0)],
    ["কমছে",fmt(breadth.declining_pairs,0)]
   ]
- });
-
- const alt=obj(c?.altcoin_season);
- addCard(cards,"Altcoin Season Index",alt,{
-  format:v=>fmt(v,0)+"/100",
-  unit:alt.label||alt.classification||"Index",
-  category:"cycle"
- });
-
- const ethbtc=c?.eth_btc_ratio;
- addCard(cards,"ETH / BTC Ratio",ethbtc,{
-  format:v=>fmt(v,5),unit:"BTC per ETH",category:"cycle"
  });
 
  return renderGrid("altcoinGrid",cards.join(""));
@@ -873,8 +834,10 @@ function buildAltcoins(m,a,c){
 /* CRYPTO CYCLE */
 function buildCycle(c){
  if(!c){
-  ["cycleGrid","cycleBtcGrid","cycleAltcoinGrid","cycleOnchainGrid",
-   "cycleRiskGrid","scenarioGrid"].forEach(id=>renderGrid(id,""));
+  [
+   "cycleGrid","cycleBtcGrid","cycleAltcoinGrid",
+   "cycleOnchainGrid","cycleRiskGrid","scenarioGrid"
+  ].forEach(id=>renderGrid(id,""));
   $("cycleHistory").innerHTML="";
   return;
  }
@@ -886,39 +849,37 @@ function buildCycle(c){
  const caps=obj(c.altcoin_market_caps);
  const chain=obj(c.on_chain_context);
  const cards=[];
-
  const cycleTime=c.generated_at;
+
  if(cycleTime&&ageHours(cycleTime)<=MAX_AGE.cycle){
-  const cycleStatus={
+  addCard(cards,"বর্তমান Market Cycle",{
    value:current.zone||current.zone_code,
-   status:"OK",
-   source:c.engine||"Cycle Engine",
+   status:"OK",source:c.engine||"Cycle Engine",
    source_updated_at:cycleTime
-  };
-  addCard(cards,"বর্তমান Market Cycle",cycleStatus,{
+  },{
    format:v=>String(v),
    unit:current.zone_code||"Cycle Classification",
    category:"cycle",
    details:[
-    ["Bull Run Status",tracker.label||current.bull_run_label||""],
-    ["Data Quality",c.data_quality||""]
+    ["Bull Run Status",tracker.label||current.bull_run_label],
+    ["Data Quality",c.data_quality]
    ]
   });
 
-  const bullStatus={
+  addCard(cards,"Bull Run Tracker",{
    value:tracker.label||tracker.status,
-   status:"OK",
-   source:c.engine||"Cycle Engine",
+   status:"OK",source:c.engine||"Cycle Engine",
    source_updated_at:cycleTime
-  };
-  addCard(cards,"Bull Run Tracker",bullStatus,{
-   format:v=>String(v),unit:tracker.status||"Cycle Status",category:"cycle",
+  },{
+   format:v=>String(v),unit:tracker.status||"Cycle Status",
+   category:"cycle",
    details:[
-    ["Phase Start",tracker.start_date||""],
+    ["Phase Start",tracker.start_date],
     ["বর্তমান Phase-এ দিন",fmt(tracker.days_in_current_phase,0)]
    ]
   });
  }
+
  addCard(cards,"Altcoin Season Index",alt,{
   format:v=>fmt(v,0)+"/100",
   unit:alt.label||alt.classification||"Index",
@@ -934,10 +895,8 @@ function buildCycle(c){
  },{
   format:money,unit:"USD",category:"cycle",
   details:[
-   ["MA20",money(btc.ma20)],
-   ["MA50",money(btc.ma50)],
-   ["MA200",money(btc.ma200)],
-   ["RSI14",fmt(btc.rsi14,2)]
+   ["MA20",money(btc.ma20)],["MA50",money(btc.ma50)],
+   ["MA200",money(btc.ma200)],["RSI14",fmt(btc.rsi14,2)]
   ]
  });
 
@@ -971,17 +930,16 @@ function buildCycle(c){
   format:v=>fmt(v,5),unit:"BTC per ETH",category:"cycle"
  });
  addCard(altCards,"Altcoin Season",alt,{
-  format:v=>fmt(v,0)+"/100",unit:alt.label||"Index",category:"cycle"
+  format:v=>fmt(v,0)+"/100",
+  unit:alt.label||"Index",category:"cycle"
  });
  renderGrid("cycleAltcoinGrid",altCards.join(""));
 
  /* ON-CHAIN CYCLE */
  const chainCards=[];
  const chainSpecs=[
-  ["MVRV Ratio",chain.mvrv],
-  ["NUPL",chain.nupl],
-  ["SOPR",chain.sopr],
-  ["Exchange Netflow",chain.exchange_netflow],
+  ["MVRV Ratio",chain.mvrv],["NUPL",chain.nupl],
+  ["SOPR",chain.sopr],["Exchange Netflow",chain.exchange_netflow],
   ["Exchange Reserves",chain.exchange_reserves],
   ["Whale Activity",chain.whale_activity]
  ];
@@ -999,14 +957,14 @@ function buildCycle(c){
   unit:c.recession_risk?.unit||"Percentage Points",
   category:"macro",
   details:[
-   ["Classification",c.recession_risk?.classification||""],
-   ["Risk Level",c.recession_risk?.risk_level||""],
-   ["Frequency",c.recession_risk?.frequency||""]
+   ["Classification",c.recession_risk?.classification],
+   ["Risk Level",c.recession_risk?.risk_level],
+   ["Frequency",c.recession_risk?.frequency]
   ]
  });
  renderGrid("cycleRiskGrid",riskCards.join(""));
 
- /* CYCLE HISTORY: only retain snapshots with valid dates and values */
+ /* CYCLE HISTORY */
  const history=Array.isArray(c.cycle_history)?c.cycle_history:[];
  const recent=history.filter(x=>
   x&&x.date&&Number.isFinite(Number(x.btc_price))
@@ -1038,8 +996,6 @@ function buildCycle(c){
  }else{
   $("cycleHistory").innerHTML="";
  }
- $("cycleRiskPanel").classList.toggle("hidden",
-  !riskCards.length&&!recent.length);
 
  /* BTC 48H SCENARIO */
  const scenario=obj(c.scenario_48h);
@@ -1049,66 +1005,54 @@ function buildCycle(c){
  ]);
 
  if(scenario.status==="OK"&&scenarioTimestamp&&
-    ageHours(scenarioTimestamp)<=MAX_AGE.default){
+    ageHours(scenarioTimestamp)<=MAX_AGE.scenario){
 
-  const source=scenario.source||"BTCUSDT 1H";
   const common={
-   status:"OK",source,
+   status:"OK",
+   source:scenario.source||"BTCUSDT 1H",
    source_updated_at:scenarioTimestamp
   };
 
-  const bias={
-   ...common,
-   value:scenario.bias
-  };
-  addCard(scenarioCards,"বর্তমান ৪৮ ঘণ্টার প্রবণতা",bias,{
+  addCard(scenarioCards,"বর্তমান ৪৮ ঘণ্টার প্রবণতা",{
+   ...common,value:scenario.bias
+  },{
    format:v=>String(v),unit:"Scenario Bias"
   });
 
-  const price={
-   ...common,
-   value:scenario.price
-  };
-  addCard(scenarioCards,"বর্তমান BTC Price",price,{
+  addCard(scenarioCards,"বর্তমান BTC Price",{
+   ...common,value:scenario.price
+  },{
    format:money,unit:"USD"
   });
 
-  const atr={
-   ...common,
-   value:scenario.atr_48h_reference_pct
-  };
-  addCard(scenarioCards,"৪৮ ঘণ্টার ATR Reference",atr,{
+  addCard(scenarioCards,"৪৮ ঘণ্টার ATR Reference",{
+   ...common,value:scenario.atr_48h_reference_pct
+  },{
    format:pct,unit:"Volatility Reference",
    note:"এটি সম্ভাব্য দামের নিশ্চয়তা বা পূর্বাভাস নয়।"
   });
 
   const bull=obj(scenario.bullish);
-  if(bull.confirmation_level!==undefined){
-   const bullMetric={
-    ...common,value:bull.confirmation_level
-   };
-   addCard(scenarioCards,"Bullish Confirmation Level",bullMetric,{
-    format:money,unit:"1H Candle Close",
-    details:[
-     ["Reference Range",Array.isArray(bull.reference_range)?bull.reference_range.map(money).join(" – "):""],
-     ["Invalidation",money(bull.invalidation)]
-    ]
-   });
-  }
+  addCard(scenarioCards,"Bullish Confirmation Level",{
+   ...common,value:bull.confirmation_level
+  },{
+   format:money,unit:"1H Candle Close",
+   details:[
+    ["Reference Range",Array.isArray(bull.reference_range)?bull.reference_range.map(money).join(" – "):""],
+    ["Invalidation",money(bull.invalidation)]
+   ]
+  });
 
   const bear=obj(scenario.bearish);
-  if(bear.confirmation_level!==undefined){
-   const bearMetric={
-    ...common,value:bear.confirmation_level
-   };
-   addCard(scenarioCards,"Bearish Confirmation Level",bearMetric,{
-    format:money,unit:"1H Candle Close",
-    details:[
-     ["Reference Range",Array.isArray(bear.reference_range)?bear.reference_range.map(money).join(" – "):""],
-     ["Invalidation",money(bear.invalidation)]
-    ]
-   });
-  }
+  addCard(scenarioCards,"Bearish Confirmation Level",{
+   ...common,value:bear.confirmation_level
+  },{
+   format:money,unit:"1H Candle Close",
+   details:[
+    ["Reference Range",Array.isArray(bear.reference_range)?bear.reference_range.map(money).join(" – "):""],
+    ["Invalidation",money(bear.invalidation)]
+   ]
+  });
  }
  renderGrid("scenarioGrid",scenarioCards.join(""));
 }
@@ -1117,54 +1061,57 @@ function buildCycle(c){
 function buildSentiment(m,l,d,z){
  const cards=[];
  const fg=m?.fear_greed;
+
  addCard(cards,"Fear & Greed Index",fg,{
   format:v=>fmt(v,0)+"/100",
-  unit:fg?.classification||"Sentiment"
+  unit:fg?.classification||"Sentiment",
+  category:"sentiment"
  });
 
  const macro=obj(d?.macro_analysis);
  const zone=obj(z);
 
- const riskValue=macro.risk_score;
- const riskMetric={
-  value:riskValue,
-  status:macro.risk_score===undefined?"UNAVAILABLE":"OK",
-  source:"Decision Engine",
-  source_updated_at:d?.generated_at
- };
- addCard(cards,"Market Risk Score",riskMetric,{
-  format:v=>fmt(v,0),unit:macro.risk_level||"Risk Score"
- });
+ /* অসম্পূর্ণ Macro Risk Score-কে শূন্য বা স্বাভাবিক হিসেবে দেখানো হবে না */
+ if(!macro.insufficient_data&&number(macro.risk_score)!==null){
+  addCard(cards,"Market Risk Score",{
+   value:macro.risk_score,status:"OK",
+   source:"Decision Engine",
+   source_updated_at:d?.generated_at
+  },{
+   format:v=>fmt(v,0),unit:macro.risk_level||"Risk Score"
+  });
+ }
 
  addCard(cards,"Retail Mania Proxy",l?.retail_mania,{
-  format:v=>fmt(v,0),unit:l?.retail_mania?.unit||"Sentiment Proxy"
+  format:v=>fmt(v,0),
+  unit:l?.retail_mania?.unit||"Sentiment Proxy",
+  category:"sentiment"
  });
 
- const zoneMetric={
-  value:zone.current_zone,
-  status:zone.current_zone?"OK":"UNAVAILABLE",
+ addCard(cards,"Market Zone",{
+  value:zone.current_zone,status:"OK",
   source:"Market Zone Engine",
   source_updated_at:zone.generated_at
- };
- addCard(cards,"Market Zone",zoneMetric,{
-  format:v=>String(v),unit:zone.market_position||"Cycle Assessment",
+ },{
+  format:v=>String(v),
+  unit:zone.market_position||"Cycle Assessment",
   details:[
-   ["Risk Level",zone.risk_level||""],
-   ["BTC Trend",zone.btc_trend||""]
+   ["Risk Level",zone.risk_level],
+   ["BTC Trend",zone.btc_trend]
   ]
  });
 
  addCard(cards,"Bullish Score",{
-  value:zone.bullish_score,
-  status:"OK",source:"Market Zone Engine",
+  value:zone.bullish_score,status:"OK",
+  source:"Market Zone Engine",
   source_updated_at:zone.generated_at
  },{
   format:v=>fmt(v,0),unit:"Rule-based Score"
  });
 
  addCard(cards,"Bearish Score",{
-  value:zone.bearish_score,
-  status:"OK",source:"Market Zone Engine",
+  value:zone.bearish_score,status:"OK",
+  source:"Market Zone Engine",
   source_updated_at:zone.generated_at
  },{
   format:v=>fmt(v,0),unit:"Rule-based Score"
@@ -1173,29 +1120,97 @@ function buildSentiment(m,l,d,z){
  return renderGrid("sentimentGrid",cards.join(""));
 }
 
-/* FINAL DECISION */
+/* MARKET REGIME: BULLISH / BEARISH / SIDEWAYS */
+function classifyMarketRegime(d,z){
+ const btc=obj(d?.crypto_market?.btc);
+ const zone=obj(z);
+ const macro=obj(d?.macro_analysis);
+
+ const btcTime=btc.last_closed_candle_at;
+ const zoneTime=zone.generated_at;
+ const bull=number(zone.bullish_score);
+ const bear=number(zone.bearish_score);
+ const trend=String(btc.trend||zone.btc_trend||"").toUpperCase();
+
+ const btcValid=
+  btc.quality==="FRESH"&&
+  btcTime&&ageHours(btcTime)<=MAX_AGE.technical&&
+  number(btc.price)!==null&&
+  number(btc.ma20)!==null&&
+  number(btc.ma50)!==null&&
+  number(btc.ma200)!==null;
+
+ const zoneValid=
+  zoneTime&&ageHours(zoneTime)<=2&&
+  bull!==null&&bear!==null;
+
+ if(!btcValid||!zoneValid){
+  return {
+   code:"INSUFFICIENT_DATA",
+   label:"INSUFFICIENT DATA · পর্যাপ্ত তথ্য নেই",
+   reason:"BTC-এর প্রয়োজনীয় Technical Data অথবা Market Zone Score সতেজ ও যাচাইকৃত নয়।"
+  };
+ }
+
+ const spread=bear-bull;
+ const macroNote=macro.insufficient_data
+  ?" Macro Data অসম্পূর্ণ; তাই ফলাফলের নির্ভরযোগ্যতা সীমিত।":"";
+
+ if(spread>=2&&/BEARISH/.test(trend)){
+  return {
+   code:"BEARISH",
+   label:"BEARISH · বিয়ারিশ",
+   reason:"BTC Trend "+trend+"। Bearish Score "+bear+" এবং Bullish Score "+bull+"।"+macroNote
+  };
+ }
+
+ if(spread<=-2&&/BULLISH/.test(trend)){
+  return {
+   code:"BULLISH",
+   label:"BULLISH · বুলিশ",
+   reason:"BTC Trend "+trend+"। Bullish Score "+bull+" এবং Bearish Score "+bear+"।"+macroNote
+  };
+ }
+
+ if(Math.abs(spread)<2&&!/STRONG_/.test(trend)){
+  return {
+   code:"SIDEWAYS",
+   label:"SIDEWAYS · সাইডওয়ে",
+   reason:"বুলিশ ও বিয়ারিশ স্কোরের ব্যবধান কম। বাজারে স্পষ্ট দিক নিশ্চিত হয়নি।"+macroNote
+  };
+ }
+
+ return {
+  code:"INSUFFICIENT_DATA",
+  label:"INSUFFICIENT DATA · পর্যাপ্ত তথ্য নেই",
+  reason:"BTC Trend এবং Market Zone Score পরস্পরকে যথেষ্ট সমর্থন করছে না।"+macroNote
+ };
+}
+
+/* FINAL SPOT DECISION */
 function buildDecision(d,z){
  const f=obj(d?.final_decision);
  const zone=obj(z);
- const timestamp=pick(d,["generated_at","fetched_at","updated_at"])||
-  pick(zone,["generated_at","fetched_at","updated_at"]);
+ const timestamp=pick(d,[
+  "generated_at","fetched_at","updated_at"
+ ])||pick(zone,["generated_at","fetched_at","updated_at"]);
 
- const decision=f.decision||zone.spot_action_code;
- if(!decision||!timestamp||ageHours(timestamp)>MAX_AGE.default){
-  $("decisionPanel").classList.add("hidden");
-  return;
- }
-
+ const decision=String(f.decision||zone.spot_action_code||"").toUpperCase();
  const allowed=["BUY","DCA","HOLD","WAIT","SELL"];
- if(!allowed.includes(String(decision).toUpperCase())){
+
+ if(!allowed.includes(decision)||!timestamp||
+    ageHours(timestamp)>MAX_AGE.default){
   $("decisionPanel").classList.add("hidden");
   return;
  }
-
- $("decisionPanel").classList.remove("hidden");
 
  const color=decision==="BUY"||decision==="DCA"?
   "var(--green)":decision==="SELL"?"var(--red)":"var(--yellow)";
+
+ const regime=classifyMarketRegime(d,zone);
+ const regimeColor=regime.code==="BULLISH"?"var(--green)":
+  regime.code==="BEARISH"?"var(--red)":
+  regime.code==="SIDEWAYS"?"var(--yellow)":"var(--muted)";
 
  const details=[
   zone.reason,
@@ -1203,8 +1218,16 @@ function buildDecision(d,z){
  ].filter(Boolean).join(" ");
 
  $("decisionBox").innerHTML=`
+  <div class="regime-label">ক্রিপ্টো বাজারের সামগ্রিক অবস্থা</div>
+  <div class="regime-main" style="color:${regimeColor}">
+   ${esc(regime.label)}
+  </div>
+  <div class="decision-text">${esc(regime.reason)}</div>
+
+  <div class="decision-label">সামগ্রিক Spot সিদ্ধান্ত</div>
   <div class="decision-main" style="color:${color}">${esc(decision)}</div>
   <div class="decision-text">${esc(details)}</div>
+
   <div class="decision-text" style="margin-top:8px">
    ${zone.current_zone?"Market Zone: "+esc(zone.current_zone)+" · ":""}
    ${zone.risk_level?"Risk: "+esc(zone.risk_level)+" · ":""}
@@ -1215,20 +1238,26 @@ function buildDecision(d,z){
 
  const cards=[];
  const quality=d?.data_quality?.status;
+
  if(quality){
   addCard(cards,"Data Quality",{
-   value:quality,status:"OK",source:"Decision Engine",
+   value:quality,status:"OK",
+   source:"Decision Engine",
    source_updated_at:timestamp
-  },{format:v=>String(v),unit:"Engine Status"});
+  },{
+   format:v=>String(v),unit:"Engine Status"
+  });
  }
 
  const confidence=zone.confidence;
  if(confidence!==undefined){
   addCard(cards,"Data Coverage",{
-   value:confidence,status:"OK",source:"Market Zone Engine",
+   value:confidence,status:"OK",
+   source:"Market Zone Engine",
    source_updated_at:timestamp
   },{
-   format:v=>fmt(v,0)+"%",unit:"Coverage Score",
+   format:v=>fmt(v,0)+"%",
+   unit:"Coverage Score",
    note:"এটি লাভের সম্ভাবনা নয়; তথ্যের Coverage Score।"
   });
  }
@@ -1238,10 +1267,10 @@ function buildDecision(d,z){
  const actions=[...(f.actions||[]),...(f.risk||[])].filter(Boolean);
 
  $("decisionReasons").innerHTML=reasons.length?
-  reasons.map(x=>"<li>"+esc(x)+"</li>").join():"";
+  reasons.map(x=>"<li>"+esc(x)+"</li>").join(""):"";
 
  $("decisionActions").innerHTML=actions.length?
-  actions.map(x=>"<li>"+esc(x)+"</li>").join():"";
+  actions.map(x=>"<li>"+esc(x)+"</li>").join(""):"";
 
  $("decisionDetails").classList.toggle("hidden",
   !reasons.length&&!actions.length);
@@ -1255,45 +1284,62 @@ function buildSystem(results){
   if(result.status!=="OK")continue;
 
   const data=result.data;
-  const timestamp=pick(data,["generated_at","fetched_at","updated_at"]);
+  const timestamp=pick(data,[
+   "generated_at","fetched_at","updated_at"
+  ]);
+
   if(!timestamp||ageHours(timestamp)>MAX_AGE.default)continue;
 
-  const statusMetric={
-   value:"CONNECTED",
+  addCard(cards,key.toUpperCase()+" Data File",{
+   value:"LOADED",
    status:"OK",
    source:FILES[key],
    source_updated_at:timestamp
-  };
-  addCard(cards,key.toUpperCase()+" Data File",statusMetric,{
-   format:v=>String(v),unit:"File Status"
+  },{
+   format:v=>String(v),
+   unit:"ফাইল লোড হয়েছে"
   });
  }
  return renderGrid("systemGrid",cards.join(""));
 }
 
-/* HIDE EMPTY PANELS AND NAVIGATION */
+/* EMPTY SECTION, HEADING AND NAVIGATION HIDE */
 function cleanupSections(){
  document.querySelectorAll(".section").forEach(section=>{
-  const visibleChildren=[...section.querySelectorAll(".grid")].some(grid=>
-   grid.innerHTML.trim()!==""
+  section.querySelectorAll(".section-heading").forEach(heading=>{
+   const next=heading.nextElementSibling;
+   if(next?.classList.contains("grid")){
+    heading.classList.toggle("hidden",!next.innerHTML.trim());
+   }
+  });
+
+  const grids=[...section.querySelectorAll(".grid")];
+  const tables=[...section.querySelectorAll(".table-wrap")];
+
+  const hasGrid=grids.some(g=>
+   g.innerHTML.trim()&&
+   !g.closest(".panel")?.classList.contains("hidden")
   );
-  const visibleTable=[...section.querySelectorAll(".table-wrap")].some(table=>
-   table.innerHTML.trim()!==""
-  );
-  const decision=section.id==="decision"&&
+
+  const hasTable=tables.some(t=>t.innerHTML.trim());
+  const hasDecision=section.id==="decision"&&
    !$("decisionPanel").classList.contains("hidden");
 
-  const show=visibleChildren||visibleTable||decision;
-  section.classList.toggle("visible",show);
+  section.classList.toggle("visible",
+   hasGrid||hasTable||hasDecision
+  );
  });
 
  document.querySelectorAll(".nav").forEach(link=>{
   const target=$(link.getAttribute("href").slice(1));
-  link.classList.toggle("hidden",!target||!target.classList.contains("visible"));
+  link.classList.toggle(
+   "hidden",
+   !target||!target.classList.contains("visible")
+  );
  });
 }
 
-/* NAV ACTIVE STATE */
+/* NAVIGATION */
 function setupNav(){
  const links=[...document.querySelectorAll(".nav")];
  if(!("IntersectionObserver" in window))return;
@@ -1317,6 +1363,7 @@ let loading=false;
 async function loadDashboard(){
  if(loading)return;
  loading=true;
+
  $("refreshButton").disabled=true;
  $("connection").textContent="● ডেটা যাচাই হচ্ছে";
  $("connection").style.color="var(--yellow)";
@@ -1334,11 +1381,11 @@ async function loadDashboard(){
   buildGlobal(cache.market);
   buildTechnical(cache.market);
   buildETF(cache.live);
-  buildDerivatives(cache.advanced,cache.live);
+  buildDerivatives(cache.advanced);
   buildSpot(cache.advanced);
   buildOnchain(cache.live,cache.advanced);
   buildMacro(cache.macro);
-  buildAltcoins(cache.market,cache.advanced,cache.cycle);
+  buildAltcoins(cache.market,cache.advanced);
   buildCycle(cache.cycle);
   buildSentiment(cache.market,cache.live,cache.decision,cache.zone);
   buildDecision(cache.decision,cache.zone);
@@ -1346,7 +1393,8 @@ async function loadDashboard(){
 
   cleanupSections();
 
-  const failures=Object.entries(results).filter(([,r])=>r.status!=="OK");
+  const failures=Object.entries(results)
+   .filter(([,r])=>r.status!=="OK");
 
   if(failures.length){
    $("connection").textContent="● কিছু Data File পাওয়া যায়নি";
