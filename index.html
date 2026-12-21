@@ -308,7 +308,8 @@ const FILES={
 const $=id=>document.getElementById(id);
 const cache={};
 
-/* ডেটার ধরন অনুযায়ী সর্বোচ্চ গ্রহণযোগ্য বয়স */
+
+/* ডেটার ধরন অনুযায়ী সর্বোচ্চ সতেজতার সময় */
 const MAX_AGE={
  default:0.5,
  market:0.5,
@@ -322,6 +323,24 @@ const MAX_AGE={
  cycle:48,
  scenario:1.5
 };
+
+/* পুরোনো ডেটা কতদিন পর্যন্ত দেখানো যাবে */
+const MAX_RETENTION={
+ default:24,
+ market:24,
+ spot:6,
+ derivatives:24,
+ technical:72,
+ sentiment:72,
+ macro:90*24,
+ etf:7*24,
+ onchain:7*24,
+ cycle:7*24,
+ scenario:24
+};
+
+/* কার্ডে ডেটার অবস্থা সংরক্ষণ */
+const displayStatuses=new WeakMap();
 
 function obj(v){
  return v&&typeof v==="object"&&!Array.isArray(v)?v:{};
@@ -341,116 +360,206 @@ function pick(o,paths){
 
 function number(v){
  if(v===null||v===undefined||v==="")return null;
+
  if(typeof v==="object"){
-  return number(pick(v,["value","current","price","last","amount"]));
+  return number(pick(v,[
+   "value","current","price","last","amount"
+  ]));
  }
+
  const n=Number(v);
  return Number.isFinite(n)?n:null;
 }
 
 function getTimestamp(m){
  return pick(m,[
-  "source_updated_at","observation_date","observed_at",
-  "snapshot_retrieved_at","candle_close_time",
-  "updated_at","timestamp","fetched_at","generated_at"
+  "source_updated_at",
+  "observation_date",
+  "observed_at",
+  "snapshot_retrieved_at",
+  "candle_close_time",
+  "updated_at",
+  "timestamp",
+  "fetched_at",
+  "generated_at"
  ]);
 }
 
 function ageHours(timestamp){
  if(!timestamp)return Infinity;
+
  const t=new Date(timestamp).getTime();
+
  if(!Number.isFinite(t))return Infinity;
+
  return (Date.now()-t)/3600000;
 }
 
 function statusOf(m){
  if(!m||typeof m!=="object")return "UNAVAILABLE";
- const s=String(m.status||m.quality||"").toUpperCase();
- if(["ERROR","INVALID","UNAVAILABLE","STALE","TIME_UNKNOWN","UNVERIFIED"].includes(s))return s;
- if(["OK","FRESH","PARTIAL","PROXY_ONLY"].includes(s))return s;
- return "UNVERIFIED";
+
+ return displayStatuses.get(m)||
+  String(m.status||m.quality||"UNVERIFIED").toUpperCase();
 }
 
+/* ডেটা ব্যবহারযোগ্য কি না যাচাই */
 function isUsable(m,category="default"){
- if(!m||typeof m!=="object"||Array.isArray(m))return false;
+ if(!m||typeof m!=="object"||Array.isArray(m)){
+  return false;
+ }
 
- const s=statusOf(m);
- if(["ERROR","INVALID","UNAVAILABLE","STALE","TIME_UNKNOWN","UNVERIFIED"].includes(s))return false;
+ const original=String(
+  m.status||m.quality||"UNVERIFIED"
+ ).toUpperCase();
 
- const raw=m.value??m.current??m.price??m.last??m.amount;
+ if([
+  "ERROR",
+  "INVALID",
+  "UNAVAILABLE",
+  "TIME_UNKNOWN",
+  "UNVERIFIED"
+ ].includes(original)){
+  return false;
+ }
+
+ const raw=
+  m.value??m.current??m.price??m.last??m.amount;
+
  const v=number(m);
- if(v===null&&!(typeof raw==="string"&&raw.trim()))return false;
+
+ if(
+  v===null&&
+  !(typeof raw==="string"&&raw.trim())
+ ){
+  return false;
+ }
 
  const timestamp=getTimestamp(m);
+
  if(!timestamp)return false;
 
  const age=ageHours(timestamp);
- const limit=MAX_AGE[category]??MAX_AGE.default;
- return age>=0&&age<=limit;
+
+ const retention=
+  MAX_RETENTION[category]??MAX_RETENTION.default;
+
+ if(age<0||age>retention){
+  return false;
+ }
+
+ const freshLimit=
+  MAX_AGE[category]??MAX_AGE.default;
+
+ /* পুরোনো ডেটা দেখানো হবে, তবে পুরোনো বলে চিহ্নিত থাকবে */
+ const displayStatus=
+  original==="STALE"||age>freshLimit
+   ?"STALE"
+   :original;
+
+ displayStatuses.set(m,displayStatus);
+
+ return true;
 }
 
 function fmt(v,d=2){
  const n=number(v);
- return n===null?"":n.toLocaleString("en-US",{maximumFractionDigits:d});
+
+ return n===null?"":n.toLocaleString("en-US",{
+  maximumFractionDigits:d
+ });
 }
 
 function money(v){
  const n=number(v);
- return n===null?"":"$"+n.toLocaleString("en-US",{maximumFractionDigits:2});
+
+ return n===null?"":"$"+n.toLocaleString("en-US",{
+  maximumFractionDigits:2
+ });
 }
 
 function compact(v){
  const n=number(v);
+
  if(n===null)return "";
+
  const a=Math.abs(n);
+
  if(a>=1e12)return "$"+(n/1e12).toFixed(2)+"T";
  if(a>=1e9)return "$"+(n/1e9).toFixed(2)+"B";
  if(a>=1e6)return "$"+(n/1e6).toFixed(2)+"M";
- if(a>=1e3)return n.toLocaleString("en-US",{maximumFractionDigits:1});
+
+ if(a>=1e3){
+  return n.toLocaleString("en-US",{
+   maximumFractionDigits:1
+  });
+ }
+
  return fmt(n,3);
 }
 
 function pct(v,d=2){
  const n=number(v);
+
  return n===null?"":n.toFixed(d)+"%";
 }
 
 function date(v){
  if(!v)return "";
+
  const d=new Date(v);
+
  if(Number.isNaN(d.getTime()))return "";
+
  return d.toLocaleString("bn-BD",{
-  day:"2-digit",month:"short",year:"numeric",
-  hour:"2-digit",minute:"2-digit",
+  day:"2-digit",
+  month:"short",
+  year:"numeric",
+  hour:"2-digit",
+  minute:"2-digit",
   timeZone:"Asia/Dhaka"
  })+" BDT";
 }
 
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
  }[c]));
 }
 
 function labelStatus(s){
  return ({
-  OK:"যাচাইকৃত",FRESH:"সতেজ",
-  PARTIAL:"আংশিক",PROXY_ONLY:"Proxy Data"
+  OK:"যাচাইকৃত",
+  FRESH:"সতেজ",
+  STALE:"পুরোনো ডেটা",
+  PARTIAL:"আংশিক তথ্য",
+  PROXY_ONLY:"বিকল্প উৎসের তথ্য",
+  ERROR:"ত্রুটি",
+  INVALID:"ভুল তথ্য"
  })[s]||"";
 }
 
 function cls(s){
- if(s==="PARTIAL"||s==="PROXY_ONLY")return "warning";
- if(s==="ERROR"||s==="INVALID")return "danger";
+ if([
+  "PARTIAL",
+  "PROXY_ONLY",
+  "STALE"
+ ].includes(s)){
+  return "warning";
+ }
+
+ if([
+  "ERROR",
+  "INVALID"
+ ].includes(s)){
+  return "danger";
+ }
+
  return "";
 }
-
-function formatValue(v,format){
- if(v===null||v===undefined)return "";
- if(typeof format==="function")return format(v);
- return fmt(v,2);
-}
-
 
 /* যাচাই পাস না করলে কোনো কার্ড তৈরি হবে না */
 function card(title,m,options={}){
