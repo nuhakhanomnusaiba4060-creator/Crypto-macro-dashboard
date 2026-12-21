@@ -146,29 +146,6 @@ td{color:#d5e6db}
 }
 </style>
 </head>
- 
-.metric-assessment{
- margin-top:9px;
- padding:9px 10px;
- background:#101b15;
- border:1px solid #1b3829;
- border-radius:6px;
- font-size:13px;
- line-height:1.7;
-}
-.metric-regime{
- font-weight:800;
- margin-bottom:4px;
-}
-.metric-regime.bullish{color:var(--green)}
-.metric-regime.bearish{color:var(--red)}
-.metric-regime.neutral{color:var(--yellow)}
-.metric-benchmark{
- color:#c1d2c7;
-}
-.metric-benchmark strong{
- color:#e5f3eb;
-}
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -1713,6 +1690,7 @@ function setupNav(){
 }
 
 /* DASHBOARD LOADER */
+
 let loading=false;
 
 async function loadDashboard(){
@@ -1724,6 +1702,8 @@ async function loadDashboard(){
  $("connection").style.color="var(--yellow)";
  $("errorPanel").style.display="none";
 
+ const builderErrors=[];
+
  try{
   const results={};
 
@@ -1733,47 +1713,95 @@ async function loadDashboard(){
    })
   );
 
-  buildGlobal(cache.market);
-  buildTechnical(cache.market);
-  buildETF(cache.live);
-  buildDerivatives(cache.advanced);
-  buildSpot(cache.advanced);
-  buildOnchain(cache.live,cache.advanced);
-  buildMacro(cache.macro);
-  buildAltcoins(cache.market,cache.advanced);
-  buildCycle(cache.cycle);
-  buildSentiment(cache.market,cache.live,cache.decision,cache.zone);
-  buildDecision(cache.decision,cache.zone);
-  buildSystem(results);
+  /* প্রতিটি অংশ আলাদাভাবে তৈরি হবে */
+  const builders=[
+   ["বিশ্ব বাজার",()=>buildGlobal(cache.market)],
+   ["BTC ও ETH",()=>buildTechnical(cache.market)],
+   ["ETF",()=>buildETF(cache.live)],
+   ["Derivatives",()=>buildDerivatives(cache.advanced)],
+   ["Spot বাজার",()=>buildSpot(cache.advanced)],
+   ["On-chain",()=>buildOnchain(cache.live,cache.advanced)],
+   ["বিশ্ব অর্থনীতি",()=>buildMacro(cache.macro)],
+   ["Altcoin বাজার",()=>buildAltcoins(cache.market,cache.advanced)],
+   ["Crypto Cycle",()=>buildCycle(cache.cycle)],
+   ["বাজারের মনোভাব",()=>buildSentiment(
+    cache.market,cache.live,cache.decision,cache.zone
+   )],
+   ["চূড়ান্ত সিদ্ধান্ত",()=>buildDecision(
+    cache.decision,cache.zone
+   )]
+  ];
 
+  for(const [name,build] of builders){
+   try{
+    build();
+   }catch(error){
+    console.error("Dashboard section error:",name,error);
+    builderErrors.push(name+": "+error.message);
+   }
+  }
+
+  try{
+   buildSystem(results);
+  }catch(error){
+   console.error("System status error:",error);
+   builderErrors.push("System Status: "+error.message);
+  }
+
+  /* সচল কার্ডগুলো দৃশ্যমান করা */
   cleanupSections();
 
   const failures=Object.entries(results)
    .filter(([,r])=>r.status!=="OK");
 
-  if(failures.length){
-   $("connection").textContent="● কিছু Data File পাওয়া যায়নি";
+  if(failures.length||builderErrors.length){
+   $("connection").textContent="● কিছু Data / Section-এ সমস্যা";
    $("connection").style.color="var(--yellow)";
    $("errorPanel").style.display="block";
-   $("errorPanel").textContent=
-    "যে Data File লোড হয়নি: "+
-    failures.map(x=>x[0]+" ("+x[1].error+")").join(" · ");
+
+   const messages=[];
+
+   if(failures.length){
+    messages.push(
+     "যে Data File লোড হয়নি: "+
+     failures.map(x=>x[0]+" ("+x[1].error+")").join(" · ")
+    );
+   }
+
+   if(builderErrors.length){
+    messages.push(
+     "যে অংশে সমস্যা: "+builderErrors.join(" · ")
+    );
+   }
+
+   $("errorPanel").textContent=messages.join(" | ");
+
   }else{
    $("connection").textContent="● Data Check সম্পন্ন";
    $("connection").style.color="var(--green)";
   }
 
- }catch(e){
+ }catch(error){
   $("connection").textContent="● Dashboard Error";
   $("connection").style.color="var(--red)";
   $("errorPanel").style.display="block";
-  $("errorPanel").textContent="Dashboard Error: "+e.message;
-  console.error("Dashboard error:",e);
+  $("errorPanel").textContent="Dashboard Error: "+error.message;
+
+  console.error("Dashboard error:",error);
+
  }finally{
+  /* ত্রুটি হলেও আগে তৈরি হওয়া কার্ড লুকানো হবে না */
+  try{
+   cleanupSections();
+  }catch(error){
+   console.error("Section visibility error:",error);
+  }
+
   $("refreshButton").disabled=false;
   loading=false;
  }
 }
+
 
 setupNav();
 loadDashboard();
