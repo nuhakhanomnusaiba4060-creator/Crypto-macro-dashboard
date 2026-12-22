@@ -146,6 +146,7 @@ td{color:#d5e6db}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -308,37 +309,18 @@ const FILES={
 const $=id=>document.getElementById(id);
 const cache={};
 
-/* ডেটার ধরন অনুযায়ী সর্বোচ্চ সতেজতার সময় */
 const MAX_AGE={
- default:0.5,
- market:0.5,
- spot:5/60,
- derivatives:0.5,
- technical:36,
- sentiment:30,
- macro:45*24,
- etf:72,
- onchain:48,
- cycle:48,
- scenario:1.5
+ default:0.5,market:0.5,spot:5/60,derivatives:0.5,
+ technical:36,sentiment:30,macro:45*24,etf:72,
+ onchain:48,cycle:48,scenario:1.5
 };
 
-/* পুরোনো ডেটা কতদিন পর্যন্ত দেখানো যাবে */
 const MAX_RETENTION={
- default:24,
- market:24,
- spot:6,
- derivatives:24,
- technical:72,
- sentiment:72,
- macro:90*24,
- etf:7*24,
- onchain:7*24,
- cycle:7*24,
- scenario:24
+ default:24,market:24,spot:6,derivatives:24,
+ technical:72,sentiment:72,macro:90*24,
+ etf:7*24,onchain:7*24,cycle:7*24,scenario:24
 };
 
-/* কার্ডে ডেটার অবস্থা সংরক্ষণ */
 const displayStatuses=new WeakMap();
 
 function obj(v){
@@ -361,83 +343,62 @@ function number(v){
  if(v===null||v===undefined||v==="")return null;
 
  if(typeof v==="object"){
-  return number(pick(v,[
-   "value","current","price","last","amount"
-  ]));
+  return number(pick(v,["value","current","price","last","amount"]));
  }
 
  const n=Number(v);
  return Number.isFinite(n)?n:null;
 }
 
+/* ISO, Unix seconds এবং Unix milliseconds Timestamp সমর্থন */
+function parseTimestamp(value){
+ if(value===null||value===undefined||value==="")return NaN;
+
+ if(typeof value==="number"||(typeof value==="string"&&/^\d{10,13}$/.test(value.trim()))){
+  const n=Number(value);
+  return n<1e12?n*1000:n;
+ }
+
+ return new Date(value).getTime();
+}
+
 function getTimestamp(m){
  return pick(m,[
-  "source_updated_at",
-  "observation_date",
-  "observed_at",
-  "snapshot_retrieved_at",
-  "candle_close_time",
-  "updated_at",
-  "timestamp",
-  "fetched_at",
-  "generated_at"
+  "source_updated_at","observation_date","observed_at",
+  "snapshot_retrieved_at","candle_close_time",
+  "updated_at","timestamp","fetched_at","generated_at"
  ]);
 }
 
 function ageHours(timestamp){
- if(!timestamp)return Infinity;
-
- const t=new Date(timestamp).getTime();
-
+ const t=parseTimestamp(timestamp);
  if(!Number.isFinite(t))return Infinity;
-
  return (Date.now()-t)/3600000;
 }
 
 function statusOf(m){
  if(!m||typeof m!=="object")return "UNAVAILABLE";
-
  return displayStatuses.get(m)||
   String(m.status||m.quality||"UNVERIFIED").toUpperCase();
 }
 
 /* ডেটা ব্যবহারযোগ্য কি না যাচাই */
 function isUsable(m,category="default"){
- if(!m||typeof m!=="object"||Array.isArray(m)){
+ if(!m||typeof m!=="object"||Array.isArray(m))return false;
+
+ const original=String(m.status||m.quality||"UNVERIFIED").toUpperCase();
+
+ if(["ERROR","INVALID","UNAVAILABLE","UNVERIFIED"].includes(original)){
   return false;
  }
 
- const original=String(
-  m.status||m.quality||"UNVERIFIED"
- ).toUpperCase();
-
- /* ত্রুটিপূর্ণ ও অনুপলব্ধ তথ্য দেখানো যাবে না */
- if([
-  "ERROR",
-  "INVALID",
-  "UNAVAILABLE",
-  "UNVERIFIED"
- ].includes(original)){
-  return false;
- }
-
- const raw=
-  m.value??m.current??m.price??m.last??m.amount;
-
+ const raw=m.value??m.current??m.price??m.last??m.amount;
  const v=number(m);
 
- /* বৈধ মান না থাকলে কার্ড তৈরি হবে না */
- if(
-  v===null&&
-  !(typeof raw==="string"&&raw.trim())
- ){
-  return false;
- }
+ if(v===null&&!(typeof raw==="string"&&raw.trim()))return false;
 
  const timestamp=getTimestamp(m);
 
- /* timestamp না থাকলেও বৈধ মান দেখাবে,
-    তবে সময় যাচাই হয়নি বলে চিহ্নিত থাকবে */
  if(!timestamp){
   displayStatuses.set(m,"TIME_UNKNOWN");
   return true;
@@ -445,42 +406,28 @@ function isUsable(m,category="default"){
 
  const age=ageHours(timestamp);
 
- /* ভুল timestamp হলে সময় যাচাই হয়নি দেখাবে */
  if(!Number.isFinite(age)){
   displayStatuses.set(m,"TIME_UNKNOWN");
   return true;
  }
 
- /* ভবিষ্যতের timestamp গ্রহণ করা হবে না */
- if(age<0){
-  return false;
- }
+ if(age<0)return false;
 
- const retention=
-  MAX_RETENTION[category]??MAX_RETENTION.default;
+ const retention=MAX_RETENTION[category]??MAX_RETENTION.default;
+ if(age>retention)return false;
 
- /* নির্ধারিত সময়ের চেয়ে বেশি পুরোনো হলে বাদ */
- if(age>retention){
-  return false;
- }
+ const freshLimit=MAX_AGE[category]??MAX_AGE.default;
 
- const freshLimit=
-  MAX_AGE[category]??MAX_AGE.default;
-
- /* সতেজতার সীমা পেরোলে পুরোনো ডেটা হিসেবে দেখাবে */
- const displayStatus=
-  original==="STALE"||age>freshLimit
-   ?"STALE"
-   :original;
-
- displayStatuses.set(m,displayStatus);
+ displayStatuses.set(
+  m,
+  original==="STALE"||age>freshLimit?"STALE":original
+ );
 
  return true;
 }
 
 function fmt(v,d=2){
  const n=number(v);
-
  return n===null?"":n.toLocaleString("en-US",{
   maximumFractionDigits:d
  });
@@ -488,7 +435,6 @@ function fmt(v,d=2){
 
 function money(v){
  const n=number(v);
-
  return n===null?"":"$"+n.toLocaleString("en-US",{
   maximumFractionDigits:2
  });
@@ -496,19 +442,15 @@ function money(v){
 
 function compact(v){
  const n=number(v);
-
  if(n===null)return "";
 
  const a=Math.abs(n);
-
  if(a>=1e12)return "$"+(n/1e12).toFixed(2)+"T";
  if(a>=1e9)return "$"+(n/1e9).toFixed(2)+"B";
  if(a>=1e6)return "$"+(n/1e6).toFixed(2)+"M";
 
  if(a>=1e3){
-  return n.toLocaleString("en-US",{
-   maximumFractionDigits:1
-  });
+  return n.toLocaleString("en-US",{maximumFractionDigits:1});
  }
 
  return fmt(n,3);
@@ -516,34 +458,38 @@ function compact(v){
 
 function pct(v,d=2){
  const n=number(v);
-
  return n===null?"":n.toFixed(d)+"%";
+}
+
+/* card() ফাংশনের অনুপস্থিত formatter সমাধান */
+function formatValue(value,formatter){
+ if(typeof formatter==="function"){
+  try{
+   const result=formatter(value);
+   return result===null||result===undefined?"":String(result);
+  }catch(error){
+   console.error("Value formatter error:",error);
+   return String(value);
+  }
+ }
+ return fmt(value);
 }
 
 function date(v){
  if(!v)return "";
+ const t=parseTimestamp(v);
+ if(!Number.isFinite(t))return "";
 
- const d=new Date(v);
-
- if(Number.isNaN(d.getTime()))return "";
-
- return d.toLocaleString("bn-BD",{
-  day:"2-digit",
-  month:"short",
-  year:"numeric",
-  hour:"2-digit",
-  minute:"2-digit",
+ return new Date(t).toLocaleString("bn-BD",{
+  day:"2-digit",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit",
   timeZone:"Asia/Dhaka"
  })+" BDT";
 }
 
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  }[c]));
 }
 
@@ -557,30 +503,130 @@ function labelStatus(s){
   PROXY_ONLY:"বিকল্প উৎসের তথ্য",
   ERROR:"ত্রুটি",
   INVALID:"ভুল তথ্য"
- })[s]||"";
+ })[s]||"যাচাই হয়নি";
 }
 
 function cls(s){
- if([
-  "PARTIAL",
-  "PROXY_ONLY",
-  "STALE",
-  "TIME_UNKNOWN"
- ].includes(s)){
-  return "warning";
- }
-
- if([
-  "ERROR",
-  "INVALID"
- ].includes(s)){
-  return "danger";
- }
-
+ if(["PARTIAL","PROXY_ONLY","STALE","TIME_UNKNOWN"].includes(s))return "warning";
+ if(["ERROR","INVALID"].includes(s))return "danger";
  return "";
 }
 
-/* যাচাই পাস না করলে কোনো কার্ড তৈরি হবে না */
+/* প্রতিটি কার্ডের বাজার পরিস্থিতি ও স্থিতিশীলতার মানদণ্ড */
+function assessMetric(title,m,options={}){
+ const name=String(title||"").toLowerCase();
+ const value=number(m);
+
+ const result=(regime,benchmark,reason="")=>({
+  regime,benchmark,reason
+ });
+
+ if(value===null){
+  return result("NEUTRAL","সংখ্যাগত মান পাওয়া যায়নি; বাজারের দিক নির্ধারণ সম্ভব নয়।");
+ }
+
+ if(name.includes("fed funds rate")||name.includes("funds rate")){
+  if(value<=3.5)return result("BULLISH","২.৫০%–৩.৫০%","কম সুদ অর্থায়ন ও তারল্যের জন্য সহায়ক হতে পারে।");
+  if(value<=4.5)return result("NEUTRAL","২.৫০%–৩.৫০%","সুদের চাপ পুরোপুরি কমেনি।");
+  return result("BEARISH","২.৫০%–৩.৫০%","উচ্চ সুদ ঝুঁকিপূর্ণ সম্পদে চাপ তৈরি করতে পারে।");
+ }
+
+ if(/\bcpi\b|core cpi|pce inflation|core pce/.test(name)){
+  if(value<=2.5)return result("BULLISH","২.০০%–২.৫০%","মূল্যস্ফীতি নিয়ন্ত্রণে থাকলে সুদ কমার সুযোগ তৈরি হতে পারে।");
+  if(value<=3.5)return result("NEUTRAL","২.০০%–২.৫০%","মূল্যস্ফীতি লক্ষ্যমাত্রার তুলনায় কিছুটা বেশি।");
+  return result("BEARISH","২.০০%–২.৫০%","উচ্চ মূল্যস্ফীতি সুদ কমানোর সুযোগ সীমিত করতে পারে।");
+ }
+
+ if(name.includes("বেকারত্ব")||name.includes("unemployment")){
+  if(value<3.5)return result("NEUTRAL","৩.৫০%–৪.৫০%","কম বেকারত্ব ইতিবাচক, তবে মজুরি ও মূল্যস্ফীতিও বিবেচ্য।");
+  if(value<=4.5)return result("NEUTRAL","৩.৫০%–৪.৫০%","শ্রমবাজার তুলনামূলক স্বাভাবিক সীমায়।");
+  return result("BEARISH","৩.৫০%–৪.৫০%","বেকারত্ব বৃদ্ধি অর্থনৈতিক দুর্বলতার সংকেত হতে পারে।");
+ }
+
+ if(name==="vix"||name.includes("volatility index")){
+  if(value<15)return result("BULLISH","১৫-এর নিচে","বাজারে ভয় তুলনামূলক কম।");
+  if(value<=25)return result("NEUTRAL","১৫–২৫","মাঝারি ঝুঁকি ও অনিশ্চয়তা।");
+  return result("BEARISH","২৫-এর ওপরে সতর্কতা; ৩৫-এর ওপরে উচ্চ ঝুঁকি","বাজারে ভয় ও অস্থিরতা বেশি।");
+ }
+
+ if(name.includes("rsi")){
+  if(value<30)return result("BEARISH","৪৫–৫৫","বাজার দুর্বল; অতিরিক্ত বিক্রির কারণে স্বল্পমেয়াদি rebound হতে পারে।");
+  if(value<45)return result("BEARISH","৪৫–৫৫","দুর্বল momentum।");
+  if(value<=55)return result("NEUTRAL","৪৫–৫৫","মোটামুটি নিরপেক্ষ momentum।");
+  if(value<=70)return result("BULLISH","৪৫–৫৫","ক্রয় momentum শক্তিশালী।");
+  return result("BULLISH","৪৫–৫৫; ৭০-এর ওপরে অতিরিক্ত উত্তাপের ঝুঁকি","Momentum শক্তিশালী, তবে অতিরিক্ত কেনাকাটার ঝুঁকি আছে।");
+ }
+
+ if(name.includes("macd")){
+  if(value>0)return result("BULLISH","শূন্যের ওপরে","ইতিবাচক momentum।");
+  if(value<0)return result("BEARISH","শূন্যের নিচে","নেতিবাচক momentum।");
+  return result("NEUTRAL","শূন্যের কাছাকাছি","Momentum নিরপেক্ষ।");
+ }
+
+ if(name.includes("btc dominance")){
+  if(value>60)return result("NEUTRAL","৪৫%–৫৫%","BTC-এর আধিপত্য বেশি; Altcoin-এর তুলনামূলক দুর্বলতার ঝুঁকি।");
+  if(value>=45)return result("NEUTRAL","৪৫%–৫৫%","BTC-এর বাজার অংশ তুলনামূলক স্বাভাবিক।");
+  return result("NEUTRAL","৪৫%–৫৫%","BTC-এর আধিপত্য কম; Altcoin-এর শক্তি যাচাই প্রয়োজন।");
+ }
+
+ if(name.includes("fear")&&name.includes("greed")){
+  if(value<25)return result("BEARISH","৪০–৬০","চরম ভয়; বিক্রির চাপ থাকতে পারে।");
+  if(value<40)return result("BEARISH","৪০–৬০","বাজারে ভয় বেশি।");
+  if(value<=60)return result("NEUTRAL","৪০–৬০","মনোভাব তুলনামূলক ভারসাম্যপূর্ণ।");
+  if(value<=75)return result("BULLISH","৪০–৬০","বাজারে ইতিবাচক মনোভাব।");
+  return result("BULLISH","৪০–৬০; ৭৫-এর ওপরে অতিরিক্ত আশাবাদের ঝুঁকি","আশাবাদ বেশি, তাই correction-এর ঝুঁকি বিবেচ্য।");
+ }
+
+ if(name.includes("altcoin season")){
+  if(value>=75)return result("BULLISH","৭৫–১০০","Altcoin Season-এর শক্তিশালী সংকেত।");
+  if(value<=25)return result("BEARISH","২৫-এর নিচে","BTC-এর তুলনায় Altcoin দুর্বল।");
+  return result("NEUTRAL","২৫–৭৫-এর মাঝামাঝি","স্পষ্ট Altcoin Season নিশ্চিত নয়।");
+ }
+
+ if(name.includes("sopr")){
+  if(value>1)return result("BULLISH","১.০০-এর ওপরে","গড়ে লাভে কয়েন স্থানান্তর হচ্ছে।");
+  if(value<1)return result("BEARISH","১.০০-এর নিচে","গড়ে লোকসানে কয়েন স্থানান্তর হচ্ছে।");
+  return result("NEUTRAL","১.০০","লাভ-লোকসানের ভারসাম্য।");
+ }
+
+ if(name.includes("nupl")){
+  if(value<0)return result("BEARISH","০-এর কাছাকাছি বা ওপরে","সামগ্রিক unrealized loss-এর ইঙ্গিত।");
+  if(value<0.5)return result("NEUTRAL","০.০০–০.৫০","লাভের অবস্থা আছে, তবে অতিরিক্ত উত্তাপ নয়।");
+  return result("BULLISH","০.০০–০.৫০","লাভের অবস্থা শক্তিশালী; উচ্চ মানে অতিরিক্ত উত্তাপের ঝুঁকি।");
+ }
+
+ if(name.includes("long / short")||name.includes("long short")){
+  if(value>1.2)return result("BULLISH","০.৮০–১.২০","Long অবস্থান বেশি; অতিরিক্ত Long জমার ঝুঁকিও আছে।");
+  if(value<0.8)return result("BEARISH","০.৮০–১.২০","Short অবস্থান বেশি।");
+  return result("NEUTRAL","০.৮০–১.২০","Long ও Short অবস্থান তুলনামূলক ভারসাম্যপূর্ণ।");
+ }
+
+ if(name.includes("imbalance")){
+  if(value>5)return result("BULLISH","−৫% থেকে +৫%","Bid-এর চাপ বেশি।");
+  if(value< -5)return result("BEARISH","−৫% থেকে +৫%","Ask-এর চাপ বেশি।");
+  return result("NEUTRAL","−৫% থেকে +৫%","Bid ও Ask-এর ভারসাম্য তুলনামূলক স্বাভাবিক।");
+ }
+
+ if(name.includes("taker")){
+  if(value>1.05)return result("BULLISH","০.৯৫–১.০৫","ক্রেতার আক্রমণাত্মক চাপ বেশি।");
+  if(value<0.95)return result("BEARISH","০.৯৫–১.০৫","বিক্রেতার আক্রমণাত্মক চাপ বেশি।");
+  return result("NEUTRAL","০.৯৫–১.০৫","ক্রয়-বিক্রয়ের চাপ কাছাকাছি।");
+ }
+
+ if(name.includes("risk score")){
+  if(value>=7)return result("BEARISH","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","ঝুঁকির স্কোর বেশি।");
+  if(value>=4)return result("NEUTRAL","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","মাঝারি ঝুঁকি।");
+  return result("BULLISH","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","ঝুঁকি তুলনামূলক কম।");
+ }
+
+ return result(
+  "NEUTRAL",
+  "একক সংখ্যার নির্দিষ্ট স্থিতিশীল সীমা নেই",
+  "এই সূচকের পরিবর্তনের দিক, আগের ডেটা ও অন্যান্য সূচকের সঙ্গে মিলিয়ে বাজারের অবস্থা নির্ধারণ করতে হবে।"
+ );
+}
+
+/* CARD RENDERER */
 function card(title,m,options={}){
  const category=options.category||"default";
  if(!isUsable(m,category))return "";
@@ -588,19 +634,15 @@ function card(title,m,options={}){
  const s=statusOf(m);
  const raw=m.value??m.current??m.price??m.last??m.amount;
  const value=number(m);
-
  const shown=value===null?
   (typeof raw==="string"?raw.trim():""):
   formatValue(value,options.format);
 
  if(!shown)return "";
 
- const details=(options.details||[])
-  .filter(x=>
-   x[1]!==null&&
-   x[1]!==undefined&&
-   x[1]!==""
-  );
+ const details=(options.details||[]).filter(x=>
+  x[1]!==null&&x[1]!==undefined&&x[1]!==""
+ );
 
  const detailHTML=details.map(x=>`
   <div class="detail">
@@ -609,14 +651,10 @@ function card(title,m,options={}){
   </div>
  `).join("");
 
- /* বাজার পরিস্থিতি ও স্থিতিশীলতার মানদণ্ড */
  const assessment=assessMetric(title,m,options);
-
  const regime=assessment.regime||"NEUTRAL";
- const benchmark=
-  assessment.benchmark||"নির্দিষ্ট মানদণ্ড পাওয়া যায়নি।";
- const reason=
-  assessment.reason||"অন্যান্য সূচকের সঙ্গে মিলিয়ে দেখতে হবে।";
+ const benchmark=assessment.benchmark||"নির্দিষ্ট মানদণ্ড পাওয়া যায়নি।";
+ const reason=assessment.reason||"অন্যান্য সূচকের সঙ্গে মিলিয়ে দেখতে হবে।";
 
  const regimeColor={
   BULLISH:"#00e58a",
@@ -631,106 +669,6 @@ function card(title,m,options={}){
  }[regime]||"NEUTRAL · নিরপেক্ষ / নিশ্চিত দিক নেই";
 
  const timestamp=getTimestamp(m);
- const source=pick(m,[
-  "source",
-  "provider",
-  "data_source"
- ])||"";
-
- const unit=options.unit||m.unit||"";
-
- return `
- <article class="metric ${cls(s)}">
-
-  <div class="metric-head">
-   <div class="metric-title">${esc(title)}</div>
-   <span class="badge ${cls(s)}">
-    ${esc(labelStatus(s))}
-   </span>
-  </div>
-
-  <!-- বাজার পরিস্থিতি ও স্থিতিশীলতার মানদণ্ড -->
-  <div style="
-   margin-top:9px;
-   padding:9px 10px;
-   background:#101b15;
-   border:1px solid #1b3829;
-   border-radius:6px;
-   font-size:13px;
-   line-height:1.7;
-  ">
-
-   <div style="
-    font-weight:800;
-    color:${regimeColor};
-   ">
-    বাজারের সম্ভাব্য অবস্থা: ${regimeText}
-   </div>
-
-   <div style="
-    color:#c1d2c7;
-    margin-top:4px;
-   ">
-    স্থিতিশীলতার মানদণ্ড:
-    <strong style="color:#e5f3eb">
-     ${esc(benchmark)}
-    </strong>
-   </div>
-
-   ${reason?`
-    <div style="
-     color:#a9bdb1;
-     margin-top:3px;
-    ">
-     ${esc(reason)}
-    </div>
-   `:""}
-
-  </div>
-
-  <!-- মূল ডেটা -->
-  <div class="metric-value ${
-   cls(s)==="warning"?"neutral":""
-  }">
-   ${esc(shown)}
-  </div>
-
-  ${unit?`
-   <div class="metric-unit">
-    ${esc(unit)}
-   </div>
-  `:""}
-
-  ${detailHTML?`
-   <div class="metric-details">
-    ${detailHTML}
-   </div>
-  `:""}
-
-  ${options.note?`
-   <div class="metric-note">
-    ${esc(options.note)}
-   </div>
-  `:""}
-
-  <div class="metric-source">
-   ${source?
-    "উৎস: "+esc(source)+"<br>":
-    ""
-   }
-   আপডেট: ${esc(date(timestamp))}
-  </div>
-
- </article>`;
-}
-
- const regimeText={
-  BULLISH:"BULLISH · বাজারের জন্য ইতিবাচক",
-  BEARISH:"BEARISH · বাজারের জন্য নেতিবাচক",
-  NEUTRAL:"NEUTRAL · নিরপেক্ষ / নিশ্চিত দিক নেই"
- }[regime];
-
- const timestamp=getTimestamp(m);
  const source=pick(m,["source","provider","data_source"])||"";
  const unit=options.unit||m.unit||"";
 
@@ -742,50 +680,54 @@ function card(title,m,options={}){
   </div>
 
   <div style="
-   margin-top:9px;
-   padding:9px 10px;
-   background:#101b15;
-   border:1px solid #1b3829;
-   border-radius:6px;
-   font-size:13px;
-   line-height:1.7;
+   margin-top:9px;padding:9px 10px;background:#101b15;
+   border:1px solid #1b3829;border-radius:6px;
+   font-size:13px;line-height:1.7
   ">
-   <div style="font-weight:800;color:${
-    regime==="BULLISH"?"#00e58a":
-    regime==="BEARISH"?"#ff6262":"#f0c75e"
-   }">
+   <div style="font-weight:800;color:${regimeColor}">
     বাজারের সম্ভাব্য অবস্থা: ${regimeText}
    </div>
    <div style="color:#c1d2c7;margin-top:4px">
     স্থিতিশীলতার মানদণ্ড:
     <strong style="color:#e5f3eb">${esc(benchmark)}</strong>
    </div>
-   <div style="color:#a9bdb1;margin-top:3px">
-    ${esc(reason)}
-   </div>
+   <div style="color:#a9bdb1;margin-top:3px">${esc(reason)}</div>
   </div>
 
-  <div class="metric-value ${cls(s)==="warning"?"neutral":""}">${esc(shown)}</div>
+  <div class="metric-value ${cls(s)==="warning"?"neutral":""}">
+   ${esc(shown)}
+  </div>
+
   ${unit?`<div class="metric-unit">${esc(unit)}</div>`:""}
   ${detailHTML?`<div class="metric-details">${detailHTML}</div>`:""}
   ${options.note?`<div class="metric-note">${esc(options.note)}</div>`:""}
 
   <div class="metric-source">
    ${source?"উৎস: "+esc(source)+"<br>":""}
-   আপডেট: ${esc(date(timestamp))}
+   আপডেট: ${esc(date(timestamp))||"সময় উল্লেখ নেই"}
   </div>
  </article>`;
 }
 
+/* GRID RENDERER
+   decisionGrid ও cycleRiskGrid-এর parent panel-কে
+   শুধু ওই grid খালি বলে লুকানো হবে না। */
 function renderGrid(id,html){
  const element=$(id);
  if(!element)return false;
 
  element.innerHTML=html||"";
+
  const panel=element.closest(".panel");
 
- if(panel){
+ if(panel&&id!=="decisionGrid"&&id!=="cycleRiskGrid"){
   panel.classList.toggle("hidden",!html);
+ }
+
+ if(id==="cycleRiskGrid"&&panel){
+  const history=$("cycleHistory");
+  const hasHistory=!!history?.innerHTML.trim();
+  panel.classList.toggle("hidden",!html&&!hasHistory);
  }
 
  return !!html;
@@ -800,194 +742,18 @@ async function loadFile(key,url){
  try{
   const r=await fetch(url+"?t="+Date.now(),{cache:"no-store"});
   if(!r.ok)throw new Error("HTTP "+r.status);
+
   const j=await r.json();
-  if(!j||typeof j!=="object")throw new Error("Invalid JSON");
+  if(!j||typeof j!=="object"||Array.isArray(j)){
+   throw new Error("Invalid JSON structure");
+  }
+
   cache[key]=j;
   return {status:"OK",data:j,error:null};
  }catch(e){
   cache[key]=null;
   return {status:"ERROR",data:null,error:e.message};
  }
-}
- 
-/* প্রতিটি কার্ডের বাজার পরিস্থিতি ও স্থিতিশীলতার মানদণ্ড */
-
-function assessMetric(title,m,options={}){
- const name=String(title||"").toLowerCase();
- const value=number(m);
- const details=options.details||[];
-
- const detailValue=label=>{
-  const item=details.find(x=>
-   String(x[0]).toLowerCase()===label.toLowerCase()
-  );
-  return item?number(item[1]):null;
- };
-
- const result=(regime,benchmark,reason="")=>({
-  regime,
-  benchmark,
-  reason
- });
-
- if(value===null){
-  return result(
-   "NEUTRAL",
-   "সংখ্যাগত মান পাওয়া যায়নি; বাজারের দিক নির্ধারণ সম্ভব নয়।"
-  );
- }
-
- /* FED FUNDS RATE */
- if(name.includes("fed funds rate")||name.includes("funds rate")){
-  if(value<2.5)
-   return result("BULLISH","২.৫০%–৩.৫০%","কম সুদ অর্থায়ন ও তারল্যের জন্য সহায়ক হতে পারে।");
-  if(value<=3.5)
-   return result("BULLISH","২.৫০%–৩.৫০%","তুলনামূলক সহায়ক সুদের পরিবেশ।");
-  if(value<=4.5)
-   return result("NEUTRAL","২.৫০%–৩.৫০%","সুদের চাপ পুরোপুরি কমেনি।");
-  return result("BEARISH","২.৫০%–৩.৫০%","উচ্চ সুদ ঝুঁকিপূর্ণ সম্পদে চাপ তৈরি করতে পারে।");
- }
-
- /* INFLATION */
- if(/\bcpi\b|core cpi|pce inflation|core pce/.test(name)){
-  if(value<=2.5)
-   return result("BULLISH","২.০০%–২.৫০%","মূল্যস্ফীতি নিয়ন্ত্রণে থাকলে সুদ কমার সুযোগ তৈরি হতে পারে।");
-  if(value<=3.5)
-   return result("NEUTRAL","২.০০%–২.৫০%","মূল্যস্ফীতি লক্ষ্যমাত্রার তুলনায় কিছুটা বেশি।");
-  return result("BEARISH","২.০০%–২.৫০%","উচ্চ মূল্যস্ফীতি সুদ কমানোর সুযোগ সীমিত করতে পারে।");
- }
-
- /* UNEMPLOYMENT */
- if(name.includes("বেকারত্ব")||name.includes("unemployment")){
-  if(value<3.5)
-   return result("NEUTRAL","৩.৫০%–৪.৫০%","কম বেকারত্ব ইতিবাচক, তবে মজুরি ও মূল্যস্ফীতিও বিবেচ্য।");
-  if(value<=4.5)
-   return result("NEUTRAL","৩.৫০%–৪.৫০%","শ্রমবাজার তুলনামূলক স্বাভাবিক সীমায়।");
-  return result("BEARISH","৩.৫০%–৪.৫০%","বেকারত্ব বৃদ্ধি অর্থনৈতিক দুর্বলতার সংকেত হতে পারে।");
- }
-
- /* VIX */
- if(name==="vix"||name.includes("volatility index")){
-  if(value<15)
-   return result("BULLISH","১৫-এর নিচে","বাজারে ভয় তুলনামূলক কম।");
-  if(value<=25)
-   return result("NEUTRAL","১৫–২৫","মাঝারি ঝুঁকি ও অনিশ্চয়তা।");
-  return result("BEARISH","২৫-এর ওপরে সতর্কতা; ৩৫-এর ওপরে উচ্চ ঝুঁকি","বাজারে ভয় ও অস্থিরতা বেশি।");
- }
-
- /* BTC / ETH RSI */
- if(name.includes("rsi")){
-  if(value<30)
-   return result("BEARISH","৪৫–৫৫","বাজার দুর্বল; অতিরিক্ত বিক্রির কারণে স্বল্পমেয়াদি rebound হতে পারে।");
-  if(value<45)
-   return result("BEARISH","৪৫–৫৫","দুর্বল momentum।");
-  if(value<=55)
-   return result("NEUTRAL","৪৫–৫৫","মোটামুটি নিরপেক্ষ momentum।");
-  if(value<=70)
-   return result("BULLISH","৪৫–৫৫","ক্রয় momentum শক্তিশালী।");
-  return result("BULLISH","৪৫–৫৫; ৭০-এর ওপরে অতিরিক্ত উত্তাপের ঝুঁকি","Momentum শক্তিশালী, তবে অতিরিক্ত কেনাকাটার ঝুঁকি আছে।");
- }
-
- /* MACD */
- if(name.includes("macd")){
-  if(value>0)
-   return result("BULLISH","শূন্যের ওপরে","ইতিবাচক momentum।");
-  if(value<0)
-   return result("BEARISH","শূন্যের নিচে","নেতিবাচক momentum।");
-  return result("NEUTRAL","শূন্যের কাছাকাছি","Momentum নিরপেক্ষ।");
- }
-
- /* BTC DOMINANCE */
- if(name.includes("btc dominance")){
-  if(value>60)
-   return result("NEUTRAL","৪৫%–৫৫%","BTC-এর আধিপত্য বেশি; Altcoin-এর তুলনামূলক দুর্বলতার ঝুঁকি।");
-  if(value>=45)
-   return result("NEUTRAL","৪৫%–৫৫%","BTC-এর বাজার অংশ তুলনামূলক স্বাভাবিক।");
-  return result("NEUTRAL","৪৫%–৫৫%","BTC-এর আধিপত্য কম; Altcoin-এর শক্তি যাচাই প্রয়োজন।");
- }
-
- /* FEAR & GREED */
- if(name.includes("fear")&&name.includes("greed")){
-  if(value<25)
-   return result("BEARISH","৪০–৬০","চরম ভয়; বিক্রির চাপ থাকতে পারে।");
-  if(value<40)
-   return result("BEARISH","৪০–৬০","বাজারে ভয় বেশি।");
-  if(value<=60)
-   return result("NEUTRAL","৪০–৬০","মনোভাব তুলনামূলক ভারসাম্যপূর্ণ।");
-  if(value<=75)
-   return result("BULLISH","৪০–৬০","বাজারে ইতিবাচক মনোভাব।");
-  return result("BULLISH","৪০–৬০; ৭৫-এর ওপরে অতিরিক্ত আশাবাদের ঝুঁকি","আশাবাদ বেশি, তাই correction-এর ঝুঁকি বিবেচ্য।");
- }
-
- /* ALTCOIN SEASON */
- if(name.includes("altcoin season")){
-  if(value>=75)
-   return result("BULLISH","৭৫–১০০","Altcoin Season-এর শক্তিশালী সংকেত।");
-  if(value<=25)
-   return result("BEARISH","২৫-এর নিচে","BTC-এর তুলনায় Altcoin দুর্বল।");
-  return result("NEUTRAL","২৫–৭৫-এর মাঝামাঝি","স্পষ্ট Altcoin Season নিশ্চিত নয়।");
- }
-
- /* SOPR */
- if(name.includes("sopr")){
-  if(value>1)
-   return result("BULLISH","১.০০-এর ওপরে","গড়ে লাভে কয়েন স্থানান্তর হচ্ছে।");
-  if(value<1)
-   return result("BEARISH","১.০০-এর নিচে","গড়ে লোকসানে কয়েন স্থানান্তর হচ্ছে।");
-  return result("NEUTRAL","১.০০","লাভ-লোকসানের ভারসাম্য।");
- }
-
- /* NUPL */
- if(name.includes("nupl")){
-  if(value<0)
-   return result("BEARISH","০-এর কাছাকাছি বা ওপরে","সামগ্রিক unrealized loss-এর ইঙ্গিত।");
-  if(value<0.5)
-   return result("NEUTRAL","০.০০–০.৫০","লাভের অবস্থা আছে, তবে অতিরিক্ত উত্তাপ নয়।");
-  return result("BULLISH","০.০০–০.৫০","লাভের অবস্থা শক্তিশালী; উচ্চ মানে অতিরিক্ত উত্তাপের ঝুঁকি।");
- }
-
- /* LONG / SHORT RATIO */
- if(name.includes("long / short")||name.includes("long short")){
-  if(value>1.2)
-   return result("BULLISH","০.৮০–১.২০","Long অবস্থান বেশি; অতিরিক্ত Long জমার ঝুঁকিও আছে।");
-  if(value<0.8)
-   return result("BEARISH","০.৮০–১.২০","Short অবস্থান বেশি।");
-  return result("NEUTRAL","০.৮০–১.২০","Long ও Short অবস্থান তুলনামূলক ভারসাম্যপূর্ণ।");
- }
-
- /* ORDER BOOK IMBALANCE */
- if(name.includes("imbalance")){
-  if(value>5)
-   return result("BULLISH","−৫% থেকে +৫%","Bid-এর চাপ বেশি।");
-  if(value< -5)
-   return result("BEARISH","−৫% থেকে +৫%","Ask-এর চাপ বেশি।");
-  return result("NEUTRAL","−৫% থেকে +৫%","Bid ও Ask-এর ভারসাম্য তুলনামূলক স্বাভাবিক।");
- }
-
- /* TAKER BUY / SELL */
- if(name.includes("taker")){
-  if(value>1.05)
-   return result("BULLISH","০.৯৫–১.০৫","ক্রেতার আক্রমণাত্মক চাপ বেশি।");
-  if(value<0.95)
-   return result("BEARISH","০.৯৫–১.০৫","বিক্রেতার আক্রমণাত্মক চাপ বেশি।");
-  return result("NEUTRAL","০.৯৫–১.০৫","ক্রয়-বিক্রয়ের চাপ কাছাকাছি।");
- }
-
- /* MARKET RISK SCORE */
- if(name.includes("risk score")){
-  if(value>=7)
-   return result("BEARISH","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","ঝুঁকির স্কোর বেশি।");
-  if(value>=4)
-   return result("NEUTRAL","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","মাঝারি ঝুঁকি।");
-  return result("BULLISH","০–৩ কম ঝুঁকি; ৪–৬ মাঝারি; ৭–১০ উচ্চ","ঝুঁকি তুলনামূলক কম।");
- }
-
- /* PRICE, MARKET CAP, OPEN INTEREST, YIELD, DXY ইত্যাদি */
- return result(
-  "NEUTRAL",
-  "একক সংখ্যার নির্দিষ্ট স্থিতিশীল সীমা নেই",
-  "এই সূচকের পরিবর্তনের দিক, আগের ডেটা ও অন্যান্য সূচকের সঙ্গে মিলিয়ে বাজারের অবস্থা নির্ধারণ করতে হবে।"
- );
 }
 
 /* GLOBAL MARKET */
@@ -1027,28 +793,27 @@ function buildGlobal(m){
 
  if(cards.length&&m.generated_at){
   $("marketUpdated").textContent="সর্বশেষ Snapshot: "+date(m.generated_at);
+ }else{
+  $("marketUpdated").textContent="";
  }
+
  return renderGrid("globalGrid",cards.join(""));
 }
 
 /* BTC / ETH TECHNICAL */
 function technicalCard(symbol,t){
  if(!t)return "";
+
  const p=t.price_usdt;
  if(!isUsable(p,"technical"))return "";
 
  const i=obj(t.indicators);
  const details=[
-  ["MA20",fmt(i.ma20)],
-  ["MA50",fmt(i.ma50)],
-  ["MA200",fmt(i.ma200)],
-  ["RSI14",fmt(i.rsi14)],
-  ["MACD",fmt(i.macd)],
-  ["MACD Signal",fmt(i.macd_signal)],
-  ["ADX14",fmt(i.adx14)],
-  ["Volume Ratio",fmt(i.volume_ratio_20d)],
-  ["Support 20D",fmt(i.support_20d)],
-  ["Resistance 20D",fmt(i.resistance_20d)]
+  ["MA20",fmt(i.ma20)],["MA50",fmt(i.ma50)],
+  ["MA200",fmt(i.ma200)],["RSI14",fmt(i.rsi14)],
+  ["MACD",fmt(i.macd)],["MACD Signal",fmt(i.macd_signal)],
+  ["ADX14",fmt(i.adx14)],["Volume Ratio",fmt(i.volume_ratio_20d)],
+  ["Support 20D",fmt(i.support_20d)],["Resistance 20D",fmt(i.resistance_20d)]
  ].filter(x=>x[1]!=="");
 
  return card(symbol+" টেকনিক্যাল ডেটা",p,{
@@ -1063,6 +828,7 @@ function buildTechnical(m){
   technicalCard("BTC",t.BTC),
   technicalCard("ETH",t.ETH)
  ].filter(Boolean);
+
  return renderGrid("technicalGrid",cards.join(""));
 }
 
@@ -1072,15 +838,13 @@ function buildETF(l){
  const cards=[];
 
  const daily=e.daily_net_flow===undefined?null:{
-  value:e.daily_net_flow,status:e.daily_status,
-  unit:e.daily_unit,source:e.source,
-  source_updated_at:e.source_updated_at,fetched_at:e.fetched_at
+  value:e.daily_net_flow,status:e.daily_status,unit:e.daily_unit,
+  source:e.source,source_updated_at:e.source_updated_at,fetched_at:e.fetched_at
  };
 
  const weekly=e.seven_day_net_flow===undefined?null:{
-  value:e.seven_day_net_flow,status:e.status,
-  unit:e.unit,source:e.source,
-  source_updated_at:e.source_updated_at,fetched_at:e.fetched_at
+  value:e.seven_day_net_flow,status:e.status,unit:e.unit,
+  source:e.source,source_updated_at:e.source_updated_at,fetched_at:e.fetched_at
  };
 
  addCard(cards,"ETF দৈনিক Net Flow",daily,{
@@ -1091,16 +855,16 @@ function buildETF(l){
  });
 
  const statusMetric={
-  value:e.classification||e.status,
-  status:e.status,source:e.source,
-  source_updated_at:e.source_updated_at,
-  fetched_at:e.fetched_at
+  value:e.classification||e.status,status:e.status,source:e.source,
+  source_updated_at:e.source_updated_at,fetched_at:e.fetched_at
  };
+
  if(statusMetric.value){
   addCard(cards,"ETF Flow Classification",statusMetric,{
    format:v=>String(v),unit:"Provider Classification",category:"etf"
   });
  }
+
  return renderGrid("etfGrid",cards.join(""));
 }
 
@@ -1130,6 +894,7 @@ function buildDerivatives(a){
    format:v=>fmt(v,3),unit:"Ratio",category:"derivatives"
   });
  }
+
  return renderGrid("derivativeGrid",cards.join(""));
 }
 
@@ -1160,6 +925,7 @@ function buildSpot(a){
    ]
   });
  }
+
  renderGrid("spotGrid",cards.join(""));
 
  const breadth=obj(a?.spot_market_activity?.breadth);
@@ -1173,6 +939,7 @@ function buildSpot(a){
    ["পরিমাপ করা Pair",fmt(breadth.measured_pairs,0)]
   ]
  });
+
  return renderGrid("breadthGrid",breadthCards.join(""));
 }
 
@@ -1207,11 +974,12 @@ function buildOnchain(l,a){
 /* MACRO */
 function buildMacro(m){
  const metrics=obj(m?.metrics);
+
  const specs=[
-  ["Fed Funds Rate","fed_funds_rate"],
-  ["CPI","cpi"],["Core CPI","core_cpi"],
-  ["PCE Inflation","pce"],["Core PCE","core_pce"],
-  ["বেকারত্ব","unemployment"],["Nonfarm Payrolls","nonfarm_payrolls"],
+  ["Fed Funds Rate","fed_funds_rate"],["CPI","cpi"],
+  ["Core CPI","core_cpi"],["PCE Inflation","pce"],
+  ["Core PCE","core_pce"],["বেকারত্ব","unemployment"],
+  ["Nonfarm Payrolls","nonfarm_payrolls"],
   ["US 2Y Yield","yield_2y"],["US 10Y Yield","yield_10y"],
   ["US 30Y Yield","yield_30y"],["10Y-2Y Yield Spread","yield_curve_10y_2y"],
   ["VIX","vix"],["US Dollar Index Proxy","usd_broad_index"],
@@ -1223,11 +991,13 @@ function buildMacro(m){
  ];
 
  const cards=[];
+
  for(const [title,key] of specs){
   addCard(cards,title,metrics[key],{
    format:v=>fmt(v,3),unit:metrics[key]?.unit||"",category:"macro"
   });
  }
+
  renderGrid("macroGrid",cards.join(""));
 
  const reports=obj(m?.reports);
@@ -1244,6 +1014,7 @@ function buildMacro(m){
   const reportTime=pick(r,[
    "source_updated_at","observation_date","updated_at","fetched_at"
   ]);
+
   if(!decision||!reportTime||ageHours(reportTime)>MAX_AGE.macro)continue;
 
   const text=[
@@ -1262,6 +1033,7 @@ function buildMacro(m){
    </article>
   `);
  }
+
  renderGrid("macroReports",reportCards.join(""));
 }
 
@@ -1291,14 +1063,18 @@ function buildAltcoins(m,a){
  return renderGrid("altcoinGrid",cards.join(""));
 }
 
-/* CRYPTO CYCLE */
+/* CYCLE */
 function buildCycle(c){
+ const gridIds=[
+  "cycleGrid","cycleBtcGrid","cycleAltcoinGrid",
+  "cycleOnchainGrid","cycleRiskGrid","scenarioGrid"
+ ];
+
  if(!c){
-  [
-   "cycleGrid","cycleBtcGrid","cycleAltcoinGrid",
-   "cycleOnchainGrid","cycleRiskGrid","scenarioGrid"
-  ].forEach(id=>renderGrid(id,""));
+  gridIds.forEach(id=>renderGrid(id,""));
   $("cycleHistory").innerHTML="";
+  $("cycleRiskPanel").classList.add("hidden");
+  $("scenarioPanel").classList.add("hidden");
   return;
  }
 
@@ -1317,8 +1093,7 @@ function buildCycle(c){
    status:"OK",source:c.engine||"Cycle Engine",
    source_updated_at:cycleTime
   },{
-   format:v=>String(v),
-   unit:current.zone_code||"Cycle Classification",
+   format:v=>String(v),unit:current.zone_code||"Cycle Classification",
    category:"cycle",
    details:[
     ["Bull Run Status",tracker.label||current.bull_run_label],
@@ -1342,13 +1117,14 @@ function buildCycle(c){
 
  addCard(cards,"Altcoin Season Index",alt,{
   format:v=>fmt(v,0)+"/100",
-  unit:alt.label||alt.classification||"Index",
-  category:"cycle"
+  unit:alt.label||alt.classification||"Index",category:"cycle"
  });
+
  renderGrid("cycleGrid",cards.join(""));
 
  /* BTC CYCLE */
  const btcCards=[];
+
  addCard(btcCards,"BTC Price",{
   value:btc.price,status:"OK",source:"Cycle Engine",
   source_updated_at:btc.source_updated_at
@@ -1370,10 +1146,12 @@ function buildCycle(c){
    ["RSI14",fmt(btc.rsi14,2)]
   ]
  });
+
  renderGrid("cycleBtcGrid",btcCards.join(""));
 
  /* ALTCOIN CYCLE */
  const altCards=[];
+
  addCard(altCards,"TOTAL2 · Altcoin Market Cap",caps.total2,{
   format:compact,unit:"USD",category:"cycle"
  });
@@ -1390,9 +1168,9 @@ function buildCycle(c){
   format:v=>fmt(v,5),unit:"BTC per ETH",category:"cycle"
  });
  addCard(altCards,"Altcoin Season",alt,{
-  format:v=>fmt(v,0)+"/100",
-  unit:alt.label||"Index",category:"cycle"
+  format:v=>fmt(v,0)+"/100",unit:alt.label||"Index",category:"cycle"
  });
+
  renderGrid("cycleAltcoinGrid",altCards.join(""));
 
  /* ON-CHAIN CYCLE */
@@ -1403,15 +1181,18 @@ function buildCycle(c){
   ["Exchange Reserves",chain.exchange_reserves],
   ["Whale Activity",chain.whale_activity]
  ];
+
  for(const [title,m] of chainSpecs){
   addCard(chainCards,title,m,{
    format:v=>fmt(v,4),unit:m?.unit||"",category:"onchain"
   });
  }
+
  renderGrid("cycleOnchainGrid",chainCards.join(""));
 
  /* RECESSION INDICATOR */
  const riskCards=[];
+
  addCard(riskCards,"Sahm Rule Recession Indicator",c.recession_risk,{
   format:v=>fmt(v,2),
   unit:c.recession_risk?.unit||"Percentage Points",
@@ -1422,6 +1203,7 @@ function buildCycle(c){
    ["Frequency",c.recession_risk?.frequency]
   ]
  });
+
  renderGrid("cycleRiskGrid",riskCards.join(""));
 
  /* CYCLE HISTORY */
@@ -1457,16 +1239,25 @@ function buildCycle(c){
   $("cycleHistory").innerHTML="";
  }
 
+ /* History থাকলে Risk Panel থাকবে */
+ $("cycleRiskPanel").classList.toggle(
+  "hidden",
+  !riskCards.length&&!recent.length
+ );
+
  /* BTC 48H SCENARIO */
  const scenario=obj(c.scenario_48h);
  const scenarioCards=[];
+
  const scenarioTimestamp=pick(scenario,[
   "source_updated_at","fetched_at","updated_at"
  ]);
 
- if(scenario.status==="OK"&&scenarioTimestamp&&
-    ageHours(scenarioTimestamp)<=MAX_AGE.scenario){
-
+ if(
+  scenario.status==="OK"&&scenarioTimestamp&&
+  ageHours(scenarioTimestamp)>=0&&
+  ageHours(scenarioTimestamp)<=MAX_AGE.scenario
+ ){
   const common={
    status:"OK",
    source:scenario.source||"BTCUSDT 1H",
@@ -1493,6 +1284,7 @@ function buildCycle(c){
   });
 
   const bull=obj(scenario.bullish);
+
   addCard(scenarioCards,"Bullish Confirmation Level",{
    ...common,value:bull.confirmation_level
   },{
@@ -1504,6 +1296,7 @@ function buildCycle(c){
   });
 
   const bear=obj(scenario.bearish);
+
   addCard(scenarioCards,"Bearish Confirmation Level",{
    ...common,value:bear.confirmation_level
   },{
@@ -1514,6 +1307,7 @@ function buildCycle(c){
    ]
   });
  }
+
  renderGrid("scenarioGrid",scenarioCards.join(""));
 }
 
@@ -1524,18 +1318,15 @@ function buildSentiment(m,l,d,z){
 
  addCard(cards,"Fear & Greed Index",fg,{
   format:v=>fmt(v,0)+"/100",
-  unit:fg?.classification||"Sentiment",
-  category:"sentiment"
+  unit:fg?.classification||"Sentiment",category:"sentiment"
  });
 
  const macro=obj(d?.macro_analysis);
  const zone=obj(z);
 
- /* অসম্পূর্ণ Macro Risk Score-কে শূন্য বা স্বাভাবিক হিসেবে দেখানো হবে না */
  if(!macro.insufficient_data&&number(macro.risk_score)!==null){
   addCard(cards,"Market Risk Score",{
-   value:macro.risk_score,status:"OK",
-   source:"Decision Engine",
+   value:macro.risk_score,status:"OK",source:"Decision Engine",
    source_updated_at:d?.generated_at
   },{
    format:v=>fmt(v,0),unit:macro.risk_level||"Risk Score"
@@ -1550,8 +1341,7 @@ function buildSentiment(m,l,d,z){
 
  addCard(cards,"Market Zone",{
   value:zone.current_zone,status:"OK",
-  source:"Market Zone Engine",
-  source_updated_at:zone.generated_at
+  source:"Market Zone Engine",source_updated_at:zone.generated_at
  },{
   format:v=>String(v),
   unit:zone.market_position||"Cycle Assessment",
@@ -1563,16 +1353,14 @@ function buildSentiment(m,l,d,z){
 
  addCard(cards,"Bullish Score",{
   value:zone.bullish_score,status:"OK",
-  source:"Market Zone Engine",
-  source_updated_at:zone.generated_at
+  source:"Market Zone Engine",source_updated_at:zone.generated_at
  },{
   format:v=>fmt(v,0),unit:"Rule-based Score"
  });
 
  addCard(cards,"Bearish Score",{
   value:zone.bearish_score,status:"OK",
-  source:"Market Zone Engine",
-  source_updated_at:zone.generated_at
+  source:"Market Zone Engine",source_updated_at:zone.generated_at
  },{
   format:v=>fmt(v,0),unit:"Rule-based Score"
  });
@@ -1580,7 +1368,7 @@ function buildSentiment(m,l,d,z){
  return renderGrid("sentimentGrid",cards.join(""));
 }
 
-/* MARKET REGIME: BULLISH / BEARISH / SIDEWAYS */
+/* MARKET REGIME */
 function classifyMarketRegime(d,z){
  const btc=obj(d?.crypto_market?.btc);
  const zone=obj(z);
@@ -1594,14 +1382,16 @@ function classifyMarketRegime(d,z){
 
  const btcValid=
   btc.quality==="FRESH"&&
-  btcTime&&ageHours(btcTime)<=MAX_AGE.technical&&
+  btcTime&&ageHours(btcTime)>=0&&
+  ageHours(btcTime)<=MAX_AGE.technical&&
   number(btc.price)!==null&&
   number(btc.ma20)!==null&&
   number(btc.ma50)!==null&&
   number(btc.ma200)!==null;
 
  const zoneValid=
-  zoneTime&&ageHours(zoneTime)<=2&&
+  zoneTime&&ageHours(zoneTime)>=0&&
+  ageHours(zoneTime)<=2&&
   bull!==null&&bear!==null;
 
  if(!btcValid||!zoneValid){
@@ -1613,29 +1403,26 @@ function classifyMarketRegime(d,z){
  }
 
  const spread=bear-bull;
- const macroNote=macro.insufficient_data
-  ?" Macro Data অসম্পূর্ণ; তাই ফলাফলের নির্ভরযোগ্যতা সীমিত।":"";
+ const macroNote=macro.insufficient_data?
+  " Macro Data অসম্পূর্ণ; তাই ফলাফলের নির্ভরযোগ্যতা সীমিত.":"";
 
  if(spread>=2&&/BEARISH/.test(trend)){
   return {
-   code:"BEARISH",
-   label:"BEARISH · বিয়ারিশ",
+   code:"BEARISH",label:"BEARISH · বিয়ারিশ",
    reason:"BTC Trend "+trend+"। Bearish Score "+bear+" এবং Bullish Score "+bull+"।"+macroNote
   };
  }
 
  if(spread<=-2&&/BULLISH/.test(trend)){
   return {
-   code:"BULLISH",
-   label:"BULLISH · বুলিশ",
+   code:"BULLISH",label:"BULLISH · বুলিশ",
    reason:"BTC Trend "+trend+"। Bullish Score "+bull+" এবং Bearish Score "+bear+"।"+macroNote
   };
  }
 
  if(Math.abs(spread)<2&&!/STRONG_/.test(trend)){
   return {
-   code:"SIDEWAYS",
-   label:"SIDEWAYS · সাইডওয়ে",
+   code:"SIDEWAYS",label:"SIDEWAYS · সাইডওয়ে",
    reason:"বুলিশ ও বিয়ারিশ স্কোরের ব্যবধান কম। বাজারে স্পষ্ট দিক নিশ্চিত হয়নি।"+macroNote
   };
  }
@@ -1651,15 +1438,21 @@ function classifyMarketRegime(d,z){
 function buildDecision(d,z){
  const f=obj(d?.final_decision);
  const zone=obj(z);
+
  const timestamp=pick(d,[
   "generated_at","fetched_at","updated_at"
  ])||pick(zone,["generated_at","fetched_at","updated_at"]);
 
- const decision=String(f.decision||zone.spot_action_code||"").toUpperCase();
+ const decision=String(
+  f.decision||zone.spot_action_code||""
+ ).toUpperCase();
+
  const allowed=["BUY","DCA","HOLD","WAIT","SELL"];
 
- if(!allowed.includes(decision)||!timestamp||
-    ageHours(timestamp)>MAX_AGE.default){
+ if(
+  !allowed.includes(decision)||!timestamp||
+  ageHours(timestamp)<0||ageHours(timestamp)>MAX_AGE.default
+ ){
   $("decisionPanel").classList.add("hidden");
   return;
  }
@@ -1668,13 +1461,13 @@ function buildDecision(d,z){
   "var(--green)":decision==="SELL"?"var(--red)":"var(--yellow)";
 
  const regime=classifyMarketRegime(d,zone);
+
  const regimeColor=regime.code==="BULLISH"?"var(--green)":
   regime.code==="BEARISH"?"var(--red)":
   regime.code==="SIDEWAYS"?"var(--yellow)":"var(--muted)";
 
  const details=[
-  zone.reason,
-  zone.action_instruction
+  zone.reason,zone.action_instruction
  ].filter(Boolean).join(" ");
 
  $("decisionBox").innerHTML=`
@@ -1701,8 +1494,7 @@ function buildDecision(d,z){
 
  if(quality){
   addCard(cards,"Data Quality",{
-   value:quality,status:"OK",
-   source:"Decision Engine",
+   value:quality,status:"OK",source:"Decision Engine",
    source_updated_at:timestamp
   },{
    format:v=>String(v),unit:"Engine Status"
@@ -1710,10 +1502,10 @@ function buildDecision(d,z){
  }
 
  const confidence=zone.confidence;
- if(confidence!==undefined){
+
+ if(confidence!==undefined&&confidence!==null){
   addCard(cards,"Data Coverage",{
-   value:confidence,status:"OK",
-   source:"Market Zone Engine",
+   value:confidence,status:"OK",source:"Market Zone Engine",
    source_updated_at:timestamp
   },{
    format:v=>fmt(v,0)+"%",
@@ -1721,10 +1513,25 @@ function buildDecision(d,z){
    note:"এটি লাভের সম্ভাবনা নয়; তথ্যের Coverage Score।"
   });
  }
+
  renderGrid("decisionGrid",cards.join(""));
 
- const reasons=[...(f.reasons||[]),...(zone.reasons||[])].filter(Boolean);
- const actions=[...(f.actions||[]),...(f.risk||[])].filter(Boolean);
+ /* reasons/actions Array না হলেও Script যেন বন্ধ না হয় */
+ const toList=value=>{
+  if(Array.isArray(value))return value.filter(Boolean);
+  if(typeof value==="string"&&value.trim())return [value.trim()];
+  return [];
+ };
+
+ const reasons=[
+  ...toList(f.reasons),
+  ...toList(zone.reasons)
+ ];
+
+ const actions=[
+  ...toList(f.actions),
+  ...toList(f.risk)
+ ];
 
  $("decisionReasons").innerHTML=reasons.length?
   reasons.map(x=>"<li>"+esc(x)+"</li>").join(""):"";
@@ -1732,8 +1539,12 @@ function buildDecision(d,z){
  $("decisionActions").innerHTML=actions.length?
   actions.map(x=>"<li>"+esc(x)+"</li>").join(""):"";
 
- $("decisionDetails").classList.toggle("hidden",
-  !reasons.length&&!actions.length);
+ $("decisionDetails").classList.toggle(
+  "hidden",!reasons.length&&!actions.length
+ );
+
+ /* decisionGrid খালি হলেও decisionPanel দৃশ্যমান থাকবে */
+ $("decisionPanel").classList.remove("hidden");
 }
 
 /* SYSTEM STATUS */
@@ -1748,18 +1559,16 @@ function buildSystem(results){
    "generated_at","fetched_at","updated_at"
   ]);
 
-  if(!timestamp||ageHours(timestamp)>MAX_AGE.default)continue;
+  if(!timestamp||ageHours(timestamp)<0||ageHours(timestamp)>MAX_AGE.default)continue;
 
   addCard(cards,key.toUpperCase()+" Data File",{
-   value:"LOADED",
-   status:"OK",
-   source:FILES[key],
+   value:"LOADED",status:"OK",source:FILES[key],
    source_updated_at:timestamp
   },{
-   format:v=>String(v),
-   unit:"ফাইল লোড হয়েছে"
+   format:v=>String(v),unit:"ফাইল লোড হয়েছে"
   });
  }
+
  return renderGrid("systemGrid",cards.join(""));
 }
 
@@ -1768,6 +1577,7 @@ function cleanupSections(){
  document.querySelectorAll(".section").forEach(section=>{
   section.querySelectorAll(".section-heading").forEach(heading=>{
    const next=heading.nextElementSibling;
+
    if(next?.classList.contains("grid")){
     heading.classList.toggle("hidden",!next.innerHTML.trim());
    }
@@ -1782,16 +1592,16 @@ function cleanupSections(){
   );
 
   const hasTable=tables.some(t=>t.innerHTML.trim());
+
   const hasDecision=section.id==="decision"&&
    !$("decisionPanel").classList.contains("hidden");
 
-  section.classList.toggle("visible",
-   hasGrid||hasTable||hasDecision
-  );
+  section.classList.toggle("visible",hasGrid||hasTable||hasDecision);
  });
 
  document.querySelectorAll(".nav").forEach(link=>{
   const target=$(link.getAttribute("href").slice(1));
+
   link.classList.toggle(
    "hidden",
    !target||!target.classList.contains("visible")
@@ -1802,6 +1612,7 @@ function cleanupSections(){
 /* NAVIGATION */
 function setupNav(){
  const links=[...document.querySelectorAll(".nav")];
+
  if(!("IntersectionObserver" in window))return;
 
  const io=new IntersectionObserver(entries=>{
@@ -1818,13 +1629,12 @@ function setupNav(){
 }
 
 /* DASHBOARD LOADER */
-
 let loading=false;
 
 async function loadDashboard(){
  if(loading)return;
- loading=true;
 
+ loading=true;
  $("refreshButton").disabled=true;
  $("connection").textContent="● ডেটা যাচাই হচ্ছে";
  $("connection").style.color="var(--yellow)";
@@ -1841,7 +1651,6 @@ async function loadDashboard(){
    })
   );
 
-  /* প্রতিটি অংশ আলাদাভাবে তৈরি হবে */
   const builders=[
    ["বিশ্ব বাজার",()=>buildGlobal(cache.market)],
    ["BTC ও ETH",()=>buildTechnical(cache.market)],
@@ -1876,11 +1685,11 @@ async function loadDashboard(){
    builderErrors.push("System Status: "+error.message);
   }
 
-  /* সচল কার্ডগুলো দৃশ্যমান করা */
   cleanupSections();
 
-  const failures=Object.entries(results)
-   .filter(([,r])=>r.status!=="OK");
+  const failures=Object.entries(results).filter(
+   ([,r])=>r.status!=="OK"
+  );
 
   if(failures.length||builderErrors.length){
    $("connection").textContent="● কিছু Data / Section-এ সমস্যা";
@@ -1897,9 +1706,7 @@ async function loadDashboard(){
    }
 
    if(builderErrors.length){
-    messages.push(
-     "যে অংশে সমস্যা: "+builderErrors.join(" · ")
-    );
+    messages.push("যে অংশে সমস্যা: "+builderErrors.join(" · "));
    }
 
    $("errorPanel").textContent=messages.join(" | ");
@@ -1914,11 +1721,9 @@ async function loadDashboard(){
   $("connection").style.color="var(--red)";
   $("errorPanel").style.display="block";
   $("errorPanel").textContent="Dashboard Error: "+error.message;
-
   console.error("Dashboard error:",error);
 
  }finally{
-  /* ত্রুটি হলেও আগে তৈরি হওয়া কার্ড লুকানো হবে না */
   try{
    cleanupSections();
   }catch(error){
@@ -1929,7 +1734,6 @@ async function loadDashboard(){
   loading=false;
  }
 }
-
 
 setupNav();
 loadDashboard();
