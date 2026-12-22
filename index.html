@@ -308,7 +308,6 @@ const FILES={
 const $=id=>document.getElementById(id);
 const cache={};
 
-
 /* ডেটার ধরন অনুযায়ী সর্বোচ্চ সতেজতার সময় */
 const MAX_AGE={
  default:0.5,
@@ -412,11 +411,11 @@ function isUsable(m,category="default"){
   m.status||m.quality||"UNVERIFIED"
  ).toUpperCase();
 
+ /* ত্রুটিপূর্ণ ও অনুপলব্ধ তথ্য দেখানো যাবে না */
  if([
   "ERROR",
   "INVALID",
   "UNAVAILABLE",
-  "TIME_UNKNOWN",
   "UNVERIFIED"
  ].includes(original)){
   return false;
@@ -427,6 +426,7 @@ function isUsable(m,category="default"){
 
  const v=number(m);
 
+ /* বৈধ মান না থাকলে কার্ড তৈরি হবে না */
  if(
   v===null&&
   !(typeof raw==="string"&&raw.trim())
@@ -436,21 +436,38 @@ function isUsable(m,category="default"){
 
  const timestamp=getTimestamp(m);
 
- if(!timestamp)return false;
+ /* timestamp না থাকলেও বৈধ মান দেখাবে,
+    তবে সময় যাচাই হয়নি বলে চিহ্নিত থাকবে */
+ if(!timestamp){
+  displayStatuses.set(m,"TIME_UNKNOWN");
+  return true;
+ }
 
  const age=ageHours(timestamp);
+
+ /* ভুল timestamp হলে সময় যাচাই হয়নি দেখাবে */
+ if(!Number.isFinite(age)){
+  displayStatuses.set(m,"TIME_UNKNOWN");
+  return true;
+ }
+
+ /* ভবিষ্যতের timestamp গ্রহণ করা হবে না */
+ if(age<0){
+  return false;
+ }
 
  const retention=
   MAX_RETENTION[category]??MAX_RETENTION.default;
 
- if(age<0||age>retention){
+ /* নির্ধারিত সময়ের চেয়ে বেশি পুরোনো হলে বাদ */
+ if(age>retention){
   return false;
  }
 
  const freshLimit=
   MAX_AGE[category]??MAX_AGE.default;
 
- /* পুরোনো ডেটা দেখানো হবে, তবে পুরোনো বলে চিহ্নিত থাকবে */
+ /* সতেজতার সীমা পেরোলে পুরোনো ডেটা হিসেবে দেখাবে */
  const displayStatus=
   original==="STALE"||age>freshLimit
    ?"STALE"
@@ -535,6 +552,7 @@ function labelStatus(s){
   OK:"যাচাইকৃত",
   FRESH:"সতেজ",
   STALE:"পুরোনো ডেটা",
+  TIME_UNKNOWN:"সময় যাচাই হয়নি",
   PARTIAL:"আংশিক তথ্য",
   PROXY_ONLY:"বিকল্প উৎসের তথ্য",
   ERROR:"ত্রুটি",
@@ -546,7 +564,8 @@ function cls(s){
  if([
   "PARTIAL",
   "PROXY_ONLY",
-  "STALE"
+  "STALE",
+  "TIME_UNKNOWN"
  ].includes(s)){
   return "warning";
  }
