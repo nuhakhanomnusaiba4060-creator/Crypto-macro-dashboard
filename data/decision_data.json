@@ -1,23 +1,24 @@
 {
   "engine": "CRYPTO FINAL DECISION ENGINE",
   "version": "2.3.0",
-  "generated_at": "2026-12-24T22:05:20.905377+00:00",
+  "generated_at": "2026-12-25T02:31:36.045331+00:00",
   "data_quality": {
     "status": "GOOD",
     "market_snapshot": {
       "status": "FRESH",
-      "age_hours": 0.02,
-      "timestamp": "2026-12-24T22:04:05Z"
+      "age_hours": 0.01,
+      "timestamp": "2026-12-25T02:30:46Z"
     },
     "macro_snapshot": {
       "status": "FRESH",
       "age_hours": 0.0,
-      "timestamp": "2026-12-24T22:05:04Z"
+      "timestamp": "2026-12-25T02:31:24Z"
     },
     "btc_technical": "FRESH",
     "eth_technical": "FRESH",
     "issues": [
       "বাজারের ডেটা নির্দিষ্ট বিরতিতে নেওয়া Snapshot; এটি Tick-by-tick Live নয়।",
+      "Broad USD Index unavailable or stale; optional macro context omitted.",
       "DTWEXBGS is a broad trade-weighted USD proxy, not ICE DXY.",
       "FRED observations are released with delays.",
       "BLS observations are released with delays and may be revised.",
@@ -57,50 +58,52 @@
     "risk_note": "Supportive indicator থাকলেও risk pressure সম্পূর্ণ দূর হয়নি।",
     "vix": 15.68,
     "yield_10y": 5.02,
-    "broad_usd": 125.8799,
+    "broad_usd": null,
     "critical_checks": {
       "vix": true,
       "10y": true,
-      "broad_usd": true
+      "broad_usd": false
     },
-    "optional_warnings": [],
+    "optional_warnings": [
+      "Broad USD Index unavailable or stale; optional macro context omitted."
+    ],
     "insufficient_data": false
   },
   "crypto_market": {
     "global_market": {
       "total_market_cap_usd": {
-        "value": 1800514340504.4158,
+        "value": 1827369613248.9348,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-24T21:57:53Z",
-        "fetched_at": "2026-12-24T22:04:05Z",
+        "source_updated_at": "2026-12-25T02:28:38Z",
+        "fetched_at": "2026-12-25T02:30:46Z",
         "status": "OK",
         "error": null
       },
       "total_volume_24h_usd": {
-        "value": 74626675203.25572,
+        "value": 77781979050.7092,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-24T21:57:53Z",
-        "fetched_at": "2026-12-24T22:04:05Z",
+        "source_updated_at": "2026-12-25T02:28:38Z",
+        "fetched_at": "2026-12-25T02:30:46Z",
         "status": "OK",
         "error": null
       },
       "btc_dominance_pct": {
-        "value": 54.2382453227838,
+        "value": 54.475641029724606,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-24T21:57:53Z",
-        "fetched_at": "2026-12-24T22:04:05Z",
+        "source_updated_at": "2026-12-25T02:28:38Z",
+        "fetched_at": "2026-12-25T02:30:46Z",
         "status": "OK",
         "error": null
       },
       "eth_dominance_pct": {
-        "value": 10.511288400798025,
+        "value": 10.498830354686355,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-24T21:57:53Z",
-        "fetched_at": "2026-12-24T22:04:05Z",
+        "source_updated_at": "2026-12-25T02:28:38Z",
+        "fetched_at": "2026-12-25T02:30:46Z",
         "status": "OK",
         "error": null
       },
@@ -108,8 +111,8 @@
         "value": 20609.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-24T21:57:53Z",
-        "fetched_at": "2026-12-24T22:04:05Z",
+        "source_updated_at": "2026-12-25T02:28:38Z",
+        "fetched_at": "2026-12-25T02:30:46Z",
         "status": "OK",
         "error": null
       },
@@ -117,19 +120,19 @@
         "value": 1524.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-24T21:57:53Z",
-        "fetched_at": "2026-12-24T22:04:05Z",
+        "source_updated_at": "2026-12-25T02:28:38Z",
+        "fetched_at": "2026-12-25T02:30:46Z",
         "status": "OK",
         "error": null
       }
     },
     "fear_greed": {
-      "value": 13.0,
+      "value": 15.0,
       "classification": "Extreme Fear",
       "unit": "/100",
       "source": "Alternative.me Fear & Greed API",
-      "source_updated_at": "2026-12-24T00:00:00Z",
-      "fetched_at": "2026-12-24T22:04:05Z",
+      "source_updated_at": "2026-12-25T00:00:00Z",
+      "fetched_at": "2026-12-25T02:30:46Z",
       "status": "OK",
       "error": null
     },
@@ -137,40 +140,40 @@
       "symbol": "BTC",
       "quality": "FRESH",
       "trend": "BEARISH",
-      "price": 47067.71,
-      "ma20": 46382.2295,
-      "ma50": 57822.450600000004,
-      "ma200": 68639.30965,
-      "rsi": 41.274742186774105,
-      "macd": -3184.9016490258655,
-      "macd_signal": -4095.870406407611,
-      "adx": 40.32277897873259,
-      "volume_ratio": 0.5855287510364701,
+      "price": 49212.94,
+      "ma20": 46567.8765,
+      "ma50": 57196.62920000001,
+      "ma200": 68568.71429999999,
+      "rsi": 47.31319447294188,
+      "macd": -2762.256719145873,
+      "macd_signal": -3829.147676622374,
+      "adx": 37.7527793153492,
+      "volume_ratio": 0.8906229419736301,
       "support": 40832.87,
-      "resistance": 59639.82,
-      "bollinger_lower": 43150.844230314724,
+      "resistance": 53637.54,
+      "bollinger_lower": 43139.916445458664,
       "missing": [],
-      "last_closed_candle_at": "2026-12-23T23:59:59Z",
+      "last_closed_candle_at": "2026-12-24T23:59:59Z",
       "support_warning": false
     },
     "eth": {
       "symbol": "ETH",
       "quality": "FRESH",
       "trend": "BEARISH",
-      "price": 1526.26,
-      "ma20": 1456.5784999999998,
-      "ma50": 1694.8526000000004,
-      "ma200": 2037.9798000000003,
-      "rsi": 47.895216787302935,
-      "macd": -45.77823851528319,
-      "macd_signal": -76.58525908660964,
-      "adx": 31.30123563800825,
-      "volume_ratio": 0.6909403173551387,
+      "price": 1560.9,
+      "ma20": 1463.9019999999998,
+      "ma50": 1677.5784000000003,
+      "ma200": 2037.3317500000005,
+      "rsi": 50.90145497275733,
+      "macd": -37.419204029033835,
+      "macd_signal": -68.75204830445708,
+      "adx": 29.078480664634604,
+      "volume_ratio": 0.9482267264707831,
       "support": 1243.2,
-      "resistance": 1670.97,
-      "bollinger_lower": 1330.706823555297,
+      "resistance": 1627.41,
+      "bollinger_lower": 1331.8018857532666,
       "missing": [],
-      "last_closed_candle_at": "2026-12-23T23:59:59Z",
+      "last_closed_candle_at": "2026-12-24T23:59:59Z",
       "support_warning": false
     }
   },
