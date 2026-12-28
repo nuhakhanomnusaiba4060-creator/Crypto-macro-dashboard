@@ -1,23 +1,24 @@
 {
   "engine": "CRYPTO FINAL DECISION ENGINE",
   "version": "2.3.0",
-  "generated_at": "2026-12-27T20:54:56.300765+00:00",
+  "generated_at": "2026-12-28T00:46:39.377287+00:00",
   "data_quality": {
-    "status": "GOOD",
+    "status": "PARTIAL",
     "market_snapshot": {
       "status": "FRESH",
       "age_hours": 0.02,
-      "timestamp": "2026-12-27T20:54:00Z"
+      "timestamp": "2026-12-28T00:45:24Z"
     },
     "macro_snapshot": {
       "status": "FRESH",
       "age_hours": 0.0,
-      "timestamp": "2026-12-27T20:54:39Z"
+      "timestamp": "2026-12-28T00:46:23Z"
     },
     "btc_technical": "FRESH",
     "eth_technical": "FRESH",
     "issues": [
       "বাজারের ডেটা নির্দিষ্ট বিরতিতে নেওয়া Snapshot; এটি Tick-by-tick Live নয়।",
+      "Macro Decision অথবা প্রয়োজনীয় Macro Data সম্পূর্ণভাবে যাচাই হয়নি।",
       "Broad USD Index unavailable or stale; optional macro context omitted.",
       "DTWEXBGS is a broad trade-weighted USD proxy, not ICE DXY.",
       "FRED observations are released with delays.",
@@ -40,22 +41,19 @@
     ]
   },
   "macro_analysis": {
-    "quality": "GOOD",
-    "decision": "WAIT",
-    "risk_level": "MODERATE",
-    "risk_score": 2,
-    "support_score": 1,
-    "risk_flags": [
-      "Broad USD 20D strengthening",
-      "Labor market deterioration"
+    "quality": "PARTIAL",
+    "decision": "WAIT — INSUFFICIENT DATA",
+    "risk_level": "UNKNOWN",
+    "risk_score": 0,
+    "support_score": null,
+    "risk_flags": [],
+    "supportive_flags": [],
+    "missing_calculations": [
+      "usd_broad_index"
     ],
-    "supportive_flags": [
-      "VIX < 18"
-    ],
-    "missing_calculations": [],
-    "analysis": "Macro environment-এ risk pressure রয়েছে, কিন্তু পূর্ণ Risk-Off confirmation নেই।",
-    "action": "নতুন বড় risk exposure নেওয়ার আগে BTC trend ও পরবর্তী Macro release পর্যবেক্ষণ করুন।",
-    "risk_note": "Supportive indicator থাকলেও risk pressure সম্পূর্ণ দূর হয়নি।",
+    "analysis": "Core Macro calculation incomplete বা stale.",
+    "action": "Core Macro data সম্পূর্ণ না হওয়া পর্যন্ত Risk-On/Risk-Off সিদ্ধান্ত স্থগিত রাখুন।",
+    "risk_note": "অসম্পূর্ণ data থেকে ভুল market assessment হতে পারে।",
     "vix": 15.68,
     "yield_10y": 5.02,
     "broad_usd": null,
@@ -67,43 +65,43 @@
     "optional_warnings": [
       "Broad USD Index unavailable or stale; optional macro context omitted."
     ],
-    "insufficient_data": false
+    "insufficient_data": true
   },
   "crypto_market": {
     "global_market": {
       "total_market_cap_usd": {
-        "value": 1807011279976.6082,
+        "value": 1787309401335.1736,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-27T20:49:05Z",
-        "fetched_at": "2026-12-27T20:54:01Z",
+        "source_updated_at": "2026-12-28T00:39:36Z",
+        "fetched_at": "2026-12-28T00:45:24Z",
         "status": "OK",
         "error": null
       },
       "total_volume_24h_usd": {
-        "value": 34927591564.27492,
+        "value": 39504454593.97088,
         "unit": "USD",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-27T20:49:05Z",
-        "fetched_at": "2026-12-27T20:54:01Z",
+        "source_updated_at": "2026-12-28T00:39:36Z",
+        "fetched_at": "2026-12-28T00:45:24Z",
         "status": "OK",
         "error": null
       },
       "btc_dominance_pct": {
-        "value": 55.5218582300075,
+        "value": 55.33954534873212,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-27T20:49:05Z",
-        "fetched_at": "2026-12-27T20:54:01Z",
+        "source_updated_at": "2026-12-28T00:39:36Z",
+        "fetched_at": "2026-12-28T00:45:24Z",
         "status": "OK",
         "error": null
       },
       "eth_dominance_pct": {
-        "value": 10.796013410837856,
+        "value": 10.781778064917775,
         "unit": "%",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-27T20:49:05Z",
-        "fetched_at": "2026-12-27T20:54:01Z",
+        "source_updated_at": "2026-12-28T00:39:36Z",
+        "fetched_at": "2026-12-28T00:45:24Z",
         "status": "OK",
         "error": null
       },
@@ -111,8 +109,8 @@
         "value": 20530.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-27T20:49:05Z",
-        "fetched_at": "2026-12-27T20:54:01Z",
+        "source_updated_at": "2026-12-28T00:39:36Z",
+        "fetched_at": "2026-12-28T00:45:24Z",
         "status": "OK",
         "error": null
       },
@@ -120,19 +118,19 @@
         "value": 1524.0,
         "unit": "count",
         "source": "CoinGecko API",
-        "source_updated_at": "2026-12-27T20:49:05Z",
-        "fetched_at": "2026-12-27T20:54:01Z",
+        "source_updated_at": "2026-12-28T00:39:36Z",
+        "fetched_at": "2026-12-28T00:45:24Z",
         "status": "OK",
         "error": null
       }
     },
     "fear_greed": {
-      "value": 16.0,
+      "value": 13.0,
       "classification": "Extreme Fear",
       "unit": "/100",
       "source": "Alternative.me Fear & Greed API",
-      "source_updated_at": "2026-12-27T00:00:00Z",
-      "fetched_at": "2026-12-27T20:54:01Z",
+      "source_updated_at": "2026-12-28T00:00:00Z",
+      "fetched_at": "2026-12-28T00:45:24Z",
       "status": "OK",
       "error": null
     },
@@ -140,40 +138,40 @@
       "symbol": "BTC",
       "quality": "FRESH",
       "trend": "BEARISH",
-      "price": 49345.75,
-      "ma20": 47055.14750000001,
-      "ma50": 56143.046400000014,
-      "ma200": 68440.89869999998,
-      "rsi": 47.69879194753549,
-      "macd": -2034.8534285972783,
-      "macd_signal": -3232.7083723878536,
-      "adx": 32.75003049537419,
-      "volume_ratio": 0.5523172190947552,
+      "price": 49282.2,
+      "ma20": 47147.8545,
+      "ma50": 55611.33860000001,
+      "ma200": 68379.75474999998,
+      "rsi": 47.52932790167663,
+      "macd": -1774.313527688384,
+      "macd_signal": -2941.0294080636,
+      "adx": 30.472771639876385,
+      "volume_ratio": 0.5962052636887956,
       "support": 42507.0,
       "resistance": 51100.24,
-      "bollinger_lower": 43571.48917482588,
+      "bollinger_lower": 43533.21249889131,
       "missing": [],
-      "last_closed_candle_at": "2026-12-26T23:59:59Z",
+      "last_closed_candle_at": "2026-12-27T23:59:59Z",
       "support_warning": false
     },
     "eth": {
       "symbol": "ETH",
       "quality": "FRESH",
       "trend": "BEARISH",
-      "price": 1579.52,
-      "ma20": 1484.2525,
-      "ma50": 1651.4198,
-      "ma200": 2036.5254500000003,
-      "rsi": 52.34150741651397,
-      "macd": -21.401365036201696,
-      "macd_signal": -52.79098117488553,
-      "adx": 25.53308239845787,
-      "volume_ratio": 0.5822866863883951,
+      "price": 1578.97,
+      "ma20": 1491.053,
+      "ma50": 1638.1943999999996,
+      "ma200": 2036.3123500000004,
+      "rsi": 52.28557605923383,
+      "macd": -15.887530527765875,
+      "macd_signal": -45.4102911880102,
+      "adx": 24.242769065634388,
+      "volume_ratio": 0.5965019037342223,
       "support": 1304.55,
       "resistance": 1625.73,
-      "bollinger_lower": 1350.8096499292676,
+      "bollinger_lower": 1352.9397353075747,
       "missing": [],
-      "last_closed_candle_at": "2026-12-26T23:59:59Z",
+      "last_closed_candle_at": "2026-12-27T23:59:59Z",
       "support_warning": false
     }
   },
@@ -181,17 +179,16 @@
     "decision": "WAIT",
     "market_status": "WAIT",
     "reasons": [
-      "BTC-এর Daily Trend Bearish।"
+      "প্রয়োজনীয় বাজার, Macro অথবা BTC Technical Data সম্পূর্ণভাবে যাচাই হয়নি।"
     ],
     "actions": [
-      "নতুন Spot BUY/DCA বন্ধ রাখুন; Trend উন্নতির নিশ্চিত সংকেতের অপেক্ষা করুন।"
+      "নতুন Spot BUY/DCA করবেন না। ডেটা ঠিক ও হালনাগাদ না হওয়া পর্যন্ত অপেক্ষা করুন।"
     ],
     "risk": [
-      "Broad USD 20D strengthening",
-      "Labor market deterioration",
-      "Macro Engine-এর সিদ্ধান্ত WAIT; Macro confirmation এখনো যথেষ্ট নয়।"
+      "অসম্পূর্ণ বা পুরোনো ডেটা ভুল সিদ্ধান্ত তৈরি করতে পারে।",
+      "Macro-এর অসম্পূর্ণ হিসাব: usd_broad_index"
     ],
-    "data_ready": true,
+    "data_ready": false,
     "decision_scope": "BROAD_CRYPTO_MARKET_SPOT",
     "not_coin_specific": true
   },

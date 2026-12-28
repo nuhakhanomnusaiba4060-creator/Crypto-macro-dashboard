@@ -2,20 +2,25 @@
   "schema_version": 2,
   "engine": "Crypto Macro Engine",
   "engine_version": "2.3.0",
-  "fetched_at": "2026-12-27T20:54:39Z",
+  "fetched_at": "2026-12-28T00:46:23Z",
   "source": "BLS Public Data API + Federal Reserve Economic Data (FRED)",
   "source_mode": "BLS Public API + FRED CSV",
   "summary": {
     "total_series": 22,
-    "ok": 22,
-    "stale": 0,
+    "ok": 20,
+    "stale": 2,
     "unavailable": 0,
-    "data_quality": "GOOD",
-    "critical_missing": [],
+    "data_quality": "PARTIAL",
+    "critical_missing": [
+      "usd_broad_index"
+    ],
     "optional_unavailable": [],
-    "stale_metrics": [],
+    "stale_metrics": [
+      "usd_broad_index",
+      "usd_jpy"
+    ],
     "critical_series_count": 18,
-    "critical_series_available": 18
+    "critical_series_available": 17
   },
   "metrics": {
     "cpi": {
@@ -33,8 +38,8 @@
       "change_5d": -0.28,
       "change_20d": -0.28,
       "source": "BLS_PUBLIC_API_CACHE",
-      "fetched_at": "2026-12-27T20:54:04Z",
-      "age_days": 56.87,
+      "fetched_at": "2026-12-28T00:45:27Z",
+      "age_days": 57.03,
       "status": "OK",
       "error": null
     },
@@ -53,8 +58,8 @@
       "change_5d": 0.832,
       "change_20d": 0.832,
       "source": "BLS_PUBLIC_API_CACHE",
-      "fetched_at": "2026-12-27T20:54:04Z",
-      "age_days": 56.87,
+      "fetched_at": "2026-12-28T00:45:27Z",
+      "age_days": 57.03,
       "status": "OK",
       "error": null
     },
@@ -73,8 +78,8 @@
       "change_5d": -0.1,
       "change_20d": -0.1,
       "source": "BLS_PUBLIC_API_CACHE",
-      "fetched_at": "2026-12-27T20:54:04Z",
-      "age_days": 56.87,
+      "fetched_at": "2026-12-28T00:45:27Z",
+      "age_days": 57.03,
       "status": "OK",
       "error": null
     },
@@ -93,31 +98,11 @@
       "change_5d": -6.0,
       "change_20d": -6.0,
       "source": "BLS_PUBLIC_API_CACHE",
-      "fetched_at": "2026-12-27T20:54:04Z",
-      "age_days": 56.87,
+      "fetched_at": "2026-12-28T00:45:27Z",
+      "age_days": 57.03,
       "status": "OK",
       "error": null,
       "monthly_change_thousands": -6.0
-    },
-    "pce": {
-      "key": "pce",
-      "name": "PCE Price Index",
-      "value": 132.847,
-      "unit": "index",
-      "observation_date": "2026-11-01",
-      "previous_value": 132.773,
-      "previous_date": "2026-10-01",
-      "change": 0.074,
-      "change_percent": 0.0557,
-      "change_5d_percent": 0.0557,
-      "change_20d_percent": 0.0557,
-      "change_5d": 0.074,
-      "change_20d": 0.074,
-      "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:04Z",
-      "age_days": 56.87,
-      "status": "OK",
-      "error": null
     },
     "core_pce": {
       "key": "core_pce",
@@ -134,8 +119,28 @@
       "change_5d": 0.323,
       "change_20d": 0.323,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:04Z",
-      "age_days": 56.87,
+      "fetched_at": "2026-12-28T00:45:28Z",
+      "age_days": 57.03,
+      "status": "OK",
+      "error": null
+    },
+    "pce": {
+      "key": "pce",
+      "name": "PCE Price Index",
+      "value": 132.847,
+      "unit": "index",
+      "observation_date": "2026-11-01",
+      "previous_value": 132.773,
+      "previous_date": "2026-10-01",
+      "change": 0.074,
+      "change_percent": 0.0557,
+      "change_5d_percent": 0.0557,
+      "change_20d_percent": 0.0557,
+      "change_5d": 0.074,
+      "change_20d": 0.074,
+      "source": "FRED_CSV_EXPORT",
+      "fetched_at": "2026-12-28T00:45:28Z",
+      "age_days": 57.03,
       "status": "OK",
       "error": null
     },
@@ -154,8 +159,8 @@
       "change_5d": 0.04,
       "change_20d": -0.01,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:05Z",
-      "age_days": 5.87,
+      "fetched_at": "2026-12-28T00:45:32Z",
+      "age_days": 6.03,
       "status": "OK",
       "error": null
     },
@@ -174,8 +179,8 @@
       "change_5d": 0.03,
       "change_20d": -0.01,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:07Z",
-      "age_days": 5.87,
+      "fetched_at": "2026-12-28T00:45:32Z",
+      "age_days": 6.03,
       "status": "OK",
       "error": null
     },
@@ -194,8 +199,8 @@
       "change_5d": 0.03,
       "change_20d": -0.05,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:07Z",
-      "age_days": 5.87,
+      "fetched_at": "2026-12-28T00:45:33Z",
+      "age_days": 6.03,
       "status": "OK",
       "error": null
     },
@@ -214,10 +219,10 @@
       "change_5d": 0.7197,
       "change_20d": 1.8918,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:12Z",
-      "age_days": 9.87,
-      "status": "OK",
-      "error": null
+      "fetched_at": "2026-12-28T00:45:42Z",
+      "age_days": 10.03,
+      "status": "STALE",
+      "error": "Observation is stale or timestamp invalid."
     },
     "sp500": {
       "key": "sp500",
@@ -234,8 +239,8 @@
       "change_5d": 77.11,
       "change_20d": -27.54,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:15Z",
-      "age_days": 4.87,
+      "fetched_at": "2026-12-28T00:45:46Z",
+      "age_days": 5.03,
       "status": "OK",
       "error": null
     },
@@ -254,28 +259,8 @@
       "change_5d": 0.02,
       "change_20d": -0.03,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:12Z",
-      "age_days": 3.87,
-      "status": "OK",
-      "error": null
-    },
-    "fed_funds_rate": {
-      "key": "fed_funds_rate",
-      "name": "Federal Funds Effective Rate",
-      "value": 4.14,
-      "unit": "%",
-      "observation_date": "2026-12-22",
-      "previous_value": 4.14,
-      "previous_date": "2026-12-21",
-      "change": 0.0,
-      "change_percent": 0.0,
-      "change_5d_percent": 0.0,
-      "change_20d_percent": 6.4267,
-      "change_5d": 0.0,
-      "change_20d": 0.25,
-      "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:08Z",
-      "age_days": 5.87,
+      "fetched_at": "2026-12-28T00:45:44Z",
+      "age_days": 4.03,
       "status": "OK",
       "error": null
     },
@@ -294,8 +279,28 @@
       "change_5d": -1.71,
       "change_20d": -2.78,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:14Z",
-      "age_days": 4.87,
+      "fetched_at": "2026-12-28T00:45:46Z",
+      "age_days": 5.03,
+      "status": "OK",
+      "error": null
+    },
+    "fed_funds_rate": {
+      "key": "fed_funds_rate",
+      "name": "Federal Funds Effective Rate",
+      "value": 4.14,
+      "unit": "%",
+      "observation_date": "2026-12-22",
+      "previous_value": 4.14,
+      "previous_date": "2026-12-21",
+      "change": 0.0,
+      "change_percent": 0.0,
+      "change_5d_percent": 0.0,
+      "change_20d_percent": 6.4267,
+      "change_5d": 0.0,
+      "change_20d": 0.25,
+      "source": "FRED_CSV_EXPORT",
+      "fetched_at": "2026-12-28T00:45:35Z",
+      "age_days": 6.03,
       "status": "OK",
       "error": null
     },
@@ -314,8 +319,8 @@
       "change_5d": 6572.0,
       "change_20d": 17635.0,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:18Z",
-      "age_days": 11.87,
+      "fetched_at": "2026-12-28T00:45:54Z",
+      "age_days": 12.03,
       "status": "OK",
       "error": null
     },
@@ -334,28 +339,8 @@
       "change_5d": 0.382,
       "change_20d": 0.346,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:19Z",
-      "age_days": 3.87,
-      "status": "OK",
-      "error": null
-    },
-    "oil": {
-      "key": "oil",
-      "name": "WTI Crude Oil",
-      "value": 86.64,
-      "unit": "USD/barrel",
-      "observation_date": "2026-12-22",
-      "previous_value": 84.47,
-      "previous_date": "2026-12-21",
-      "change": 2.17,
-      "change_percent": 2.569,
-      "change_5d_percent": 3.5497,
-      "change_20d_percent": -0.8582,
-      "change_5d": 2.97,
-      "change_20d": -0.75,
-      "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:17Z",
-      "age_days": 5.87,
+      "fetched_at": "2026-12-28T00:45:56Z",
+      "age_days": 4.03,
       "status": "OK",
       "error": null
     },
@@ -374,8 +359,8 @@
       "change_5d": -17843.0,
       "change_20d": -52362.0,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:20Z",
-      "age_days": 11.87,
+      "fetched_at": "2026-12-28T00:45:59Z",
+      "age_days": 12.03,
       "status": "OK",
       "error": null
     },
@@ -394,8 +379,28 @@
       "change_5d": 91.3,
       "change_20d": 91.3,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:21Z",
-      "age_days": 56.87,
+      "fetched_at": "2026-12-28T00:46:00Z",
+      "age_days": 57.03,
+      "status": "OK",
+      "error": null
+    },
+    "oil": {
+      "key": "oil",
+      "name": "WTI Crude Oil",
+      "value": 86.64,
+      "unit": "USD/barrel",
+      "observation_date": "2026-12-22",
+      "previous_value": 84.47,
+      "previous_date": "2026-12-21",
+      "change": 2.17,
+      "change_percent": 2.569,
+      "change_5d_percent": 3.5497,
+      "change_20d_percent": -0.8582,
+      "change_5d": 2.97,
+      "change_20d": -0.75,
+      "source": "FRED_CSV_EXPORT",
+      "fetched_at": "2026-12-28T00:45:55Z",
+      "age_days": 6.03,
       "status": "OK",
       "error": null
     },
@@ -414,8 +419,8 @@
       "change_5d": 298.97,
       "change_20d": 1000.37,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:18Z",
-      "age_days": 3.87,
+      "fetched_at": "2026-12-28T00:45:52Z",
+      "age_days": 4.03,
       "status": "OK",
       "error": null
     },
@@ -434,23 +439,23 @@
       "change_5d": 0.34,
       "change_20d": 2.15,
       "source": "FRED_CSV_EXPORT",
-      "fetched_at": "2026-12-27T20:54:20Z",
-      "age_days": 9.87,
-      "status": "OK",
-      "error": null
+      "fetched_at": "2026-12-28T00:45:57Z",
+      "age_days": 10.03,
+      "status": "STALE",
+      "error": "Observation is stale or timestamp invalid."
     },
     "gold": {
       "key": "gold",
       "name": "Gold Price",
-      "value": 3636.99,
+      "value": 3617.73,
       "unit": "USD/oz",
-      "observation_date": "2026-12-27T20:54:18.573Z",
+      "observation_date": "2026-12-28T00:45:47.000Z",
       "previous_value": null,
       "previous_date": null,
       "change": null,
       "change_percent": null,
       "source": "XAUS_INDICATIVE_SPOT",
-      "fetched_at": "2026-12-27T20:54:22Z",
+      "fetched_at": "2026-12-28T00:46:01Z",
       "age_hours": 0.0,
       "status": "OK",
       "error": null,
@@ -619,13 +624,11 @@
       "RISK": "Yield curve inversion recession নিশ্চিত করে না।"
     },
     "usd_index": {
-      "DATA": {
-        "change_20d_percent": 1.5258
-      },
-      "ANALYSIS": "Broad USD Index-এর 20D trend শক্তিশালী হয়েছে।",
-      "DECISION": "REDUCE RISK",
-      "ACTION": "Dollar strength-এর সঙ্গে Crypto risk exposure সতর্কভাবে পরিচালনা করুন।",
-      "RISK": "এটি ICE DXY নয়; trade-weighted USD proxy।"
+      "DATA": null,
+      "ANALYSIS": "Broad USD Index data unavailable or stale.",
+      "DECISION": "WAIT — INSUFFICIENT DATA",
+      "ACTION": "Broad USD Index data যাচাই না হওয়া পর্যন্ত সিদ্ধান্ত স্থগিত রাখুন।",
+      "RISK": "অসম্পূর্ণ বা পুরোনো ডেটা থেকে নির্ভরযোগ্য সিদ্ধান্ত নেওয়া যাবে না।"
     },
     "vix": {
       "DATA": {
@@ -651,10 +654,10 @@
     "commodities": {
       "DATA": {
         "wti_oil_usd_per_barrel": 86.64,
-        "gold_usd_per_oz": 3636.99,
+        "gold_usd_per_oz": 3617.73,
         "gold_status": "OK",
         "gold_source": "XAUS_INDICATIVE_SPOT",
-        "gold_observation_date": "2026-12-27T20:54:18.573Z",
+        "gold_observation_date": "2026-12-28T00:45:47.000Z",
         "gold_note": null
       },
       "ANALYSIS": "WTI oil ও Gold data পাওয়া গেছে।",
@@ -663,14 +666,11 @@
       "RISK": "Gold source indicative; stale data-কে live হিসেবে ব্যবহার করা হয় না।"
     },
     "yen": {
-      "DATA": {
-        "jpy_per_usd": 161.67,
-        "observation_date": "2026-12-18"
-      },
-      "ANALYSIS": "USD/JPY latest observation পাওয়া গেছে।",
-      "DECISION": "WAIT",
-      "ACTION": "Yen movement-এর সঙ্গে BOJ policy ও Japanese bond yield পর্যবেক্ষণ করুন।",
-      "RISK": "JGB yield curve ছাড়া carry-trade unwind নিশ্চিত করা যায় না।"
+      "DATA": null,
+      "ANALYSIS": "USD/JPY data unavailable or stale.",
+      "DECISION": "WAIT — INSUFFICIENT DATA",
+      "ACTION": "USD/JPY data যাচাই না হওয়া পর্যন্ত সিদ্ধান্ত স্থগিত রাখুন।",
+      "RISK": "অসম্পূর্ণ বা পুরোনো ডেটা থেকে নির্ভরযোগ্য সিদ্ধান্ত নেওয়া যাবে না।"
     },
     "liquidity": {
       "DATA": {
@@ -703,24 +703,30 @@
   },
   "overall_macro_decision": {
     "DATA": {
-      "risk_score": 2,
-      "support_score": 1,
-      "risk_flags": [
-        "Broad USD 20D strengthening",
-        "Labor market deterioration"
+      "required_metrics": [
+        "usd_broad_index",
+        "vix",
+        "yield_10y",
+        "cpi",
+        "core_pce",
+        "unemployment",
+        "sp500",
+        "nasdaq"
       ],
-      "supportive_flags": [
-        "VIX < 18"
+      "missing_metrics": [
+        "usd_broad_index"
       ],
-      "unavailable_calculations": [],
-      "risk_categories": 8,
+      "risk_flags": [],
+      "supportive_flags": [],
+      "risk_score": null,
+      "support_score": null,
       "model_type": "RULE_BASED_MULTI_FACTOR",
       "calibrated_probability": null
     },
-    "ANALYSIS": "Macro environment-এ risk pressure রয়েছে, কিন্তু পূর্ণ Risk-Off confirmation নেই।",
-    "DECISION": "WAIT",
-    "ACTION": "নতুন বড় risk exposure নেওয়ার আগে BTC trend ও পরবর্তী Macro release পর্যবেক্ষণ করুন।",
-    "RISK": "Supportive indicator থাকলেও risk pressure সম্পূর্ণ দূর হয়নি।"
+    "ANALYSIS": "Core Macro calculation incomplete বা stale.",
+    "DECISION": "WAIT — INSUFFICIENT DATA",
+    "ACTION": "Core Macro data সম্পূর্ণ না হওয়া পর্যন্ত Risk-On/Risk-Off সিদ্ধান্ত স্থগিত রাখুন।",
+    "RISK": "অসম্পূর্ণ data থেকে ভুল market assessment হতে পারে।"
   },
   "limitations": [
     "DTWEXBGS is a broad trade-weighted USD proxy, not ICE DXY.",
